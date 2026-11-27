@@ -4,26 +4,26 @@ A formalization of P. Terwilliger's *Lecture Note on Terwilliger Algebra*
 (edited by H. Suzuki), <https://icu-hsuzuki.github.io/t-algebra/>, carried out
 modulo Mathlib.
 
-The library builds against Lean `v4.33.1` and the Mathlib snapshot installed at
-`/opt/mathlib`.  It is ~24000 lines.  **All forty chapters are represented**:
-every labelled definition of the notes is formalized, and every labelled result
-has a Lean statement.  **7 statements are still `sorry`** (all in Chapters 33–40,
-each with a refutation-checked restatement and a precise gap docstring); everything
-else is
-checked.  [COVERAGE.md](COVERAGE.md) records the status of each of the 133
-labelled environments of the book; [ROADMAP.md](ROADMAP.md) says what is missing
-where and in what order it should be filled in.
+The library builds against Lean `v4.36.0` and Mathlib `v4.36.0`.  It is about
+24000 lines.  **All forty chapters are represented**: every labelled definition of
+the notes is formalized, and every labelled result has a Lean statement.  **7
+statements are still `sorry`** (all in Chapters 33–40, each restated so that it is
+not refuted by a small example, with a docstring that names the missing input);
+everything else is checked.  [COVERAGE.md](COVERAGE.md) records the status of each
+of the 133 labelled environments of the book; [ROADMAP.md](ROADMAP.md) says what is
+missing and in what order it should be filled in.
+
+Theorem numbers follow the rendered notes, where bookdown numbers each kind of
+environment separately within a chapter (so Lemma 12.1 and Theorem 12.1 are
+different results).  Each citation also gives the environment's label in the
+source, for example "Theorem 12.1 (`two-thin-modules`)".  Statements were checked
+against the polished source of the notes, branch `revision-2026-11` of
+<https://github.com/tekpan/t-algebra-HS>.
 
 ```
-./build.sh          # elaborates every module, then the root file
+lake exe cache get   # optional: download prebuilt Mathlib
+lake build
 ```
-
-In this VM `/opt/mathlib` is read-only and already carries built oleans, so the
-build goes through `build.sh` (which puts the repository on `LEAN_PATH`) rather
-than through `lake build`, and `lakefile.toml` pins Mathlib by path
-(`/opt/mathlib`).  In a standalone checkout replace that `[[require]]` block by
-the usual Mathlib dependency (`scope = "leanprover-community"`, a `rev` matching
-`lean-toolchain`) and build with `lake build`.
 
 ```lean
 import Terwilliger
@@ -35,14 +35,17 @@ open Terwilliger
 | File | Chapters | Content |
 | --- | --- | --- |
 | `Terwilliger/Basic.lean` | 1 | adjacency matrix `A`, valency, spheres, the subconstituent projections `Eᵢ*(x)`, the Bose–Mesner algebra `M = ⟨A⟩`, the dual Bose–Mesner algebra `M*(x)`, the subconstituent algebra `T(x)`, `T`-modules, irreducibility, orthogonal complements |
+| `Terwilliger/Hermitian.lean` | — | the pairing `star u ⬝ᵥ v`, Cauchy–Schwarz, the band lemma `Eᵢ* Aᵐ Eⱼ* = 0` for `|i-j| > m`, orthogonal decompositions |
+| `Terwilliger/Spectral.lean` | — | the spectral projections of a self-adjoint matrix and the spectral theorem in the form used by the notes |
 | `Terwilliger/PerronFrobenius.lean` | 2 | reducible and bipartite matrices, Perron–Frobenius |
 | `Terwilliger/CollatzWielandt.lean` | 2 | the variational half of Perron–Frobenius: `K` compact, the first-order condition `first_order_general`, and `maximizer_pos` |
 | `Terwilliger/Cayley.lean` | 3 | the Cayley graph `Γ(G,Δ)`, left multiplication is an automorphism, characters |
 | `Terwilliger/Subconstituent.lean` | 4 | `Eᵢ*(x) A Eⱼ*(x) = 0` for `|i-j| > 1`; `M*(x)` commutative |
 | `Terwilliger/Hamming.lean` | 5–8 | `H(D,2)`, `J(D,N)`, and the thin condition `(TH) ⇔ (C) ⇐ (S) ⇐ (G)` |
 | `Terwilliger/Thin.lean` | 9–10 | the parameters `aᵢ(W)`, `xᵢ(W)`, the polynomials `pᵢ`, orthogonality |
-| `Terwilliger/DistanceRegular.lean` | 11–13 | intersection numbers `cᵢ, aᵢ, bᵢ`, distance-regularity, the trivial module, Lemma 12.1 |
-| `Terwilliger/DistanceMatrix.lean` | 16 | the distance matrices `Aᵢ` and Lemma 16.2 |
+| `Terwilliger/DistanceRegular.lean` | 11–14 | intersection numbers `cᵢ, aᵢ, bᵢ`, distance-regularity, the trivial module, Lemma 12.1, Lemma 14.1 (iii) |
+| `Terwilliger/TwoThin.lean` | 12 | Theorem 12.1 on two thin modules |
+| `Terwilliger/DistanceMatrix.lean` | 16 | the distance matrices `Aᵢ` and Lemma 16.1 |
 | `Terwilliger/AssociationScheme.lean` | 17–19 | association schemes, association matrices, `AᵢAⱼ = ∑ₕ p^h_{ij}Aₕ` |
 | `Terwilliger/Schemes2.lean` | 20–27 | vanishing conditions, Krein parameters, Norton algebras, `Q`-polynomial schemes, representations, balanced conditions, classical parameters |
 | `Terwilliger/RFL.lean` | 30–31 | the raising, flat and lowering matrices `R, F, L` and the partial inverse of `R` |
@@ -56,46 +59,45 @@ open Terwilliger
 * **The field is `RCLike 𝕜`**, i.e. `ℝ` or `ℂ` — exactly the two fields the notes
   allow.  The Hermitian form is written directly as `w̄ ᵀ v`.
 * **`T(x)` is a `StarSubalgebra`,** generated by the self-adjoint matrices `A` and
-  `Eᵢ*(x)`.  This makes Lemma 1.8 (i) (`a ∈ T ⇒ a* ∈ T`) true by construction and
-  lets Lemma 1.8 (ii) be proved from `StarMemClass.star_mem`.
-* **The spectral decomposition is a hypothesis record.**  The notes begin by
-  invoking the spectral theorem for real symmetric matrices.  (This Mathlib
-  snapshot does have `Matrix.IsHermitian.spectral_theorem` in
-  `Mathlib/Analysis/Matrix/Spectrum.lean` — an earlier note in this file said
-  otherwise — but the chapters 20–27 and 28–40 statements were already framed
-  relative to explicit data, so they stay that way.)  The primitive
-  idempotents, the eigenvalues `θᵢ`, the dual eigenvalues `θ*ᵢ` and the Krein
-  parameters are bundled into `SchemeData` (Chapters 20–27) and `DRGData`
-  (Chapters 28–40).  Every theorem of those chapters is stated relative to that
-  bundle, which is the running assumption of the notes.
+  `Eᵢ*(x)`.  This makes Lemma 1.2 (i) (`a ∈ T ⇒ a* ∈ T`) true by construction and
+  lets Lemma 1.2 (ii) be proved from `StarMemClass.star_mem`.
+* **The spectral decomposition is a hypothesis record.**  The notes begin
+  Chapters 20 and 28 by fixing the primitive idempotents of the Bose–Mesner
+  algebra.  The primitive idempotents, the eigenvalues `θᵢ`, the dual eigenvalues
+  `θ*ᵢ` and the Krein parameters are bundled into `SchemeData` (Chapters 20–27)
+  and `DRGData` (Chapters 28–40), and every theorem of those chapters is stated
+  relative to that bundle, which is the running assumption of the notes.
+  `DRGData` has no field asserting that the ordering is `Q`-polynomial; results
+  that need it take it as a hypothesis.
 
 ## What is proved, precisely
 
 * `adj_transpose`, `star_adj`: `A` is symmetric and self-adjoint.
 * `adj_mulVec_single`: `A x̂ = ∑_{y ∼ x} ŷ`.
 * `subconst_mul_subconst`: `Eᵢ* Eⱼ* = δᵢⱼ Eᵢ*`; `sum_subconst_eq_one`: `∑ᵢ Eᵢ* = 1`.
-* `isStable_orthCompl`, `isStable_orthCompl_subconstituent`: **Lemma 1.8 (ii)**.
-* `subconst_mul_adj_mul_subconst_eq_zero`: **Lemma 4.3 (i)**.
+* `isStable_orthCompl`, `isStable_orthCompl_subconstituent`: **Lemma 1.2 (ii)**;
+  `exists_orthogonal_irreducible_decomposition`: **Lemma 1.2 (iii)**.
+* `subconst_mul_adj_mul_subconst_eq_zero`: **Lemma 4.1 (i)**.
 * `commute_of_mem_dualBoseMesner`: `M*(x)` is commutative.
-* `isReducibleMatrix_sq_of_isBipartiteMatrix`: Chapter 2, note 2.
+* `isReducibleMatrix_sq_of_isBipartiteMatrix`: a bipartite matrix has reducible square (Chapter 2).
 * `cayley_adj`, `cayley_left_mul_adj`, `cayley_vertexTransitive`,
-  `cayley_stabilizer_trivial`, `cayley_leftRegular_injective`: **Theorem 3.5 (i)**.
+  `cayley_stabilizer_trivial`, `cayley_leftRegular_injective`: **Theorem 3.1 (i)**.
 * `adj_mulVec_sphereSum`: **Lemma 12.1**,
   `A Sᵢ = b_{i-1}S_{i-1} + aᵢSᵢ + c_{i+1}S_{i+1}`.
-* `symmetric_implies_commutative`: the implication `(S) ⇒ (C)` of **Theorem 7.4**.
+* `symmetric_implies_commutative`: the implication `(S) ⇒ (C)` of **Theorem 7.1**.
 * `distMatrix_zero`, `distMatrix_one`, `sum_distMatrix`, `distMatrix_transpose`.
 * `assocMatrix_mul`: **Definition 17.2 (iv')**, `AᵢAⱼ = ∑ₕ p^h_{ij}Aₕ`.
-* `perron_frobenius`: **the Perron–Frobenius theorem** (Theorem 2.4 (i), (ii)),
+* `perron_frobenius`: **the Perron–Frobenius theorem** (Theorem 2.1 (i), (ii)),
   proved by Collatz–Wielandt — `quad C v = v ⬝ᵥ (C *ᵥ v)` is maximised over the
   nonnegative unit sphere (`isCompact_K`, `exists_maximizer`), the first-order
   condition (`first_order_general`) forces a maximiser to be strictly positive
   (`maximizer_pos`), to solve the eigenvector equation (`maximizer_eigen`), to have
   a positive eigenvalue (`quad_pos_of_ne_zero`), to dominate every eigenvalue
   (`eigenvalue_le_quad`), and to be unique up to scale (`eigenvector_unique`).
-* `isIrreducible_adj`, `largest_eigenvalue_le_max_valency`: **Lemma 1.2 (i)**, via
+* `isIrreducible_adj`, `largest_eigenvalue_le_max_valency`: **Lemma 1.1 (i)**, via
   Perron–Frobenius applied to the adjacency matrix of a connected graph (whose
   irreducibility is the `mem_of_reachable` closure argument).
-* `largest_eigenvalue_eq_valency`: **Lemma 1.2 (ii)** — for a connected regular
+* `largest_eigenvalue_eq_valency`: **Lemma 1.1 (ii)** — for a connected regular
   graph the spectral radius is exactly the valency.
 * `sphereSpan_isStable`, `trivialModule_le_sphereSpan`, `trivialModule_thin`,
   `trivialModule_thin_of_distanceRegular`, `linearIndependent_sphereSum`:
@@ -141,32 +143,34 @@ open Terwilliger
   package, `star_aeval`, and the named spectral theorem forms:
   `spectral_theorem` (`A = ∑θ θ • E_θ`), `exists_orthonormal_eigenbasis`,
   `eigFinset_sq`.
-* **Lemma 9.2** (`Thin.lean`): `thin_parameters_real` (`aᵢ ∈ ℝ`, `xᵢ > 0`),
+* **Lemma 9.1** (`Thin.lean`): `thin_parameters_real` (`aᵢ ∈ ℝ`, `xᵢ > 0`),
   `thin_module_structure` (the `wᵢ = E*_{r+i}Aⁱw₀` basis with the tridiagonal
   action `A wᵢ = w_{i+1} + aᵢ wᵢ + xᵢ w_{i-1}`), `thinPoly_aeval`,
   `thinPoly_monic_degree`.
-* **Lemma 12.2** (`TwoThin.lean`): `lemma12_2_i` (the two projection formulas
-  with the sharp degree bounds), `lemma12_2_ii` (the eigenvalue identities with
-  the spectral measures, in the corrected normalization and conjugate placement
-  — the notes' form is false as printed), `lemma12_2_iii` (`p(θ)p'(θ) ∈ [0,1]`
-  at eigenvalues where both measures are nonzero — the notes' argument divides
-  by `m(θ)m'(θ)` there).
+* **Theorem 12.1** (`two-thin-modules`, `TwoThin.lean`): `two_thin_modules_i`
+  (the two projection formulas with the sharp degree bounds),
+  `two_thin_modules_ii` (the eigenvalue identities with the spectral measures;
+  Lean's pairing `star u ⬝ᵥ v` is the complex conjugate of the notes' `⟨u, v⟩`,
+  so the statement is the conjugate of the notes' display, multiplied through by
+  `‖w‖‖w'‖`), `two_thin_modules_iii` (`p(θ)p'(θ) ∈ [0,1]` at eigenvalues where
+  both measures are nonzero, which is where the notes' proof divides by
+  `m(θ)m'(θ)`).
 
 ## Chapter status
 
 | Ch. | Topic | Status |
 | --- | --- | --- |
-| 1 | Subconstituent algebra of a graph | definitions; Lemma 1.8 (i),(ii) proved; 1.2, 1.8 (iii) open |
-| 2 | Perron–Frobenius | **Theorems 2.4 (i)–(iv) and Lemma 2.3 proved** (`CollatzWielandt.lean`, `PerronFrobenius.lean`); the snapshot's `Matrix.IsHermitian.spectral_theorem` is used for 2.3 |
-| 3 | Cayley graphs | **3.5 (i), 4.1 (ii) (restated with `1 ∉ Δ`), 3.7 (via Mathlib's finite abelian duality) proved**; 3.5 (ii), 3.4 open |
-| 4 | Examples: endpoint, diameter | Lemma 4.3 (i) proved |
-| 5–8 | `H(D,2)`, `J(D,N)`, thin condition | **5.2, 7.3 (ℤ-cast restatement), 7.4 all three implications proved**; graphs defined |
-| 9–10 | Thin `T`-modules | **Lemmas 9.2 and 10.1 proved** |
-| 11–16 | Distance-regularity, parameters of thin modules | 11.1, 16.1 defined; **12.1, 12.2, 14.2 (iii) (the diameter bound `D ≤ 2r+d`, with the attained-diameter repair), 16.2 proved in full**; 11.2, 13.x, 14.2 (i),(ii), 14.3, 15.2 stated |
-| 17–19 | Association schemes | 17.1, 17.2 defined; `AᵢAⱼ` formula proved; **19.1 (strengthened) and the Krein parameters (with `hspan`/`hherm`) proved** |
-| 20–27 | `Q`-polynomial schemes, Norton algebras, balanced conditions | **20.1–20.4, 21.1, 22.3, 23.4, 24.2 (the (ia)⇒(ic) half the notes prove), 27.4 (corrected statement) proved**; 22.2 defined |
-| 28–35 | First eigenspace, tridiagonal pairs, `R/F/L`, endpoint one | **28.1 (restated), 29.1 (restated, fix-8), 30.1 (ii) (restated, unconditional), 31.1, 32.1 and the Chapter-32 `E*₄(y)A³` injectivity proved**; **33.2 (i) and 33.4 (iv) proved**; 33.4 (iii) reduced to one input, 34.2 and 35.1 (ii) with the wave-3 reductions proved around them |
-| 36–40 | Dual endpoint, generalized adjacency, `Ψ`, `A±`, `zᵢ` | 36.1, 37.2 defined; **38.1 (i) (restated, two-vertex `E*` calculus, now closing modulo nothing) proved**; 37.1 restated again after a machine-checked 7-vertex refutation of the context-free draft; 39.3, 39.4 audited with the `E*_{ij}` level calculus proved around them; 40.4 proved in the triangle-free and bipartite cases |
+| 1 | Subconstituent algebra of a graph | definitions formalized; **Lemma 1.1 (i), (ii) and Lemma 1.2 (i)–(iii) proved** |
+| 2 | Perron–Frobenius | **Theorem 2.1 (i)–(iv) and Lemma 2.1 proved**; (iv) needs `C ≠ 0`, which the notes omit |
+| 3–4 | Cayley graphs, examples | **Theorem 3.1 (i), Lemma 3.1, Theorem 4.1 (ii) (with `1 ∉ Δ`) and Lemma 4.1 (i) proved**; Theorem 3.1 (ii) not formalized |
+| 5–8 | `H(D,2)`, `J(D,N)`, thin graphs | **Theorem 5.1 in part, Lemma 7.1 and Theorem 7.1 proved**; Theorem 6.1 and Lemma 8.1 not formalized |
+| 9–10 | Thin `T`-modules | **Lemmas 9.1, 9.2 and 10.1 proved** |
+| 11–16 | Distance-regularity, parameters of thin modules | **Lemma 12.1, Theorem 12.1, Lemma 14.1 (iii) and Lemma 16.1 proved**; Lemmas 11.1, 11.2, 14.2, 15.1, 16.2, Theorem 16.1 not formalized |
+| 17–19 | Association schemes | Definitions 17.1, 17.2 formalized; **`AᵢAⱼ = ∑ₕ p^h_{ij}Aₕ`, Lemma 19.1 and the Krein parameters proved** |
+| 20–27 | `Q`-polynomial schemes, Norton algebras, balanced conditions | **Lemmas 20.1–20.3, Corollary 20.1, Lemma 21.1 in part, Lemma 22.2 (i) ⇒ (ii), Lemma 23.1, Theorem 24.1 (ia) ⇒ (ic) and Lemma 27.1 (ii) (restated) proved** |
+| 28–32 | First eigenspace, tridiagonal pairs, `R, F, L`, endpoint `i` | **Lemma 28.1, Theorem 29.1, Theorem 30.1 (ii), Lemma 31.1 and Lemma 32.1 proved** (28.1, 29.1, 30.1 (ii) and 32.1 restated with explicit hypotheses) |
+| 33–35 | First subconstituent, endpoint one, `dim ≤ 5` | **Lemmas 33.2 (i), 33.3 and 34.1 (i) proved**; Lemma 33.4 (iii), Lemma 34.2 and Theorem 35.1 (ii) `sorry`; Lemma 33.4 (iv) is derived from (iii) |
+| 36–40 | Dual endpoint, generalized adjacency, `Ψ`, `A±`, `zᵢ` | Definitions 36.1, 37.1 formalized; **Lemma 38.1 (i) proved (restated)**; Lemma 37.1, Lemma 39.3, Lemma 39.4 and Theorem 40.1 `sorry` (Theorem 40.1 proved in the triangle-free and bipartite cases) |
 
 A per-statement inventory is in [COVERAGE.md](COVERAGE.md); the plan for closing
 the 7 remaining `sorry`s is in [ROADMAP.md](ROADMAP.md).

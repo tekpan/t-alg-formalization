@@ -28,21 +28,21 @@ Original source repository: CC0-1.0.
 Chapter 2 of Terwilliger's notes.  Nothing here uses the graph structure: this is
 linear algebra over `ℝ`.
 
-**Theorem 2.4 (i), (ii)** is proved in `Terwilliger/CollatzWielandt.lean` as
+**Theorem 2.1 (i), (ii)** is proved in `Terwilliger/CollatzWielandt.lean` as
 `Terwilliger.perron_frobenius`, by the Collatz–Wielandt method.
 
-**Lemma 2.3** (`posSemidef_exists_dotProduct`) is proved below, in the Section H2
-block of the spectral-theorem campaign, from Mathlib's spectral theorem for
-Hermitian matrices (`Mathlib/Analysis/Matrix/Spectrum.lean`:
+**Lemma 2.1** (`posSemidef_exists_dotProduct`) is proved below from Mathlib's
+spectral theorem for Hermitian matrices (`Mathlib/Analysis/Matrix/Spectrum.lean`:
 `Matrix.IsHermitian.eigenvectorBasis`, `.eigenvalues`, `.spectral_theorem`,
-`Matrix.PosSemidef.eigenvalues_nonneg`).  **Theorem 2.4 (iii), (iv)** is left
-for Section H4 of that campaign.
+`Matrix.PosSemidef.eigenvalues_nonneg`).  **Theorem 2.1 (iii), (iv)** is proved in
+`Terwilliger/CollatzWielandt.lean` as `Terwilliger.perron_frobenius_min`.
 -/
 
 set_option linter.unusedSectionVars false
 
 open scoped Classical
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -123,8 +123,8 @@ theorem hermitian_entry_sum_eigenvalues {X : Type*} [Fintype X] [DecidableEq X]
 /-- **Real eigenvectors for real eigenvalues.**  A real eigenvalue of a real
 matrix has a real eigenvector: the real and imaginary parts of a complex
 eigenvector are themselves eigenvectors, and one of them is nonzero.
-(The symmetry hypothesis `hsym` is not needed for this and is kept only because
-it is part of the statement recorded in the campaign's spec.) -/
+(The symmetry hypothesis `hsym` is not needed for this; it is kept to match the
+symmetric setting of Chapter 2.) -/
 theorem exists_real_eigenvector {X : Type*} [Fintype X] [DecidableEq X]
     {B : Matrix X X ℝ} (hsym : Bᵀ = B) {θ : ℝ}
     (hθ : ∃ w : X → ℂ, w ≠ 0 ∧ (B.map (algebraMap ℝ ℂ)) *ᵥ w = (θ : ℂ) • w) :
@@ -166,7 +166,7 @@ theorem exists_real_eigenvector {X : Type*} [Fintype X] [DecidableEq X]
 
 /-! ## Positive semidefinite matrices are Gram matrices -/
 
-/-- **Lemma 2.3.** A positive semidefinite real matrix is a Gram matrix.
+/-- **Lemma 2.1.** A positive semidefinite real matrix is a Gram matrix.
 
 Proof: Mathlib's spectral theorem for Hermitian matrices
 (`Matrix.IsHermitian.spectral_theorem`, in `Mathlib/Analysis/Matrix/Spectrum.lean`)
@@ -194,13 +194,13 @@ theorem posSemidef_exists_dotProduct {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
 
 /-! ## The Perron–Frobenius theorem -/
 
-/- Theorem 2.4 (i), (ii) is proved in `Terwilliger/CollatzWielandt.lean` as
+/- Theorem 2.1 (i), (ii) is proved in `Terwilliger/CollatzWielandt.lean` as
 `Terwilliger.perron_frobenius` -/
 
-/- **Theorem 2.4 (iii) and (iv)** is proved in `Terwilliger/CollatzWielandt.lean`
+/- **Theorem 2.1 (iii) and (iv)** is proved in `Terwilliger/CollatzWielandt.lean`
 as `Terwilliger.perron_frobenius_min`: the Collatz–Wielandt maximiser those proofs
 use lives in that file, which imports this one. -/
-/- Corollary 2.5 (Lemma 1.2 of Chapter 1) is proved in
+/- Lemma 1.1 (`largestev`) (i), (ii) is proved in
 `Terwilliger/CollatzWielandt.lean` as `largest_eigenvalue_le_max_valency` and
 `largest_eigenvalue_eq_valency`. -/
 
@@ -236,9 +236,9 @@ theorem signChange_mulVec {X : Type*} [Fintype X] [DecidableEq X] (Xp : Finset X
     signChange Xp *ᵥ u = fun i => (if i ∈ Xp then (1 : ℝ) else -1) * u i := by
   funext i
   rw [signChange, Matrix.mulVec, dotProduct, Finset.sum_eq_single i]
-  · rw [Matrix.diagonal_apply, if_pos rfl]
+  · rw [Matrix.diagonal_apply, ite_eq_left rfl]
   · intro j _ hj
-    rw [Matrix.diagonal_apply, if_neg (Ne.symm hj), zero_mul]
+    rw [Matrix.diagonal_apply, ite_eq_right (Ne.symm hj), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ i) h
 
@@ -266,10 +266,10 @@ theorem signChange_conj_of_bipartite {X : Type*} [Fintype X] [DecidableEq X]
   ext i j
   rw [signChange, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.neg_apply]
   rcases hmem i with hi | hi <;> rcases hmem j with hj | hj
-  · rw [if_pos hi, if_pos hj, hp i hi j hj]; ring
-  · rw [if_pos hi, if_neg (hni hj)]; ring
-  · rw [if_neg (hni hi), if_pos hj]; ring
-  · rw [if_neg (hni hi), if_neg (hni hj), hm i hi j hj]; ring
+  · rw [ite_eq_left hi, ite_eq_left hj, hp i hi j hj]; ring
+  · rw [ite_eq_left hi, ite_eq_right (hni hj)]; ring
+  · rw [ite_eq_right (hni hi), ite_eq_left hj]; ring
+  · rw [ite_eq_right (hni hi), ite_eq_right (hni hj), hm i hi j hj]; ring
 
 /-- On vectors, the sign change **anticommutes** with a bipartite matrix:
 `C *ᵥ (S *ᵥ u) = -(S *ᵥ (C *ᵥ u))`. -/
@@ -288,10 +288,10 @@ theorem mulVec_signChange_of_bipartite {X : Type*} [Fintype X] [DecidableEq X]
       = -((if i ∈ Xp then (1 : ℝ) else -1) * (C i j * u j)) := by
     intro j
     rcases hmem i with hi | hi <;> rcases hmem j with hj | hj
-    · rw [if_pos hi, if_pos hj, hp i hi j hj]; ring
-    · rw [if_pos hi, if_neg (hni hj)]; ring
-    · rw [if_neg (hni hi), if_pos hj]; ring
-    · rw [if_neg (hni hi), if_neg (hni hj), hm i hi j hj]; ring
+    · rw [ite_eq_left hi, ite_eq_left hj, hp i hi j hj]; ring
+    · rw [ite_eq_left hi, ite_eq_right (hni hj)]; ring
+    · rw [ite_eq_right (hni hi), ite_eq_left hj]; ring
+    · rw [ite_eq_right (hni hi), ite_eq_right (hni hj), hm i hi j hj]; ring
   have hL : (C *ᵥ (signChange Xp *ᵥ u)) i
       = ∑ j, C i j * ((if j ∈ Xp then (1 : ℝ) else -1) * u j) := by
     rw [Matrix.mulVec, dotProduct]
@@ -354,7 +354,7 @@ theorem sInf_eigenvalue_eq_neg_sSup_of_bipartite {X : Type*} [Fintype X] [Decida
       = sInf (-{μ : ℝ | ∃ u : X → ℝ, u ≠ 0 ∧ C *ᵥ u = μ • u}) := hneg.symm
     _ = -sSup {μ : ℝ | ∃ u : X → ℝ, u ≠ 0 ∧ C *ᵥ u = μ • u} := Real.sInf_neg _
 
-/-! ## A helper for Theorem 2.4 (iii): eigenvectors for distinct eigenvalues of a
+/-! ## A helper for Theorem 2.1 (iii): eigenvectors for distinct eigenvalues of a
 symmetric matrix are orthogonal.  (Elementary; delete if the merged file already has
 it under another name.) -/
 

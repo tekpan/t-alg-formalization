@@ -41,7 +41,7 @@ namespace Terwilliger
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- Definition 27.3: the Gaussian binomial `[i/1] = 1 + q + ⋯ + q^{i-1}`. -/
+/-- Definition 27.1 (`qbinomial`): the Gaussian binomial `[i/1] = 1 + q + ⋯ + q^{i-1}`. -/
 def gaussBinom (q : ℝ) (i : ℕ) : ℝ := ∑ k ∈ Finset.range i, q ^ k
 
 /-- The data of a commutative scheme together with a choice of primitive
@@ -95,9 +95,9 @@ theorem allOne_apply (x y : X) : (allOne : Matrix X X ℂ) x y = 1 := rfl
 
 /-- The valency `kᵢ = p^0_{ii} = |{y ∣ rel i x y}|` (notes ch. 20, Lemma 20.1 (ii)).
 
-DEVIATION (reported): the draft defined `kval i := Y.scheme.p i 0 0`, i.e. `p^i_{00}`.  For a pair
+Note on the definition: `kval i` is *not* `Y.scheme.p i 0 0`, i.e. `p^i_{00}`.  For a pair
 `(x,y) ∈ R_i` that is the number of `z` with `rel 0 x z ∧ rel 0 z y`, i.e. `z = x = y`, so it is
-`1` for `i = 0` and `0` for `i ≠ 0` — not the valency.  With the draft definition Lemma 20.1 (ii)
+`1` for `i = 0` and `0` for `i ≠ 0` — not the valency.  With that definition Lemma 20.1 (ii)
 is false (`X = Fin 2`, `D = 1`: `pcoef 1 0 = 1` while `p^1_{00} = 0`) and so is Lemma 20.2 (ii).
 The notes' valency is `k_i = p^0_{ii'}`, and `Y.symm` gives `i' = i`. -/
 def kval (i : Fin (D + 1)) : ℕ := Y.scheme.p 0 i i
@@ -187,9 +187,9 @@ theorem trace_A_mul (a b : Fin (D + 1)) :
     intro h
     rw [Matrix.trace_smul, smul_eq_mul, Y.trace_A]
   rw [Finset.sum_congr rfl fun h _ => hterm h, Finset.sum_eq_single 0]
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
   · intro h _ hne
-    rw [if_neg hne, mul_zero]
+    rw [ite_eq_right hne, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ (0 : Fin (D + 1))) h
 
@@ -226,10 +226,10 @@ theorem sum_A : (∑ i : Fin (D + 1), Y.A i) = (allOne : Matrix X X ℂ) := by
   rw [Matrix.sum_apply]
   obtain ⟨i₀, hi₀, huniq⟩ := Y.scheme.rel_total x y
   rw [Finset.sum_eq_single i₀]
-  · rw [Y.A_apply, if_pos hi₀]
+  · rw [Y.A_apply, ite_eq_left hi₀]
     rfl
   · intro i _ hi
-    rw [Y.A_apply, if_neg (fun hc => hi (huniq i hc))]
+    rw [Y.A_apply, ite_eq_right (fun hc => hi (huniq i hc))]
   · intro h
     exact absurd (Finset.mem_univ i₀) h
 
@@ -363,10 +363,10 @@ theorem qcoef_zero_col (hX : 0 < Fintype.card X) (i : Fin (D + 1)) :
       intro k
       rw [Matrix.trace_smul, smul_eq_mul, Y.trace_A]
     rw [Finset.sum_congr rfl fun k _ => hterm k, Finset.sum_eq_single 0]
-    · rw [if_pos rfl, smul_eq_mul]
+    · rw [ite_eq_left rfl, smul_eq_mul]
       field_simp
     · intro k _ hk
-      rw [if_neg hk, mul_zero]
+      rw [ite_eq_right hk, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ (0 : Fin (D + 1))) h
   have hb : (Y.E i).trace = (Y.mult i : ℂ) := by
@@ -396,7 +396,7 @@ theorem kval_ne_zero_of_rel {j : Fin (D + 1)} (h : ∃ x y, Y.scheme.rel j x y) 
 
 /-! ### The idempotents form a basis, so every class is nonempty
 
-The draft's `SchemeData` does not record that the `Eᵢ` form a *basis* of the Bose–Mesner algebra
+The structure `SchemeData` does not record that the `Eᵢ` form a *basis* of the Bose–Mesner algebra
 (Chapter 19) nor that `E₀ = |X|⁻¹J`; the next three lemmas derive the consequences used above:
 `Eᵢ ≠ 0` for all `i` forces `R_i ≠ ∅` for all `i` (so the extra hypothesis `hrel` of Lemma 20.1
 is automatic). -/
@@ -452,10 +452,10 @@ theorem rel_exists_of_E_ne_zero (hne : ∀ j, Y.E j ≠ 0) (j : Fin (D + 1)) :
     ∃ x y, Y.scheme.rel j x y := by
   classical
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hzero : Y.A j = 0 := by
     ext x y
-    rw [Y.A_apply, Matrix.zero_apply, if_neg (hc x y)]
+    rw [Y.A_apply, Matrix.zero_apply, ite_eq_right (hc x y)]
   have hsub : Y.scheme.boseMesnerSubmodule
       ≤ Submodule.span ℂ (Set.range (fun i : {i : Fin (D + 1) // i ≠ j} => Y.A i)) := by
     rw [show Y.scheme.boseMesnerSubmodule = Submodule.span ℂ (Set.range (fun i => Y.A i)) from rfl,
@@ -494,7 +494,7 @@ theorem rel_exists_of_E_ne_zero (hne : ∀ j, Y.E j ≠ 0) (j : Fin (D + 1)) :
 
 /-- **Lemma 20.1.**  `p_0(j) = 1`, `p_i(0) = kᵢ`, `q_0(j) = 1`, `q_i(0) = mᵢ`.
 
-Hypotheses (reported as additions to the draft statement, see the report): `X` is nonempty, `E₀`
+Hypotheses (not stated explicitly in the notes): `X` is nonempty, `E₀`
 is the trivial idempotent `|X|⁻¹J` (Lemma 19.1), and all `Eᵢ` are nonzero (Lemma 19.1: they form
 a basis).  From `Eᵢ ≠ 0` we derive that every class is nonempty (`rel_exists_of_E_ne_zero`). -/
 theorem p_zero_q_zero (hX : 0 < Fintype.card X)
@@ -528,9 +528,9 @@ theorem p_symmetry (hX : 0 < Fintype.card X) :
     _ = (Y.kval j : ℂ) * (Y.scheme.p j h i : ℂ) := mul_comm _ _
     _ = (Y.kval j : ℂ) * (Y.scheme.p j i h : ℂ) := by rw [Y.scheme.p_comm j h i]
 
-/- **Lemma 20.3 and Corollary 20.4** are stated and proved *after* the auxiliary
+/- **Lemma 20.3 and Corollary 20.1** are stated and proved *after* the auxiliary
 eigenspace lemmas below (they need `r2e_diagonal_col_eq`), immediately before
-Lemma 21.1.  See the deviations recorded there. -/
+Lemma 21.1.  See the extra hypotheses recorded there. -/
 
 /-- Entrywise (Hadamard) product of vectors. -/
 def circleMul (u v : X → ℂ) : X → ℂ := fun x => u x * v x
@@ -539,7 +539,7 @@ def circleMul (u v : X → ℂ) : X → ℂ := fun x => u x * v x
 def eigenspace (j : Fin (D + 1)) : Submodule ℂ (X → ℂ) :=
   LinearMap.range (Y.E j).mulVecLin
 
-/-! ## Auxiliaries for Lemma 21.1 and Lemma 23.4 (R2e) -/
+/-! ## Auxiliaries for Lemma 21.1 and Lemma 23.1 -/
 
 /-- `|X|` is nonzero in `ℂ` as soon as `X` has a point. -/
 theorem r2e_card_ne_zero (a : X) : (Fintype.card X : ℂ) ≠ 0 := by
@@ -577,11 +577,11 @@ theorem r2e_E_apply_of_rel {j i : Fin (D + 1)} {x y : X} (h : Y.scheme.rel i x y
     subst hii
     rw [Finset.sum_eq_single i]
     · rw [show Y.scheme.assocMatrix i x y = 1 by
-        rw [AssociationScheme.assocMatrix_apply, if_pos hi₀]]
+        rw [AssociationScheme.assocMatrix_apply, ite_eq_left hi₀]]
       ring
     · intro k _ hk
       rw [show Y.scheme.assocMatrix k x y = 0 by
-        rw [AssociationScheme.assocMatrix_apply, if_neg]
+        rw [AssociationScheme.assocMatrix_apply, ite_eq_right]
         intro hkx
         exact hk (huniq k hkx)]
       ring
@@ -600,14 +600,14 @@ theorem r2e_dualA_apply_self (a z : X) (j : Fin (D + 1)) :
       = ∑ h, Y.qcoef j h * (if Y.scheme.rel h a z then 1 else 0) := by
     simp only [SchemeData.dualA, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun h _ => ?_
-    rw [SchemeData.dualIdem, Matrix.diagonal_apply, if_pos rfl]
+    rw [SchemeData.dualIdem, Matrix.diagonal_apply, ite_eq_left rfl]
   rw [hdual]
   obtain ⟨h₀, hh₀, huniq⟩ := Y.scheme.rel_total a z
   have hsum : ∑ h, Y.qcoef j h * (if Y.scheme.rel h a z then 1 else 0) = Y.qcoef j h₀ := by
     rw [Finset.sum_eq_single h₀]
-    · rw [if_pos hh₀, mul_one]
+    · rw [ite_eq_left hh₀, mul_one]
     · intro h _ hh
-      rw [if_neg (fun hrel => hh (huniq h hrel)), mul_zero]
+      rw [ite_eq_right (fun hrel => hh (huniq h hrel)), mul_zero]
     · intro h
       exact absurd (Finset.mem_univ h₀) h
   rw [hsum]
@@ -622,13 +622,13 @@ theorem r2e_diagonal_col_eq (a : X) (j : Fin (D + 1)) :
   simp only [Matrix.diagonal_apply, Matrix.smul_apply, smul_eq_mul]
   by_cases h : z = z'
   · subst h
-    rw [if_pos rfl, r2e_dualA_apply_self Y a z j, one_div, ← mul_assoc,
+    rw [ite_eq_left rfl, r2e_dualA_apply_self Y a z j, one_div, ← mul_assoc,
       inv_mul_cancel₀ (r2e_card_ne_zero a), one_mul]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hz : Y.dualA a j z z' = 0 := by
       simp only [SchemeData.dualA, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
       refine Finset.sum_eq_zero fun k _ => ?_
-      rw [SchemeData.dualIdem, Matrix.diagonal_apply, if_neg h, mul_zero]
+      rw [SchemeData.dualIdem, Matrix.diagonal_apply, ite_eq_right h, mul_zero]
     rw [hz, mul_zero]
 
 /-- `|X|` is nonzero in `ℂ` for a nonempty `X`. -/
@@ -708,9 +708,9 @@ theorem r2d_E_diag (hX : 0 < Fintype.card X) (j : Fin (D + 1)) (x : X) :
       rw [Matrix.smul_apply, smul_eq_mul, AssociationScheme.assocMatrix_apply,
         if_congr (Y.rel_self_iff k x).symm rfl rfl]
     rw [Finset.sum_congr rfl fun k _ => h2 k, Finset.sum_eq_single (0 : Fin (D + 1))]
-    · rw [if_pos rfl, mul_one, Y.qcoef_zero_col hX]
+    · rw [ite_eq_left rfl, mul_one, Y.qcoef_zero_col hX]
     · intro k _ hk
-      rw [if_neg hk, mul_zero]
+      rw [ite_eq_right hk, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ (0 : Fin (D + 1))) h
   rw [Y.E_eq j, Matrix.smul_apply, smul_eq_mul, key]
@@ -735,9 +735,9 @@ theorem r2d_dualA_herm (hX : 0 < Fintype.card X)
   rw [Matrix.conjTranspose_apply, Matrix.diagonal_apply, Matrix.diagonal_apply]
   by_cases hab : b = a
   · subst hab
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact r2d_E_conj Y hherm j b x
-  · rw [if_neg hab, if_neg (Ne.symm hab), star_zero]
+  · rw [ite_eq_right hab, ite_eq_right (Ne.symm hab), star_zero]
 
 /-- The entries of the Hadamard product of two idempotents, expanded in the `E`-basis. -/
 theorem r2d_hadamard_apply (a b : Fin (D + 1)) (u v : X) :
@@ -759,8 +759,8 @@ theorem r2d_sum_E_mul_E (a b : Fin (D + 1)) :
   rw [h1, r2d_E_transpose Y b]
   by_cases hab : a = b
   · subst hab
-    rw [if_pos rfl, Y.E_idem, r2d_trace_E]
-  · rw [if_neg hab, Y.E_orth a b hab, Matrix.trace_zero]
+    rw [ite_eq_left rfl, Y.E_idem, r2d_trace_E]
+  · rw [ite_eq_right hab, Y.E_orth a b hab, Matrix.trace_zero]
 
 /-- Trace computation: for symmetric `P, Q` with `P` idempotent, the trace of
 `P D Q D P` (`D` diagonal) is `∑_{u,v} d u d v (P_{uv} Q_{uv})`. -/
@@ -843,8 +843,8 @@ theorem r2d_key2 (hX : 0 < Fintype.card X) (x : X) (α β γ : Fin (D + 1)) :
       intro h
       by_cases hb : h = β
       · subst hb
-        rw [if_pos rfl, Y.E_idem, Y.E_idem]
-      · rw [if_neg hb, Y.E_orth β h (Ne.symm hb), Matrix.zero_mul]
+        rw [ite_eq_left rfl, Y.E_idem, Y.E_idem]
+      · rw [ite_eq_right hb, Y.E_orth β h (Ne.symm hb), Matrix.zero_mul]
     rw [Matrix.mul_sum, Finset.sum_mul]
     have hstep : ∀ h : Fin (D + 1),
         Y.E β * (Y.krein α γ h • Y.E h) * Y.E β
@@ -853,9 +853,9 @@ theorem r2d_key2 (hX : 0 < Fintype.card X) (x : X) (α β γ : Fin (D + 1)) :
       rw [Matrix.mul_smul, Matrix.smul_mul, hfix]
     rw [Finset.sum_congr rfl fun h _ => hstep h]
     rw [Finset.sum_eq_single β]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intro h _ hh
-      rw [if_neg hh, smul_zero]
+      rw [ite_eq_right hh, smul_zero]
     · intro h
       exact absurd (Finset.mem_univ β) h
   rw [hmat, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul]
@@ -878,8 +878,8 @@ theorem r2d_key (hX : 0 < Fintype.card X) (x : X) (α β γ : Fin (D + 1)) :
     rw [Matrix.smul_apply, Matrix.diagonal_apply, Matrix.diagonal_apply]
     by_cases hab : a = b
     · subst hab
-      rw [if_pos rfl, if_pos rfl, smul_eq_mul]
-    · rw [if_neg hab, if_neg hab, smul_zero]
+      rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul]
+    · rw [ite_eq_right hab, ite_eq_right hab, smul_zero]
   have hfac2 : (∑ u, ∑ v, ((Fintype.card X : ℂ) * Y.E β u x) *
         ((Fintype.card X : ℂ) * Y.E β v x) * (Y.E α u v * Y.E γ u v))
       = (Fintype.card X : ℂ) ^ 2 *
@@ -945,13 +945,13 @@ theorem r2d_tau3 (hX : 0 < Fintype.card X) (a b cc : Fin (D + 1)) :
     congr 1
     by_cases hc : h = cc
     · subst hc
-      rw [if_pos rfl, Y.E_idem, r2d_trace_E]
-    · rw [if_neg hc, Y.E_orth h cc hc, Matrix.trace_zero]
+      rw [ite_eq_left rfl, Y.E_idem, r2d_trace_E]
+    · rw [ite_eq_right hc, Y.E_orth h cc hc, Matrix.trace_zero]
   rw [Finset.sum_congr rfl fun h _ => hterm h, Finset.sum_eq_single cc]
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
     ring
   · intro h _ hh
-    rw [if_neg hh, mul_zero]
+    rw [ite_eq_right hh, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ cc) h
 
@@ -1049,12 +1049,12 @@ theorem r2d_krein_ne_zero_perm (hX : 0 < Fintype.card X) (hne : ∀ j, Y.E j ≠
     (i j h : Fin (D + 1)) : Y.krein i j h ≠ 0 ↔ Y.krein i h j ≠ 0 :=
   not_congr (r2d_krein_zero_perm Y hX hne i j h)
 
-/-- **Corollary 20.4 (Krein condition).**  `q^h_{ij}` is a nonnegative real.
+/-- **Corollary 20.1 (Krein condition).**  `q^h_{ij}` is a nonnegative real.
 
-DEVIATIONS (draft statement refutable — see the wave-2 audit):
-* the draft `theorem krein_nonneg (i j h : Fin (D + 1))` fails when some `E h = 0`
-  (one-point scheme, `D = 1`, `E 1 = 0`, `krein 1 1 1 = -1` is consistent with every
-  field of `SchemeData`), so we add `hne : ∀ h, Y.E h ≠ 0` (wave-2 fix 4);
+Extra hypotheses (the statement without them is refutable):
+* the version `theorem krein_nonneg (i j h : Fin (D + 1))` without hypotheses fails when
+  some `E h = 0` (one-point scheme, `D = 1`, `E 1 = 0`, `krein 1 1 1 = -1` is consistent
+  with every field of `SchemeData`), so we add `hne : ∀ h, Y.E h ≠ 0`;
 * `hX : 0 < Fintype.card X` is needed because the computation is carried out at a
   vertex `x` and divides by `|X|`;
 * `hherm : ∀ i, (E i)ᴴ = E i` is needed because the notes' argument identifies
@@ -1087,7 +1087,7 @@ theorem krein_nonneg (hX : 0 < Fintype.card X) (hne : ∀ j, Y.E j ≠ 0)
   · rw [Complex.ofReal_div, Complex.ofReal_natCast, eq_div_iff hm, mul_comm]
     exact hnorm
 
-/-! ### The `p`-side of Lemma 20.3 (salvaged from the wave-1 `p`-side proofs) -/
+/-! ### The `p`-side of Lemma 20.3 -/
 
 /-- The `(u,v)` entry of `E*_i A_j E*_k`. -/
 theorem r2d_entry (x u v : X) (i j k : Fin (D + 1)) :
@@ -1107,7 +1107,7 @@ theorem r2d_eq_zero_iff (x : X) (i j k : Fin (D + 1)) :
   constructor
   · rintro h ⟨u, v, h1, h2, h3⟩
     have hh := congrFun (congrFun h u) v
-    rw [r2d_entry Y x u v i j k, if_pos h1, if_pos h2, if_pos h3, Matrix.zero_apply] at hh
+    rw [r2d_entry Y x u v i j k, ite_eq_left h1, ite_eq_left h2, ite_eq_left h3, Matrix.zero_apply] at hh
     exact one_ne_zero hh
   · rintro h
     ext u v
@@ -1189,18 +1189,17 @@ theorem r2d_krein_zero_implies (hX : 0 < Fintype.card X)
 /-- **Lemma 20.3 (vanishing conditions).**  `E*_iA_jE*_k = 0 ↔ p^k_{ij} = 0` and
 `E_iA*_jE_k = 0 ↔ q^k_{ji} = 0`.
 
-DEVIATIONS (the draft statement is refutable — wave-2 fixes 3–4 plus one further
-hypothesis):
+Extra hypotheses (the statement without them is refutable):
 * (i) fails when `R_k(x) = ∅`: then `E*_iA_jE*_k = 0` while `p^k_{ij}` is not
-  constrained by the axioms.  We add `hk : ∃ z, Y.scheme.rel k x z` (fix 3).
+  constrained by the axioms.  We add `hk : ∃ z, Y.scheme.rel k x z`.
 * (ii) fails when `E_j = 0` (the parameter `q` is then unconstrained); we add
-  `hne : ∀ h, Y.E h ≠ 0` (fix 4), which gives `m_j ≠ 0`.
-* `hherm : ∀ i, (E i)ᴴ = E i` is needed for the same reason as in 20.4 (the notes'
+  `hne : ∀ h, Y.E h ≠ 0`, which gives `m_j ≠ 0`.
+* `hherm : ∀ i, (E i)ᴴ = E i` is needed for the same reason as in Corollary 20.1 (the notes'
   norm computation conjugates the idempotents; `SchemeData` gives symmetry only).
   No separate `0 < |X|` is needed: it follows from `hk`.
 
 Route: (i) is a block-matrix count (`r2d_entry`, `r2d_eq_zero_iff`, `r2d_vanishing_p`);
-(ii) is `r2d_key` + `r2d_trace_mul_herm` (as in 20.4) together with the cyclic
+(ii) is `r2d_key` + `r2d_trace_mul_herm` (as in Corollary 20.1) together with the cyclic
 symmetry `r2d_krein_cycle` / `r2d_krein_zero_swap` which converts `q^j_{ik}`
 (the index produced by the trace identity) into `q^k_{ji}`. -/
 theorem vanishing_condition (hne : ∀ j, Y.E j ≠ 0)
@@ -1350,8 +1349,8 @@ theorem r2e_norton_backward (hX : 0 < Fintype.card X)
     · subst h
       simp only [Matrix.mulVec, dotProduct]
       exact Finset.sum_congr rfl fun a _ => mul_comm _ _
-    · rw [if_neg h]
-      simp only [if_neg h, mul_zero, Finset.sum_const_zero]
+    · rw [ite_eq_right h]
+      simp only [ite_eq_right h, mul_zero, Finset.sum_const_zero]
   have hdiag : Matrix.diagonal (Y.E j *ᵥ x)
       = ∑ a, (x a * (1 / (Fintype.card X : ℂ))) • Y.dualA a j := by
     rw [hdiag1]
@@ -1375,18 +1374,18 @@ theorem r2e_norton_backward (hX : 0 < Fintype.card X)
 /-- **Lemma 21.1 (part).**  The Norton product on `E_jV` vanishes identically if
 and only if `q^j_{jj} = 0`.
 
-NOTE (R2e): the hypothesis `hj : Y.E j ≠ 0` is needed.  With `E j = 0` the left
+NOTE: the hypothesis `hj : Y.E j ≠ 0` is needed.  With `E j = 0` the left
 hand side holds vacuously while `krein j j j` is left unconstrained by the
 fields of `SchemeData` (one-point scheme with `D = 1`, `E 1 = 0`,
 `krein 1 1 1 = 5`: every field holds, the left hand side is true and
 `krein 1 1 1 ≠ 0`).  The sibling statement `representation_of_idempotent`
 already carries this hypothesis.
 
-RIPPLE (wave 2, W-h): the backward direction was proved from the *draft* of
-Lemma 20.3 (ii), which is false as stated.  The corrected Lemma 20.3 (see above)
-needs the self-adjointness `hherm` of the primitive idempotents, so this statement
-carries it too.  `hherm` holds in every genuine scheme but is not derivable from
-the `SchemeData` fields (only transpose symmetry is; see the note at 20.4).
+The backward direction uses Lemma 20.3 (ii), which is false without extra
+hypotheses.  The corrected Lemma 20.3 (see above) needs the self-adjointness
+`hherm` of the primitive idempotents, so this statement carries it too.  `hherm`
+holds in every genuine scheme but is not derivable from the `SchemeData` fields
+(only transpose symmetry is; see the note at Corollary 20.1).
 `0 < |X|`, which 20.3 also needs, is derived here from `hj`. -/
 theorem norton_algebra_vanishes
     (hherm : ∀ i, (Y.E i)ᴴ = Y.E i) (j : Fin (D + 1)) (hj : Y.E j ≠ 0) :
@@ -1400,15 +1399,15 @@ theorem norton_algebra_vanishes
     · exact h
   exact ⟨r2e_norton_forward Y j hj, r2e_norton_backward Y hX hherm j⟩
 
-/-- **Definition 22.2.**  `Y` is `Q`-polynomial if the Krein parameters vanish
+/-- **Definition 22.1.**  `Y` is `Q`-polynomial if the Krein parameters vanish
 strictly inside the "triangle inequality" and are nonzero on its boundary.
 
-STATEMENT FIX (R2f, wave-2 fix 5, applied): lecture 22's Definition `q-polynomial`
-prescribes all *three* vanishing cases (`q^h_{ij} = 0` when one of `h, i, j` exceeds the sum
-of the other two) and all *three* boundary cases (`≠ 0` when one of them equals the sum of
-the other two).  The draft recorded only `i + j < h` and `h = i + j`.  Runs of the draft
-definition also read the conclusion `q_polynomial_iff` with the Krein index order
-`q^j_{1h}`, whereas the notes' Lemma `q-conditions` (i)⇒(ii) is about `q^h_{1j}`. -/
+Lecture 22's Definition `q-polynomial` prescribes all *three* vanishing cases
+(`q^h_{ij} = 0` when one of `h, i, j` exceeds the sum of the other two) and all *three*
+boundary cases (`≠ 0` when one of them equals the sum of the other two); all six are
+recorded here, not only `i + j < h` and `h = i + j`.  The conclusion of `q_polynomial_iff`
+uses the Krein index order `q^h_{1j}` of the notes' Lemma `q-conditions` (i)⇒(ii), not
+`q^j_{1h}`. -/
 def IsQPolynomial : Prop :=
   (∀ h i j : Fin (D + 1), (i : ℕ) + (j : ℕ) < (h : ℕ) → Y.krein i j h = 0) ∧
     (∀ h i j : Fin (D + 1), (h : ℕ) + (j : ℕ) < (i : ℕ) → Y.krein i j h = 0) ∧
@@ -1417,15 +1416,15 @@ def IsQPolynomial : Prop :=
     (∀ h i j : Fin (D + 1), (h : ℕ) + (j : ℕ) = (i : ℕ) → Y.krein i j h ≠ 0) ∧
     (∀ h i j : Fin (D + 1), (h : ℕ) + (i : ℕ) = (j : ℕ) → Y.krein i j h ≠ 0)
 
-/-- **Lemma 22.3 (Lemma `q-conditions`, (i) ⇒ (ii)).**  For a symmetric scheme, `Q`-polynomiality
+/-- **Lemma 22.2 (Lemma `q-conditions`, (i) ⇒ (ii)).**  For a symmetric scheme, `Q`-polynomiality
 implies the vanishing of the `q^h_{1j}` off the diagonal band and their nonvanishing on it.
 
-NOTE (R2f): the direction proved here is the notes' (i)⇒(ii) of Lemma `q-conditions`; it is the
-whole content of the draft statement (which hypothesised `Y.IsQPolynomial` and *concluded* the
-band conditions).  The converse (ii)⇒(i) is not derivable from the `SchemeData` axioms: the notes
-derive it from the symmetry relations `m_h q^h_{ij} = m_j q^j_{ih} = m_i q^i_{hj}`
-(Lemma `phijqhij`), which need the multiplicities `m_h` and the Hermitian structure of the `Eᵢ`
-(`star (E i) = E i`), neither of which `SchemeData` records (compare wave-2 fix 2). -/
+NOTE: the direction proved here is the notes' (i)⇒(ii) of Lemma `q-conditions`; the statement
+hypothesises `Y.IsQPolynomial` and *concludes* the band conditions.  The converse (ii)⇒(i) is
+not derivable from the `SchemeData` axioms: the notes derive it from the symmetry relations
+`m_h q^h_{ij} = m_j q^j_{ih} = m_i q^i_{hj}` (Lemma `phijqhij`), which need the multiplicities
+`m_h` and the Hermitian structure of the `Eᵢ` (`star (E i) = E i`), neither of which
+`SchemeData` records (compare the hypothesis `hherm` of `exists_krein_parameters`). -/
 theorem q_polynomial_iff (hY : Y.IsQPolynomial) :
     (∀ h j : Fin (D + 1), (h : ℕ) + 1 < (j : ℕ) ∨ (j : ℕ) + 1 < (h : ℕ) →
         Y.krein 1 h j = 0) ∧
@@ -1443,7 +1442,7 @@ theorem q_polynomial_iff (hY : Y.IsQPolynomial) :
       · exact hY.2.2.2.1 j 1 h (by omega)
       · exact hY.2.2.2.2.2 j 1 h (by omega)
 
-/-- **Definition 23.2 (in Gram-matrix form).**  A representation of `Y`: a
+/-- **Definition 23.1 (in Gram-matrix form).**  A representation of `Y`: a
 matrix `E` with `E_{xy}` depending only on the relation between `x` and `y` (R2),
 whose rows are stable under the sphere sums (R3), and which is nonzero. -/
 structure IsRepresentation (E : Matrix X X ℂ) : Prop where
@@ -1451,7 +1450,7 @@ structure IsRepresentation (E : Matrix X X ℂ) : Prop where
   sphere : ∀ i, ∃ α : ℂ, E * Y.A i = α • E
   nondeg : E ≠ 0
 
-/-- **Lemma 23.4.**  Each primitive idempotent gives a representation, and its
+/-- **Lemma 23.1.**  Each primitive idempotent gives a representation, and its
 Gram entries are `|X|⁻¹ q_j(i)` on the relation `R_i`. -/
 theorem representation_of_idempotent (j : Fin (D + 1)) (hj : Y.E j ≠ 0) :
     Y.IsRepresentation (Y.E j) ∧
@@ -1479,7 +1478,7 @@ theorem representation_of_idempotent (j : Fin (D + 1)) (hj : Y.E j ≠ 0) :
   intro i
   exact ⟨_, hmain i⟩
 
-/-- The balanced condition of Theorem 24.2 (ic), in the matrix form used in the
+/-- The balanced condition of Theorem 24.1 (ic), in the matrix form used in the
 proof: `A₁A*A₂ - A₂A*A₁` is a combination of the commutators `[A*, A_h]`. -/
 def IsBalanced (x : X) : Prop :=
   ∃ r : Fin (D + 1) → ℂ,
@@ -1487,7 +1486,7 @@ def IsBalanced (x : X) : Prop :=
       = ∑ h ∈ (Finset.univ : Finset (Fin (D + 1))).filter (fun h => 1 ≤ h),
           r h • (Y.dualA x 1 * Y.A h - Y.A h * Y.dualA x 1)
 
-/-! ### Theorem 24.2 (balanced conditions): the Chapter 24 infrastructure (R2f)
+/-! ### Theorem 24.1 (balanced conditions): the Chapter 24 infrastructure
 
 The notes' proof of (ia) ⇒ (ib) runs through four claims (lecture 24): the space
 `L = {mA*n - nA*m ∣ m, n ∈ M}` has dimension `≤ D` (Claim 1), the `D` matrices
@@ -1504,7 +1503,7 @@ theorem dualA_apply_of_ne (x : X) (j : Fin (D + 1)) {y z : X} (hyz : y ≠ z) :
     Y.dualA x j y z = 0 := by
   simp only [SchemeData.dualA, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   refine Finset.sum_eq_zero fun k _ => ?_
-  rw [SchemeData.dualIdem, Matrix.diagonal_apply, if_neg hyz, mul_zero]
+  rw [SchemeData.dualIdem, Matrix.diagonal_apply, ite_eq_right hyz, mul_zero]
 
 /-- On a class `Rᵢ(x)` the diagonal entry of `A*_j(x)` is the dual eigenvalue `q_j(i)`. -/
 theorem dualA_apply_self (hX : 0 < Fintype.card X) {x y : X} {i j : Fin (D + 1)}
@@ -1524,14 +1523,14 @@ theorem commutator_apply_self (x : X) (h : Fin (D + 1)) (y : X) :
       = if b = y then Y.dualA x 1 y y * Y.A h y x else 0 := by
     intro b
     by_cases hb : b = y
-    · rw [hb, if_pos rfl]
-    · rw [dualA_apply_of_ne Y x 1 (fun hc => hb hc.symm), zero_mul, if_neg hb]
+    · rw [hb, ite_eq_left rfl]
+    · rw [dualA_apply_of_ne Y x 1 (fun hc => hb hc.symm), zero_mul, ite_eq_right hb]
   have h2 : ∀ b : X, Y.A h y b * Y.dualA x 1 b x
       = if b = x then Y.A h y x * Y.dualA x 1 x x else 0 := by
     intro b
     by_cases hb : b = x
-    · rw [hb, if_pos rfl]
-    · rw [dualA_apply_of_ne Y x 1 hb, mul_zero, if_neg hb]
+    · rw [hb, ite_eq_left rfl]
+    · rw [dualA_apply_of_ne Y x 1 hb, mul_zero, ite_eq_right hb]
   rw [Finset.sum_congr rfl (fun b _ => h1 b), Finset.sum_congr rfl (fun b _ => h2 b)]
   simp
   ring
@@ -1558,8 +1557,8 @@ theorem linearIndependent_col_A (hne : ∀ j, Y.E j ≠ 0) (x : X) :
     rw [Y.A_apply]
     by_cases hh : h = k
     · subst hh
-      rw [if_pos hzk, mul_one, if_pos rfl]
-    · rw [if_neg hh, if_neg (fun hrel => hh (Subtype.ext (Y.rel_unique hrel hzk))), mul_zero]
+      rw [ite_eq_left hzk, mul_one, ite_eq_left rfl]
+    · rw [ite_eq_right hh, ite_eq_right (fun hrel => hh (Subtype.ext (Y.rel_unique hrel hzk))), mul_zero]
   have h3 : (∑ h : {h : Fin (D + 1) // h ≠ 0},
       (g h • (fun y => Y.A h.1 y x)) z) = g k := by
     rw [Finset.sum_congr rfl (fun h _ => h2 h)]
@@ -1593,7 +1592,7 @@ theorem one_val_of_le {D : ℕ} (hD : 1 ≤ D) : ((1 : Fin (D + 1)) : ℕ) = 1 :
 
 /-- The Q-polynomial band condition: `EᵢA*₁E_k = 0` when the classes `Rᵢ(x)`, `R_k(x)` are
 more than two apart.  This is Lemma 20.3 (ii) (`vanishing_condition`) applied to the vanishing
-clauses of Definition 22.2; the hypothesis `hvan` is exactly Lemma 20.3 (ii) for `j = 1`. -/
+clauses of Definition 22.1; the hypothesis `hvan` is exactly Lemma 20.3 (ii) for `j = 1`. -/
 theorem band_of_qpoly {x : X} (hY : Y.IsQPolynomial)
     (hvan : ∀ i k : Fin (D + 1),
       Y.E i * Y.dualA x 1 * Y.E k = 0 ↔ Y.krein 1 i k = 0)
@@ -1737,8 +1736,8 @@ theorem sum_apply_col_eq (x : X) (g : {h : Fin (D + 1) // h ≠ 0} → ℂ)
     rw [Y.A_apply]
     by_cases hh : h = k
     · subst hh
-      rw [if_pos hz, mul_one, if_pos rfl]
-    · rw [if_neg hh, if_neg (fun hrel => hh (Subtype.ext (Y.rel_unique hrel hz))), mul_zero]
+      rw [ite_eq_left hz, mul_one, ite_eq_left rfl]
+    · rw [ite_eq_right hh, ite_eq_right (fun hrel => hh (Subtype.ext (Y.rel_unique hrel hz))), mul_zero]
   rw [Finset.sum_congr rfl (fun h _ => h2 h)]
   simp
 
@@ -1800,10 +1799,10 @@ theorem trace_E (hX : 0 < Fintype.card X) (i : Fin (D + 1)) :
     intro k
     rw [Matrix.trace_smul, smul_eq_mul, Y.trace_A]
   rw [Finset.sum_congr rfl fun k _ => hterm k, Finset.sum_eq_single 0]
-  · rw [if_pos rfl, smul_eq_mul]
+  · rw [ite_eq_left rfl, smul_eq_mul]
     field_simp
   · intro k _ hk
-    rw [if_neg hk, mul_zero]
+    rw [ite_eq_right hk, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ (0 : Fin (D + 1))) h
 
@@ -1815,8 +1814,8 @@ theorem trace_A_mul_A (hX : 0 < Fintype.card X) (k l : Fin (D + 1)) :
   congr 1
   by_cases h : k = l
   · subst h
-    rw [if_pos rfl, SchemeData.kval]
-  · rw [if_neg h, Y.p_zero_of_ne hX h, Nat.cast_zero]
+    rw [ite_eq_left rfl, SchemeData.kval]
+  · rw [ite_eq_right h, Y.p_zero_of_ne hX h, Nat.cast_zero]
 
 /-- `trace (EᵢA_l) = qᵢ(l) k_l`. -/
 theorem trace_E_mul_A (hX : 0 < Fintype.card X) (i l : Fin (D + 1)) :
@@ -1826,10 +1825,10 @@ theorem trace_E_mul_A (hX : 0 < Fintype.card X) (i l : Fin (D + 1)) :
     Matrix.smul_mul, Matrix.sum_mul, Matrix.trace_smul, Matrix.trace_sum]
   simp only [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
   rw [Finset.sum_eq_single l]
-  · rw [Y.trace_A_mul_A hX l l, if_pos rfl]
+  · rw [Y.trace_A_mul_A hX l l, ite_eq_left rfl]
     field_simp
   · intro k _ hk
-    rw [Y.trace_A_mul_A hX k l, if_neg hk, zero_mul, mul_zero]
+    rw [Y.trace_A_mul_A hX k l, ite_eq_right hk, zero_mul, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ l) h
 
@@ -1856,8 +1855,8 @@ theorem q_orthogonality (hX : 0 < Fintype.card X) (i j : Fin (D + 1)) :
   have htr : (Y.E i * Y.E j).trace = if i = j then Y.qcoef i 0 else 0 := by
     by_cases h : i = j
     · subst h
-      rw [Y.E_idem i, Y.trace_E hX i, if_pos rfl]
-    · rw [Y.E_orth i j h, Matrix.trace_zero, if_neg h]
+      rw [Y.E_idem i, Y.trace_E hX i, ite_eq_left rfl]
+    · rw [Y.E_orth i j h, Matrix.trace_zero, ite_eq_right h]
   have h := h1.symm.trans htr
   have hL : (∑ l : Fin (D + 1), Y.qcoef j l * (Y.qcoef i l * (Y.kval l : ℂ)))
       = ∑ k : Fin (D + 1), (Y.kval k : ℂ) * (Y.qcoef i k * Y.qcoef j k) :=
@@ -1903,9 +1902,9 @@ theorem qcoef_sum_zero (hX : 0 < Fintype.card X) (hne : ∀ j, Y.E j ≠ 0)
       = c i * ((Fintype.card X : ℂ) * Y.qcoef i 0) := by
     rw [Finset.sum_congr rfl (fun j _ => by rw [Y.q_orthogonality hX i j])]
     rw [Finset.sum_eq_single i]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
     · intro j _ hj
-      rw [if_neg (Ne.symm hj), mul_zero]
+      rw [ite_eq_right (Ne.symm hj), mul_zero]
     · intro h'
       exact absurd (Finset.mem_univ i) h'
   have e2 : (∑ j, c j * ∑ m, (Y.kval m : ℂ) * (Y.qcoef i m * Y.qcoef j m)) = 0 := by
@@ -2016,20 +2015,20 @@ theorem sum_dualIdem (x : X) : (∑ m : Fin (D + 1), Y.dualIdem x m) = 1 := by
   simp only [SchemeData.dualIdem, Matrix.diagonal_apply]
   by_cases hab : a = b
   · subst hab
-    rw [if_pos rfl]
-    simp only [SchemeData.dualIdem, Matrix.diagonal_apply, eq_self_iff_true, if_true]
+    rw [ite_eq_left rfl]
+    simp only [SchemeData.dualIdem, Matrix.diagonal_apply, eq_self_iff_true, ite_true]
     obtain ⟨m₀, hm₀, huniq⟩ := Y.scheme.rel_total x a
     have hside : ∀ m ∈ (Finset.univ : Finset (Fin (D + 1))), m ≠ m₀ →
         (if Y.scheme.rel m x a then (1 : ℂ) else 0) = 0 := by
       intro m _ hm
-      rw [if_neg (fun h => hm (huniq m h))]
+      rw [ite_eq_right (fun h => hm (huniq m h))]
     have hout : m₀ ∉ (Finset.univ : Finset (Fin (D + 1))) →
         (if Y.scheme.rel m₀ x a then (1 : ℂ) else 0) = 0 :=
       fun h => absurd (Finset.mem_univ m₀) h
-    rw [Finset.sum_eq_single m₀ hside hout, if_pos hm₀]
-  · rw [if_neg hab]
+    rw [Finset.sum_eq_single m₀ hside hout, ite_eq_left hm₀]
+  · rw [ite_eq_right hab]
     refine Finset.sum_eq_zero fun m _ => ?_
-    simp only [SchemeData.dualIdem, Matrix.diagonal_apply, if_neg hab]
+    simp only [SchemeData.dualIdem, Matrix.diagonal_apply, ite_eq_right hab]
 
 /-- `A*_0(x) = 1`. -/
 theorem dualA_zero (hX : 0 < Fintype.card X)
@@ -2233,8 +2232,8 @@ theorem qcoef_one_injective (hX : 0 < Fintype.card X)
   have hdiag : Y.dualA x 1 = Matrix.diagonal (fun y => Y.dualA x 1 y y) := by
     ext y z
     by_cases hyz : y = z
-    · subst hyz; rw [Matrix.diagonal_apply, if_pos rfl]
-    · rw [Matrix.diagonal_apply, if_neg hyz, Y.dualA_apply_of_ne x 1 hyz]
+    · subst hyz; rw [Matrix.diagonal_apply, ite_eq_left rfl]
+    · rw [Matrix.diagonal_apply, ite_eq_right hyz, Y.dualA_apply_of_ne x 1 hyz]
   have hzero : Polynomial.aeval (Y.dualA x 1) p = 0 := by
     ext y z
     rw [Polynomial.aeval_eq_sum_range, Matrix.sum_apply, Matrix.zero_apply]
@@ -2245,11 +2244,11 @@ theorem qcoef_one_injective (hX : 0 < Fintype.card X)
           (p.coeff k • (Y.dualA x 1) ^ k) y y = p.coeff k * (Y.qcoef 1 m) ^ k := by
         intro k _
         rw [Matrix.smul_apply, smul_eq_mul, hdiag, Matrix.diagonal_pow, Matrix.diagonal_apply,
-          if_pos rfl, Pi.pow_apply, Y.dualA_apply_self hX (j := 1) hm]
+          ite_eq_left rfl, Pi.pow_apply, Y.dualA_apply_self hX (j := 1) hm]
       rw [Finset.sum_congr rfl hterm, ← Polynomial.eval_eq_sum_range, heval m]
     · refine Finset.sum_eq_zero fun k _ => ?_
       rw [Matrix.smul_apply, smul_eq_mul, hdiag, Matrix.diagonal_pow, Matrix.diagonal_apply,
-        if_neg hyz, mul_zero]
+        ite_eq_right hyz, mul_zero]
   have hp_ne : p ≠ 0 := by
     rw [hp]
     exact Finset.prod_ne_zero_iff.mpr (fun m _ => Polynomial.X_sub_C_ne_zero (Y.qcoef 1 m))
@@ -2276,18 +2275,18 @@ theorem card_pos_of_E_ne_zero (hne : ∀ j, Y.E j ≠ 0) : 0 < Fintype.card X :=
     exact (hE.false x).elim
   · exact h
 
-/-- **Theorem 24.2 (balanced conditions), direction (ia) ⇒ (ic)** (Chapter 24, lecture 24's
+/-- **Theorem 24.1 (balanced conditions), direction (ia) ⇒ (ic)** (Chapter 24, lecture 24's
 proof: Claims 1–3).  If `Y` is `Q`-polynomial then the balanced condition holds.
 
-Hypotheses (reported as deviations from the draft statement): `X` nonempty, `Eᵢ ≠ 0` for all `i`
-(so that `(Eᵢ)` is a basis of the Bose–Mesner algebra and every class is nonempty, cf. wave-2
-fix 1), the distinctness `q₁(h) ≠ q₁(0)` of the dual eigenvalues (Lemma `q-conditions`
-(iii)⇒(iv); it is what makes the `D` columns in Claim 2 (i) independent), and Lemma 20.3 (ii)
-(`vanishing_condition`, the item of wave-2 section W-h) in the form `hvan`.
+Hypotheses (beyond those of the notes): `X` nonempty, `Eᵢ ≠ 0` for all `i`
+(so that `(Eᵢ)` is a basis of the Bose–Mesner algebra and every class is nonempty, cf.
+`rel_exists_of_E_ne_zero`), the distinctness `q₁(h) ≠ q₁(0)` of the dual eigenvalues (Lemma
+`q-conditions` (iii)⇒(iv); it is what makes the `D` columns in Claim 2 (i) independent), and
+Lemma 20.3 (ii) (`vanishing_condition`) in the form `hvan`.
 
-NOTE (reported): the *converse* (ic) ⇒ (ia) — the `⟸` of the draft's `↔` — is not proved in
-lecture 24 (the chapter proves (ia) ⇒ (ib) and the coefficient formula (ii) only), so the
-equivalence is not claimed here.  The `P`-polynomial hypothesis of wave-2 fix 6 is not needed
+NOTE: the notes prove (ia) ⇒ (ib) and the coefficient formula (ii) in Lecture 24 and the
+remaining implications (ib) ⇒ (ic) ⇒ (ia) in Lecture 25.  Only (ia) ⇒ (ic) is formalized
+here; the converse (ic) ⇒ (ia) is not, so the equivalence is not claimed.  A `P`-polynomial hypothesis is not needed
 for the direction proved, and `SchemeData` records no `P`-polynomial predicate. -/
 theorem balanced (x : X) (hD : 3 ≤ D) (hne : ∀ j, Y.E j ≠ 0)
     (hE0 : Y.E 0 = (1 / (Fintype.card X : ℂ)) • (allOne : Matrix X X ℂ))
@@ -2350,12 +2349,12 @@ theorem balanced (x : X) (hD : 3 ≤ D) (hne : ∀ j, Y.E j ≠ 0)
     show c a • Y.balancedFamily x a
       = (if hh : (a : Fin (D + 1)) ≠ 0 then c ⟨a.1, hh⟩ else 0)
         • (Y.dualA x 1 * Y.A a.1 - Y.A a.1 * Y.dualA x 1)
-    rw [dif_pos a.2]
+    rw [dite_eq_left a.2]
     rfl
 
-/-- **Theorem 24.2 (ia) ⇒ (ic)**, with the band vanishing hypothesis discharged from
-Lemma 20.3 (ii) (`vanishing_condition`, the item of wave-2 section W-h, now proved
-with the `hne`/`hherm`/`hk` hypotheses).  `hrel` (every class nonempty at `x`) is
+/-- **Theorem 24.1 (ia) ⇒ (ic)**, with the band vanishing hypothesis discharged from
+Lemma 20.3 (ii) (`vanishing_condition`, proved with the `hne`/`hherm`/`hk`
+hypotheses).  `hrel` (every class nonempty at `x`) is
 what 20.3 needs at the fixed vertex.  The main `balanced` takes the vanishing
 statement as an explicit hypothesis `hvan`. -/
 theorem balanced_of_vanishing_condition (x : X) (hD : 3 ≤ D) (hne : ∀ j, Y.E j ≠ 0)
@@ -2367,37 +2366,38 @@ theorem balanced_of_vanishing_condition (x : X) (hD : 3 ≤ D) (hne : ∀ j, Y.E
   Y.balanced x hD hne hE0 hY
     (fun i k => (Y.vanishing_condition hne hherm x i 1 k (hrel k)).2)
 
-/-- **Definition 27.3.**  `Γ` has classical parameters `(q, α, σ)` if
+/-- **Definition 27.2** (`classical`).  `Γ` has classical parameters `(q, α, σ)` if
 `cᵢ = [i/1](1 + α[i-1/1])` and `bᵢ = ([D/1] - [i/1])(σ - α[i/1])`. -/
 def HasClassicalParameters (c b : ℕ → ℝ) (q α σ : ℝ) : Prop :=
   (∀ i, c i = gaussBinom q i * (1 + α * gaussBinom q (i - 1))) ∧
     (∀ i, b i = (gaussBinom q D - gaussBinom q i) * (σ - α * gaussBinom q i))
 
 
-/- **Lemma 27.4.**  DRAFT STATEMENT REMOVED (R2g audit).
+/- **Lemma 27.1.**  Note on the statement.
 
-The draft quantified `c b q α σ` with only `HasClassicalParameters c b q α σ` as a
+A naive formalization quantifies `c b q α σ` with only `HasClassicalParameters c b q α σ` as a
 hypothesis.  Nothing in that hypothesis refers to the scheme `Y`, so the statement
 is false: `classical_parameters_q_polynomial_draft_false` below exhibits a
 `SchemeData` (the degenerate one-point scheme, `D = 3`) for which the claimed
-identity at `i = 0` reads `0 = 1`.  The corrected statement (same name, with the
-hypotheses actually used in the proof, in particular the three-term recurrence for
-the dual eigenvalues) and its proof are at the end of the file. -/
+identity at `i = 0` reads `0 = 1`.  The corrected statement
+(`classical_parameters_q_polynomial`, with the hypotheses actually used in the proof, in
+particular the three-term recurrence for the dual eigenvalues) and its proof are at the end
+of the file. -/
 
 end SchemeData
 
 end Terwilliger
 
-/-! ## Lemma 27.4 (R2g): the gaussian-binomial recursion and the
+/-! ## Lemma 27.1: the gaussian-binomial recursion and the
 classical-parameters closed form
 
 `classical_parameters_closed_form` proves the computational content of Lemma
-27.4 (ii): any ratio sequence `θ*_i/θ*_0` of dual eigenvalues satisfying the
+27.1 (ii): any ratio sequence `θ*_i/θ*_0` of dual eigenvalues satisfying the
 three-term recurrence with classical parameters `(q, α, σ)` is given by
 `1 + (θ/k - 1)[i/1]q^{1-i}`.  `classical_parameters_q_polynomial` is the
 corrected form of the lemma in the `SchemeData` language, and
-`classical_parameters_q_polynomial_draft_false` records that the draft statement
-(as it stood in this file) is refutable. -/
+`classical_parameters_q_polynomial_draft_false` records that the naive statement
+(with only `HasClassicalParameters` as hypothesis) is refutable. -/
 
 namespace Terwilliger
 
@@ -2429,7 +2429,7 @@ theorem pow_eq_one_add (q : ℝ) (i : ℕ) : q ^ i = 1 + gaussBinom q i * (q - 1
   have h := gaussBinom_mul_sub_one q i
   linarith
 
-/-- The closed form of Lemma 27.4 (ii): `θ*ᵢ/θ*₀ = 1 + (θ/k - 1)[i/1]q^{1-i}`. -/
+/-- The closed form of Lemma 27.1 (ii): `θ*ᵢ/θ*₀ = 1 + (θ/k - 1)[i/1]q^{1-i}`. -/
 def classicalClosedForm (q : ℝ) (θ k : ℝ) (i : ℕ) : ℝ :=
   1 + (θ / k - 1) * gaussBinom q i * q ^ (1 - (i : ℤ))
 
@@ -2591,7 +2591,7 @@ theorem classical_parameters_closed_form {D : ℕ} {c b : ℕ → ℝ} {q α σ 
   simp only [hd] at h
   exact sub_eq_zero.mp h
 
-/-- The closed form of Lemma 27.4 (ii) in the complex form of the draft statement. -/
+/-- The closed form of Lemma 27.1 (ii), cast to `ℂ` (as in the `SchemeData` statement). -/
 theorem ofReal_classicalClosedForm (q θ k : ℝ) (i : ℕ) :
     ((classicalClosedForm q θ k i : ℝ) : ℂ)
       = 1 + (↑(θ / k) - 1) * ↑(gaussBinom q i) * ↑q ^ (1 - (i : ℤ)) := by
@@ -2599,18 +2599,18 @@ theorem ofReal_classicalClosedForm (q θ k : ℝ) (i : ℕ) :
   push_cast
   ring
 
-/-! ## Corrected form of Lemma 27.4 in the `SchemeData` language -/
+/-! ## Corrected form of Lemma 27.1 in the `SchemeData` language -/
 
 namespace SchemeData
 
 variable {D : ℕ} (Y : SchemeData X D)
 
-/-- **Lemma 27.4 (ii), corrected.**  `θ*_i/θ*_0 = 1 + (θ/k - 1)[i/1]q^{1-i}`.
+/-- **Lemma 27.1 (ii), corrected.**  `θ*_i/θ*_0 = 1 + (θ/k - 1)[i/1]q^{1-i}`.
 
-The draft statement quantified `c, b, q, α, σ` with only `HasClassicalParameters`
+The naive statement quantifies `c, b, q, α, σ` with only `HasClassicalParameters`
 as a hypothesis, which does not refer to the scheme at all; the conclusion (about
 `Y.qcoef`) is then false — see `classical_parameters_q_polynomial_draft_false`.
-The additional hypotheses are what the notes' proof of Lemma 27.4 uses:
+The additional hypotheses are what the notes' proof of Lemma 27.1 uses:
 `hq : q ≠ 0`; `hk : b 0 ≠ 0` (`b 0 = k` is the valency); `hb : ∀ i < D, b i ≠ 0`;
 `hr`, `hr0` say that `r` is the ratio sequence `θ*_i/θ*_0` of the dual eigenvalues
 and `hrec` is their three-term recurrence
@@ -2633,11 +2633,11 @@ theorem classical_parameters_q_polynomial (c b : ℕ → ℝ) (q α σ : ℝ)
 
 end SchemeData
 
-/-! ## The draft statement of Lemma 27.4 is false
+/-! ## The naive statement of Lemma 27.1 is false
 
 The degenerate association scheme on a one-point set (four classes: `R₀` the
 diagonal, all other relations empty) carries `SchemeData`, but its `qcoef j`
-vanishes identically for `j ≠ 0`.  The draft statement has no hypothesis
+vanishes identically for `j ≠ 0`.  The naive statement has no hypothesis
 preventing this (nothing ties `c, b, q, α, σ` to the scheme), and its claimed
 identity at `i = 0` reads `0/0 = 1 + (θ-1)[0/1]q = 1`. -/
 
@@ -2670,7 +2670,7 @@ theorem unitScheme_assocMatrix (i : Fin (3 + 1)) :
   subst hxy
   by_cases hi : i = 0 <;> simp [hi, AssociationScheme.assocMatrix_apply, unitScheme]
 
-/-- The degenerate `SchemeData` used to refute the draft statement. -/
+/-- The degenerate `SchemeData` used to refute the naive statement of Lemma 27.1. -/
 def unitSchemeData : SchemeData (Fin 1) 3 where
   scheme := unitScheme
   symm := fun i x y => Iff.rfl
@@ -2688,7 +2688,7 @@ def unitSchemeData : SchemeData (Fin 1) 3 where
   E_sum := by
     rw [Finset.sum_eq_single (0 : Fin 4) (fun b _ hb => by
       simp [show ¬ ((b : Fin 4) = 0) from hb]) (fun h => absurd (Finset.mem_univ (0 : Fin 4)) h)]
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   E_mem := by
     intro i
     by_cases hi : i = 0
@@ -2707,14 +2707,14 @@ def unitSchemeData : SchemeData (Fin 1) 3 where
     rw [Finset.sum_eq_single i (fun b _ hb => by
       simp [show ¬ ((i : Fin 4) = b) from fun h => hb h.symm])
       (fun h => absurd (Finset.mem_univ i) h)]
-    rw [if_pos rfl, one_smul, unitScheme_assocMatrix]
+    rw [ite_eq_left rfl, one_smul, unitScheme_assocMatrix]
   qcoef i j := if i = j then 1 else 0
   E_eq := by
     intro i
     rw [Finset.sum_eq_single i (fun b _ hb => by
       simp [show ¬ ((i : Fin 4) = b) from fun h => hb h.symm])
       (fun h => absurd (Finset.mem_univ i) h)]
-    rw [if_pos rfl, one_smul, unitScheme_assocMatrix]
+    rw [ite_eq_left rfl, one_smul, unitScheme_assocMatrix]
     have hX : (1 / (Fintype.card (Fin 1) : ℂ)) = 1 := by simp
     rw [hX, one_smul]
   krein i j h := if i = 0 ∧ j = 0 ∧ h = 0 then 1 else 0
@@ -2725,12 +2725,12 @@ def unitSchemeData : SchemeData (Fin 1) 3 where
     rw [Finset.sum_eq_single (0 : Fin 4) (fun b _ hb => by
       simp [show ¬ ((b : Fin 4) = 0) from hb])
       (fun h => absurd (Finset.mem_univ (0 : Fin 4)) h)]
-    simp only [if_pos rfl, one_smul]
+    simp only [ite_eq_left rfl, one_smul]
     funext x y
     rcases eq_or_ne i 0 with hi | hi <;> rcases eq_or_ne j 0 with hj | hj <;>
       simp [hi, hj, Matrix.one_apply, Subsingleton.elim x y]
 
-/-- **The draft statement of Lemma 27.4 is false.**  For the degenerate one-point
+/-- **The naive statement of Lemma 27.1 is false.**  For the degenerate one-point
 scheme `unitSchemeData` (`D = 3`) and `j = 1` the claimed identity at `i = 0`
 reads `0/0 = 1`. -/
 theorem classical_parameters_q_polynomial_draft_false :

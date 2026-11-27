@@ -48,7 +48,7 @@ The plan of the argument (see `ROADMAP.md`) is:
    nonnegative `w` with `C w ≤ θ w` and a zero entry must vanish.
 6. Finally `eigenvector_unique` gives the uniqueness of the Perron eigenvector
    up to scale (via the maximum principle applied to `M v - |u|` and to
-   `|u| - u`), and `perron_frobenius` assembles Theorem 2.4 (i), (ii).
+   `|u| - u`), and `perron_frobenius` assembles Theorem 2.1 (i), (ii).
 -/
 
 set_option linter.unusedSectionVars false
@@ -257,7 +257,7 @@ theorem dotProduct_delta {u : X → ℝ} {i : X} {c : ℝ} :
     u ⬝ᵥ (fun k => if i = k then c else 0) = c * u i := by
   rw [dotProduct, Finset.sum_eq_single i]
   · simp [mul_comm]
-  · intro b _ hb; simp [if_neg (Ne.symm hb)]
+  · intro b _ hb; simp [ite_eq_right (Ne.symm hb)]
   · intro h; exact absurd (Finset.mem_univ i) h
 
 theorem dotProduct_single (v : X → ℝ) (j : X) :
@@ -297,7 +297,7 @@ theorem maximizer_pos {C : Matrix X X ℝ} (hsym : Cᵀ = C)
         rw [he]
         by_cases h : j = i
         · subst h; simp
-        · rw [Pi.single_apply, if_neg (Ne.symm h)]
+        · rw [Pi.single_apply, ite_eq_right (Ne.symm h)]
       nlinarith [hv0 i, mul_nonneg hs h2]
     have hle := first_order_general C hsym ⟨hv0, hvv⟩ hvmax (δ := 1) one_pos hfeas
     rw [hd, mul_zero] at hle
@@ -383,8 +383,8 @@ theorem maximizer_eigen {C : Matrix X X ℝ} (hsym : Cᵀ = C)
       intro s hs _ k
       dsimp only
       by_cases hk : i = k
-      · rw [if_pos hk]; nlinarith [hv0 k]
-      · rw [if_neg hk]; simp only [mul_zero, add_zero]; exact hv0 k
+      · rw [ite_eq_left hk]; nlinarith [hv0 k]
+      · rw [ite_eq_right hk]; simp only [mul_zero, add_zero]; exact hv0 k
     have h := first_order_general (C := C) hsym ⟨hv0, hvv⟩ hvmax (δ := 1) one_pos
       (d := fun k => if i = k then (1:ℝ) else 0) hfeas
     rw [dotProduct_delta, dotProduct_delta] at h
@@ -395,8 +395,8 @@ theorem maximizer_eigen {C : Matrix X X ℝ} (hsym : Cᵀ = C)
       intro s hs hsv k
       dsimp only
       by_cases hk : i = k
-      · rw [if_pos hk]; simp only [mul_neg, mul_one]; rw [hk] at hsv; linarith
-      · rw [if_neg hk]; simp only [mul_zero, add_zero]; exact hv0 k
+      · rw [ite_eq_left hk]; simp only [mul_neg, mul_one]; rw [hk] at hsv; linarith
+      · rw [ite_eq_right hk]; simp only [mul_zero, add_zero]; exact hv0 k
     have h := first_order_general (C := C) hsym ⟨hv0, hvv⟩ hvmax (δ := v i) (hvpos i)
       (d := fun k => if i = k then (-1:ℝ) else 0) hfeas
     rw [dotProduct_delta, dotProduct_delta] at h
@@ -622,7 +622,7 @@ theorem eigenvector_unique [Nonempty X] {C : Matrix X X ℝ} (hsym : Cᵀ = C)
     linarith
 
 
-/-- **Theorem 2.4 (Perron–Frobenius), parts (i) and (ii).**
+/-- **Theorem 2.1 (Perron–Frobenius), parts (i) and (ii).**
 
 For a symmetric irreducible nonnegative real matrix `C` with `C ≠ 0` (which
 follows from irreducibility when `1 < n`) there is a real eigenvalue `θ₀`, the
@@ -630,7 +630,7 @@ Perron root, which is positive, whose eigenspace is spanned by a strictly
 positive eigenvector `v`, and which dominates every eigenvalue of `C`.
 
 Proved by Collatz–Wielandt maximisation of the quadratic form `v ⬝ᵥ (C *ᵥ v)`
-on the nonnegative unit sphere.  The parts of Theorem 2.4 that need Perron root
+on the nonnegative unit sphere.  The parts of Theorem 2.1 that need Perron root
 `θ₀ := quad C v` are its existence (`exists_maximizer`, `maximizer_pos`,
 `maximizer_eigen`), positivity (`quad_pos_of_ne_zero`), domination of every
 eigenvalue (`eigenvalue_le_quad`) and simplicity (`eigenvector_unique`). -/
@@ -652,7 +652,7 @@ theorem perron_frobenius [Nonempty X] (C : Matrix X X ℝ)
 
 /-! ## The adjacency matrix of a connected graph
 
-`Lemma 1.2` of Chapter 1 is deduced from `perron_frobenius`: the spectral radius
+`Lemma 1.1` of Chapter 1 is deduced from `perron_frobenius`: the spectral radius
 of a connected graph is at most the maximal valency. -/
 
 theorem neighborFinset_eq_filter' (G : SimpleGraph X) (x : X) :
@@ -703,7 +703,7 @@ theorem isIrreducible_adj {G : SimpleGraph X} (hG : G.Connected) :
         · exact absurd h hw
         · exact h
       have h0 := hz1 z hz w hwXm
-      rw [Terwilliger.adj_apply, if_pos hadj] at h0
+      rw [Terwilliger.adj_apply, ite_eq_left hadj] at h0
       norm_num at h0
   have hy' : y ∈ Xp := by
     have hset := mem_of_reachable (G := G) (S := (Xp : Set X)) (x := x)
@@ -723,10 +723,10 @@ theorem adj_ne_zero {G : SimpleGraph X} (hG : G.Connected) (hcard : 2 ≤ Fintyp
     intro h0
     have h1 := congrFun (congrFun h0 x) v
     simp only [Terwilliger.adj_apply] at h1
-    rw [if_pos hadj] at h1
+    rw [ite_eq_left hadj] at h1
     norm_num at h1
 
-/-- **Lemma 1.2 (i).**  For a connected graph the spectral radius is at most the
+/-- **Lemma 1.1 (i).**  For a connected graph the spectral radius is at most the
 maximal valency.
 
 The proof is the Perron–Frobenius argument: with `θ` the Perron root and `v` a
@@ -813,11 +813,11 @@ private theorem exists_sign_neg_eigenvector {C : Matrix X X ℝ} (hbip : IsBipar
       rw [hs]; simp [hi]
     · rw [hs]
       simp only
-      rw [if_pos hi, if_neg (fun h => (Finset.disjoint_right.mp hdisj hj) h)]
+      rw [ite_eq_left hi, ite_eq_right (fun h => (Finset.disjoint_right.mp hdisj hj) h)]
       ring
     · rw [hs]
       simp only
-      rw [if_neg (fun h => (Finset.disjoint_right.mp hdisj hi) h), if_pos hj]
+      rw [ite_eq_right (fun h => (Finset.disjoint_right.mp hdisj hi) h), ite_eq_left hj]
       ring
     · rw [hm i hi j hj]
       rw [hs]; simp [hi]
@@ -1006,14 +1006,15 @@ private theorem eigenvector_unique_of_pos [Nonempty X] {C : Matrix X X ℝ} (hsy
     linarith
 
 
-/-! ## Theorem 2.4 (iii) and (iv) -/
+/-! ## Theorem 2.1 (iii) and (iv) -/
 
-/-- **Theorem 2.4 (iii) and (iv).**
+/-- **Theorem 2.1 (iii) and (iv).**
 
 The minimal eigenvalue `θr` satisfies `θr ≥ -θ₀`, with equality exactly when `C`
-is bipartite.  (Restated from the previous draft with `hC0 : C ≠ 0`: the 1×1 zero
-matrix makes the old statement false — `θr = -θ₀` holds there but a singleton
-cannot be bipartite.) -/
+is bipartite.  (The hypothesis `hC0 : C ≠ 0` is needed: the 1×1 zero
+matrix makes the statement without it false — `θr = -θ₀` holds there but a singleton
+cannot be bipartite.  This is a correction to the notes: Theorem 2.1 (iv) of the notes,
+also in its polished form `θ_r = -θ_0`, has no such hypothesis.) -/
 theorem perron_frobenius_min [Nonempty X] (C : Matrix X X ℝ)
     (hsym : Cᵀ = C) (hirr : IsIrreducibleMatrix C) (hnn : ∀ i j, 0 ≤ C i j)
     (hC0 : C ≠ 0) :

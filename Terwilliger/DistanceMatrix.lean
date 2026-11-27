@@ -28,9 +28,9 @@ when `∂(x,y) = i` and `0` otherwise.  The notes observe
 
 * `A₀ = I`, `A₁ = A`, `A₀ + ⋯ + A_D = J`,
 * and, when `Γ` is distance-regular,
-  `A Aᵢ = c_{i+1}A_{i+1} + aᵢAᵢ + b_{i-1}A_{i-1}` (Lemma 16.2 (i)),
+  `A Aᵢ = c_{i+1}A_{i+1} + aᵢAᵢ + b_{i-1}A_{i-1}` (Lemma 16.1 (i)),
   whence `Aᵢ = pᵢ(A)/(c₁⋯cᵢ)` and the `Aᵢ` form a basis of the Bose–Mesner
-  algebra (Lemma 16.2 (ii), (iii)).
+  algebra (Lemma 16.1 (ii), (iii)).
 -/
 
 set_option linter.unusedSectionVars false
@@ -73,7 +73,7 @@ theorem distMatrix_zero (G : SimpleGraph X) (hG : G.Connected) :
   rw [distMatrix_apply, Matrix.one_apply]
   by_cases h : x = y
   · subst h; simp
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_right h, ite_eq_right]
     exact fun hd => h ((G.dist_eq_zero_iff_eq_or_not_reachable).mp hd |>.resolve_right (fun hr => hr (hG x y)))
 
 /-- `A₁ = A`. -/
@@ -82,8 +82,8 @@ theorem distMatrix_one (G : SimpleGraph X) :
   ext x y
   rw [distMatrix_apply, adj_apply]
   by_cases h : G.Adj x y
-  · rw [if_pos (SimpleGraph.dist_eq_one_iff_adj.mpr h), if_pos h]
-  · rw [if_neg (fun hd => h (SimpleGraph.dist_eq_one_iff_adj.mp hd)), if_neg h]
+  · rw [ite_eq_left (SimpleGraph.dist_eq_one_iff_adj.mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun hd => h (SimpleGraph.dist_eq_one_iff_adj.mp hd)), ite_eq_right h]
 
 /-- The all-ones matrix. -/
 def allOnes : Matrix X X 𝕜 := fun _ _ => 1
@@ -115,13 +115,13 @@ def aval (G : SimpleGraph X) (x : X) (i : ℕ) : ℕ := sphereConst G x i (fun y
 /-- The coefficient `bᵢ`. -/
 def bval (G : SimpleGraph X) (x : X) (i : ℕ) : ℕ := sphereConst G x i (fun y => bnum G x y i)
 
-/-! ## Lemma 16.2: the distance matrices and the base vertex
+/-! ## Lemma 16.1: the distance matrices and the base vertex
 
 `A * Aᵢ` counts, in its `(a,b)`-entry, the neighbours of `a` in the `i`-th sphere
 around `b`; the three intersection numbers therefore enter with the *second*
-index of the entry as base vertex.  The statements of Lemma 16.2 in this file use
+index of the entry as base vertex.  The statements of Lemma 16.1 in this file use
 a single base vertex `x`, so they hold exactly when the intersection numbers do
-not depend on the base vertex --- which is Theorem 13.x of the notes for a
+not depend on the base vertex --- which is Theorem 13.1 of the notes for a
 distance-regular graph.  Below: the pointwise form, valid for every
 distance-regular graph, and the global forms under that hypothesis. -/
 
@@ -133,13 +133,7 @@ theorem bnum_eq_anum {G : SimpleGraph X} (x y : X) {i : ℕ} (hi : 1 ≤ i) :
 /-- `cᵢ₊₁(x,y) = aᵢ(x,y)`. -/
 theorem cnum_eq_anum {G : SimpleGraph X} (x y : X) (i : ℕ) :
     cnum G x y (i + 1) = anum G x y i := by
-  rw [cnum, anum]
-  congr 1
-  ext z
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+  simp only [cnum, anum, Nat.add_right_cancel_iff]
 
 /-- `bᵢ` evaluated at a vertex of the `i`-th sphere around `x`. -/
 theorem bval_eq_bnum {G : SimpleGraph X} {x z : X} {j : ℕ} (hdr : IsDistanceRegularAt G x)
@@ -156,7 +150,7 @@ theorem cval_eq_cnum {G : SimpleGraph X} {x z : X} {j : ℕ} (hdr : IsDistanceRe
     (hz : G.dist x z = j) : cval G x j = cnum G x z j :=
   sphereConst_cnum hdr hz
 
-/-- **Lemma 16.2 (i), pointwise form.**  The `(a,b)`-entry of `A Aᵢ` is the number
+/-- **Lemma 16.1 (i), pointwise form.**  The `(a,b)`-entry of `A Aᵢ` is the number
 of neighbours of `a` in the `i`-th sphere around `b`, expressed through the
 intersection numbers based at `b`.  No hypothesis beyond distance-regularity. -/
 theorem adj_mul_distMatrix_apply {G : SimpleGraph X} (hG : G.Connected)
@@ -179,34 +173,34 @@ theorem adj_mul_distMatrix_apply {G : SimpleGraph X} (hG : G.Connected)
   · have h2 : G.dist a b ≠ i := by omega
     have h3 : G.dist a b ≠ i + 1 := by omega
     have h1' : G.dist b a = i - 1 := by rw [SimpleGraph.dist_comm]; exact h1
-    rw [if_pos h1, if_neg h2, if_neg h3, filter_card_eq_bnum (x := b) (z := a) hi,
+    rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, filter_card_eq_bnum (x := b) (z := a) hi,
       bval_eq_bnum (hdr b) h1']
     simp
   · by_cases h2 : G.dist a b = i
     · have h3 : G.dist a b ≠ i + 1 := by omega
       have h2' : G.dist b a = i := by rw [SimpleGraph.dist_comm]; exact h2
-      rw [if_neg h1, if_pos h2, if_neg h3, filter_card_eq_bnum (x := b) (z := a) hi,
+      rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, filter_card_eq_bnum (x := b) (z := a) hi,
         bnum_eq_anum b a hi, aval_eq_anum (hdr b) h2']
       simp
     · by_cases h3 : G.dist a b = i + 1
       · have h3' : G.dist b a = i + 1 := by rw [SimpleGraph.dist_comm]; exact h3
-        rw [if_neg h1, if_neg h2, if_pos h3, filter_card_eq_bnum (x := b) (z := a) hi,
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, filter_card_eq_bnum (x := b) (z := a) hi,
           bnum_eq_anum b a hi, cval_eq_cnum (hdr b) h3', cnum_eq_anum b a i]
         simp
       · have h1' : G.dist b a ≠ i - 1 := by rw [SimpleGraph.dist_comm]; omega
         have h2' : G.dist b a ≠ i := by rw [SimpleGraph.dist_comm]; omega
         have h3' : G.dist b a ≠ i + 1 := by rw [SimpleGraph.dist_comm]; omega
-        rw [if_neg h1, if_neg h2, if_neg h3,
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
           filter_card_eq_zero (x := b) (z := a) h1' h2' h3']
         simp
 
-/-- The intersection numbers do not depend on the base vertex (Theorem 13.x of the
+/-- The intersection numbers do not depend on the base vertex (Theorem 13.1 of the
 notes for a distance-regular graph). -/
 def IntersectionNumbersIndependent (G : SimpleGraph X) : Prop :=
   ∀ (x x' : X) (j : ℕ),
     bval G x j = bval G x' j ∧ aval G x j = aval G x' j ∧ cval G x j = cval G x' j
 
-/-- **Lemma 16.2 (i).**  For a distance-regular graph whose intersection numbers do
+/-- **Lemma 16.1 (i).**  For a distance-regular graph whose intersection numbers do
 not depend on the base vertex, `A Aᵢ = cᵢ₊₁Aᵢ₊₁ + aᵢAᵢ + bᵢ₋₁Aᵢ₋₁`. -/
 theorem adj_mul_distMatrix {G : SimpleGraph X} {x : X} (hG : G.Connected)
     (hdr : IsDistanceRegular G) (hbi : IntersectionNumbersIndependent G) {i : ℕ}
@@ -227,16 +221,16 @@ theorem adj_mul_distMatrix {G : SimpleGraph X} {x : X} (hG : G.Connected)
     by_cases h1 : G.dist a b = i - 1
     · have h2 : ¬ G.dist a b = i := by omega
       have h3 : ¬ G.dist a b = i + 1 := by omega
-      simp only [if_pos h1, if_neg h2, if_neg h3, mul_one, mul_zero, add_zero,
+      simp only [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, mul_one, mul_zero, add_zero,
         (hbi b x (i - 1)).1]
     · by_cases h2 : G.dist a b = i
       · have h3 : ¬ G.dist a b = i + 1 := by omega
-        simp only [if_neg h1, if_pos h2, if_neg h3, mul_one, mul_zero, add_zero, zero_add,
+        simp only [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, mul_one, mul_zero, add_zero, zero_add,
           (hbi b x i).2.1]
       · by_cases h3 : G.dist a b = i + 1
-        · simp only [if_neg h1, if_neg h2, if_pos h3, mul_one, mul_zero, add_zero, zero_add,
+        · simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, mul_one, mul_zero, add_zero, zero_add,
             (hbi b x (i + 1)).2.2]
-        · simp only [if_neg h1, if_neg h2, if_neg h3, mul_zero, add_zero]
+        · simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, mul_zero, add_zero]
   rw [hR]
 
 /-- A vertex at distance `j ≥ 1` has a neighbour at distance `j - 1`; in other
@@ -277,7 +271,7 @@ theorem distMatrix_eq_zero_of_cval_eq_zero {G : SimpleGraph X} {x : X} (hG : G.C
     (hdr : IsDistanceRegular G) (hbi : IntersectionNumbersIndependent G) {j : ℕ} (hj : 1 ≤ j)
     (h : cval G x j = 0) : distMatrix (𝕜 := ℂ) G j = 0 := by
   ext a b
-  rw [distMatrix_apply, Matrix.zero_apply, if_neg]
+  rw [distMatrix_apply, Matrix.zero_apply, ite_eq_right]
   intro hd
   have h1 : cval G b j = cnum G b a j :=
     cval_eq_cnum (hdr b) (by rw [SimpleGraph.dist_comm]; exact hd)
@@ -286,7 +280,7 @@ theorem distMatrix_eq_zero_of_cval_eq_zero {G : SimpleGraph X} {x : X} (hG : G.C
     cnum_ne_zero_of_dist hG hj (by rw [SimpleGraph.dist_comm]; exact hd)
   omega
 
-/-- The polynomial sequence of Lemma 16.2 (ii): `p₀ = 1`, `p₁ = λ` and
+/-- The polynomial sequence of Lemma 16.1 (ii): `p₀ = 1`, `p₁ = λ` and
 `p_{i+2}` is `λ p_{i+1} - a_{i+1}p_{i+1} - bᵢpᵢ`, normalised by `c_{i+2}`. -/
 def distPoly (G : SimpleGraph X) (x : X) : ℕ → Polynomial ℂ
   | 0 => 1
@@ -361,10 +355,10 @@ theorem distPoly_aeval {G : SimpleGraph X} {x : X} (hG : G.Connected)
     by_cases hc : cval G x (n + 2) = 0
     · have hz : distMatrix (𝕜 := ℂ) G (n + 2) = 0 :=
         distMatrix_eq_zero_of_cval_eq_zero hG hdr hbi (x := x) (j := n + 2) (by omega) hc
-      rw [if_pos hc, one_mul, hc, Nat.cast_zero, zero_smul, hz]
-    · rw [if_neg hc, inv_mul_cancel₀ (by exact_mod_cast hc), one_smul]
+      rw [ite_eq_left hc, one_mul, hc, Nat.cast_zero, zero_smul, hz]
+    · rw [ite_eq_right hc, inv_mul_cancel₀ (by exact_mod_cast hc), one_smul]
 
-/-- **Lemma 16.2 (ii).**  For a distance-regular graph whose intersection numbers do
+/-- **Lemma 16.1 (ii).**  For a distance-regular graph whose intersection numbers do
 not depend on the base vertex, `Aᵢ` is a monic polynomial of degree `i` in `A`. -/
 theorem distMatrix_eq_polynomial {G : SimpleGraph X} {x : X} (hG : G.Connected)
     (hdr : IsDistanceRegular G) (hbi : IntersectionNumbersIndependent G) (i : ℕ) :
@@ -378,7 +372,7 @@ theorem distMatrix_eq_zero_of_lt {G : SimpleGraph X} {D : ℕ} (hD : ∀ a b : X
     (hj : D < j) :
     distMatrix (𝕜 := 𝕜) G j = 0 := by
   ext a b
-  rw [distMatrix_apply, Matrix.zero_apply, if_neg]
+  rw [distMatrix_apply, Matrix.zero_apply, ite_eq_right]
   intro h
   have := hD a b
   omega
@@ -391,7 +385,7 @@ theorem distMatrix_mem_boseMesner {G : SimpleGraph X} {x : X} (hG : G.Connected)
   rw [boseMesner, Algebra.adjoin_singleton_eq_range_aeval]
   exact ⟨p, hp.symm⟩
 
-/-- **Lemma 16.2 (iii).**  For a distance-regular graph whose intersection numbers do
+/-- **Lemma 16.1 (iii).**  For a distance-regular graph whose intersection numbers do
 not depend on the base vertex, the distance matrices span the Bose–Mesner algebra. -/
 theorem boseMesner_eq_span_distMatrix {G : SimpleGraph X} {x : X} (hG : G.Connected)
     (hdr : IsDistanceRegular G) (hbi : IntersectionNumbersIndependent G) (D : ℕ)

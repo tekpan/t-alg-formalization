@@ -52,6 +52,7 @@ set_option linter.unusedSectionVars false
 
 open scoped Classical
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -65,10 +66,10 @@ structure DRGData (G : SimpleGraph X) (x : X) (D : ℕ) where
   connected : G.Connected
   drg : IsDistanceRegular G
   diam : ∀ y, G.dist x y ≤ D
-  /-- `D` bounds every distance (the diameter of `G` is at most `D`).  Added in
-  wave 3: the eccentricity bound `diam` alone does not pin `D` down, and several
-  Chapter 32-40 statements are false for `D` above the diameter (wave-3 audit,
-  finding f8: `Q₃` with `D := 5` refutes the original drafts). -/
+  /-- `D` bounds every distance (the diameter of `G` is at most `D`).  This field is
+  needed: the eccentricity bound `diam` alone does not pin `D` down, and several
+  Chapter 32-40 statements are false for `D` above the diameter (`Q₃` with `D := 5`
+  refutes the versions without this field). -/
   diamAll : ∀ a b : X, G.dist a b ≤ D
   /-- `D` is the diameter of `G`: some pair is at distance `D`. -/
   diamExact : ∃ a b : X, G.dist a b = D
@@ -80,7 +81,7 @@ structure DRGData (G : SimpleGraph X) (x : X) (D : ℕ) where
 def cyclicModule (G : SimpleGraph X) (z : X) (v : X → ℂ) : Submodule ℂ (X → ℂ) :=
   Submodule.span ℂ ((fun a : Matrix X X ℂ => a *ᵥ v) '' ↑(subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra)
 
-/-! ## Auxiliary lemmas for Chapter 32 (R3d)
+/-! ## Auxiliary lemmas for Chapter 32
 
 The two statements of Chapter 32 recorded below (`raising_inverse_action` and
 `iSup_endpointSpace`) need a small amount of infrastructure that no earlier file
@@ -91,8 +92,8 @@ provides:
 * the fact that for a *thin* module of endpoint `r` and diameter `d`, every
   vector of `E*_{r+i}W` with `i < d` lies in the image of `L` (lecture 32 feeds
   this into Lemma 31.1 (ib));
-* the complete reducibility of the standard module (Lemma 1.8 (iii)), in the
-  weak form needed for Definition 32.2: the irreducible `T(x)`-submodules span
+* the complete reducibility of the standard module (Lemma 1.2 (iii)), in the
+  weak form needed for Definition 32.1: the irreducible `T(x)`-submodules span
   the standard module, and each of them has an endpoint.
 -/
 
@@ -100,7 +101,7 @@ provides:
 theorem subconst_mulVec_eq_zero_of_ne {G : SimpleGraph X} {x : X} {j k : ℕ} {w : X → ℂ}
     (hw : subconst (𝕜 := ℂ) G x j *ᵥ w = w) (h : k ≠ j) :
     subconst (𝕜 := ℂ) G x k *ᵥ w = 0 := by
-  rw [← hw, Matrix.mulVec_mulVec, subconst_mul_subconst, if_neg h, Matrix.zero_mulVec]
+  rw [← hw, Matrix.mulVec_mulVec, subconst_mul_subconst, ite_eq_right h, Matrix.zero_mulVec]
 
 /-- The raising matrix applied to a vector fixed by `E*_j` is `E*_{j+1} A`. -/
 theorem raising_mulVec_eq {G : SimpleGraph X} {x : X} {D : ℕ}
@@ -246,7 +247,7 @@ def irredSpan (G : SimpleGraph X) (x : X) : Submodule ℂ (X → ℂ) :=
     IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra U ∧
       IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra U ∧ w ∈ U}
 
-/-- **Lemma 1.8 (iii), the form needed for Definition 32.2.**  The irreducible
+/-- **Lemma 1.2 (iii), the form needed for Definition 32.1.**  The irreducible
 `T(x)`-submodules span the standard module.  (Induction on the dimension of a
 stable subspace, splitting off a proper stable submodule and its orthogonal
 complement inside that subspace.) -/
@@ -444,7 +445,7 @@ theorem subconstij_eq_zero_of_dist {G : SimpleGraph X} (hG : G.Connected) {x y :
   rw [subconstij_apply, Matrix.zero_apply]
   by_cases huv : u = v
   · subst huv
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     by_cases hx : G.dist x u = i
     · by_cases hyl : G.dist y u = j
       · exfalso
@@ -453,7 +454,7 @@ theorem subconstij_eq_zero_of_dist {G : SimpleGraph X} (hG : G.Connected) {x y :
         · exact not_dist_eq_of_lt hG (x := y) (y := x) (i := j) (j := i) (by omega) u ⟨hyl, hx⟩
       · simp [hx, hyl]
     · simp [hx]
-  · rw [if_neg huv]
+  · rw [ite_eq_right huv]
 
 /-- `E*_{ij}` is an idempotent. -/
 theorem subconstij_mul_self (G : SimpleGraph X) (x y : X) (i j : ℕ) :
@@ -775,26 +776,24 @@ def newSubconst (Y : DRGData G x D) (i : ℕ) : Submodule ℂ (X → ℂ) :=
 
 /-! ## Chapter 28: the first eigenspace
 
-**Lemma 28.1 — DRAFT STATEMENT REMOVED (audit, wave 2 W-k).**  The draft read
+**Lemma 28.1 — note on the statement.**  A context-free version reads
 
 `theorem eigenspace_one_dim (E : Matrix X X ℂ) : finrank (range E.mulVecLin) ≤
   1 + valency G x + ∑ y ∈ sphere G x 1, valency G y`
 
 with `E` an *arbitrary* matrix and no hypothesis on the graph beyond `DRGData`.
-That is false: taking `E = 1` gives `finrank (range E) = |X|`, so the draft forces
+That is false: taking `E = 1` gives `finrank (range E) = |X|`, so that version forces
 `|X| ≤ 1 + k(x) + ∑_{y ∼ x} k(y)` for every graph in the context — false for the
 cycle `C₈` (diameter `4 ≥ 3`, valency `2`: `1 + 2 + 2·2 = 7 < 8`; the machine
 checked reduction is `eigenspace_one_dim_draft_implies_card_le` below).
 The notes' Lemma 28.1 assumes `Γ` is `Q`-polynomial with respect to `E₁`, `D ≥ 3`,
 and concludes `dim E₁V ≤ 1 + k₁ + k₂`.  The corrected statements are
 `Terwilliger.eigenspace_one_dim` (`1 + k₁ + k₂`, for the idempotent `E` given the
-balanced identity of Theorem 24.2) and `Terwilliger.eigenspace_one_dim_scheme`
+balanced identity of Theorem 24.1) and `Terwilliger.eigenspace_one_dim_scheme`
 (the same in the `SchemeData` idiom, with `kᵢ = Y.kval i`), proved at the end of
 this file; the induction is lecture 28's, and the only input left open is
-Theorem 24.2 (`balanced`), which is the statement
+Theorem 24.1 (`balanced`), which is the statement
 `Terwilliger.BalancedVectors`. -/
-
-/-! ## Chapter 29: the tridiagonal pair theorem -/
 
 /-! ## Chapter 29: the tridiagonal pair theorem -/
 
@@ -822,9 +821,9 @@ variable {A Astar : Matrix (Fin n) (Fin n) 𝕜} {E : Fin 4 → Matrix (Fin n) (
 lemma tp_mul_eq_smul_of_idem (hE : ∀ i j, E i * E j = if i = j then E i else 0)
     (hA : A = ∑ i, θ i • E i) (i : Fin 4) : E i * A = θ i • E i := by
   rw [hA, Finset.mul_sum, Finset.sum_eq_single i]
-  · rw [Matrix.mul_smul, hE i i, if_pos rfl]
+  · rw [Matrix.mul_smul, hE i i, ite_eq_left rfl]
   · intro k _ hk
-    rw [Matrix.mul_smul, hE i k, if_neg (Ne.symm hk), smul_zero]
+    rw [Matrix.mul_smul, hE i k, ite_eq_right (Ne.symm hk), smul_zero]
   · intro h
     exact absurd (Finset.mem_univ i) h
 
@@ -832,9 +831,9 @@ lemma tp_mul_eq_smul_of_idem (hE : ∀ i j, E i * E j = if i = j then E i else 0
 lemma tp_smul_mul_eq_of_idem (hE : ∀ i j, E i * E j = if i = j then E i else 0)
     (hA : A = ∑ i, θ i • E i) (i : Fin 4) : A * E i = θ i • E i := by
   rw [hA, Finset.sum_mul, Finset.sum_eq_single i]
-  · rw [Matrix.smul_mul, hE i i, if_pos rfl]
+  · rw [Matrix.smul_mul, hE i i, ite_eq_left rfl]
   · intro k _ hk
-    rw [Matrix.smul_mul, hE k i, if_neg hk, smul_zero]
+    rw [Matrix.smul_mul, hE k i, ite_eq_right hk, smul_zero]
   · intro h
     exact absurd (Finset.mem_univ i) h
 
@@ -985,7 +984,7 @@ section OneSided
 variable {A Astar : Matrix (Fin n) (Fin n) 𝕜} {E : Fin 4 → Matrix (Fin n) (Fin n) 𝕜}
   {θ : Fin 4 → 𝕜}
 
-/-- `2 ≤ |i-k|` implies `1 < |i-k|` in the `Fin 4` index arithmetic of the draft hypotheses. -/
+/-- `2 ≤ |i-k|` implies `1 < |i-k|` in the `Fin 4` index arithmetic of the hypotheses. -/
 lemma tp_one_lt_natAbs {i k : Fin 4} (h : 2 ≤ Int.natAbs ((i : ℕ) - (k : ℕ))) :
     ((1 : Fin 4) : ℕ) < Int.natAbs ((i : ℕ) - (k : ℕ)) := by
   have hone : ((1 : Fin 4) : ℕ) = 1 := by decide
@@ -1084,11 +1083,11 @@ lemma tp_F_mid_zero
       simp only [mul_assoc], v2, zero_mul]
   by_cases h2' : h = 2
   · subst h2'
-    have hidem : F 2 * F 2 = F 2 := by rw [hF 2 2, if_pos rfl]
+    have hidem : F 2 * F 2 = F 2 := by rw [hF 2 2, ite_eq_left rfl]
     rw [tp_mid_idem (F 3) (A ^ 2) (F 2) A (F 0) hidem, v21', mul_zero]
   by_cases h3 : h = 3
   · subst h3
-    have hidem : F 3 * F 3 = F 3 := by rw [hF 3 3, if_pos rfl]
+    have hidem : F 3 * F 3 = F 3 := by rw [hF 3 3, ite_eq_left rfl]
     rw [tp_mid_idem (F 3) (A ^ 2) (F 3) A (F 0) hidem, v10', mul_zero]
   exfalso
   fin_cases h
@@ -1132,9 +1131,9 @@ theorem tp_F_sandwich
     simpa using h2 (2 : Fin 4) 3 0 (by decide)
   have v10 : F 3 * A * F 0 = 0 := by
     simpa using h2 (1 : Fin 4) 3 0 (by decide)
-  have h2idem : F 2 * F 2 = F 2 := by rw [hF 2 2, if_pos rfl]
-  have h3idem : F 3 * F 3 = F 3 := by rw [hF 3 3, if_pos rfl]
-  have h0idem : F 0 * F 0 = F 0 := by rw [hF 0 0, if_pos rfl]
+  have h2idem : F 2 * F 2 = F 2 := by rw [hF 2 2, ite_eq_left rfl]
+  have h3idem : F 3 * F 3 = F 3 := by rw [hF 3 3, ite_eq_left rfl]
+  have h0idem : F 0 * F 0 = F 0 := by rw [hF 0 0, ite_eq_left rfl]
   have e1 : F 3 * (A ^ 3 * Astar) * F 0 = θs 0 • (F 3 * A ^ 3 * F 0) := by
     have hAs0 : Astar * F 0 = θs 0 • F 0 := tp_smul_mul_eq_of_idem hF hAs 0
     rw [show F 3 * (A ^ 3 * Astar) * F 0 = F 3 * A ^ 3 * (Astar * F 0) from by
@@ -1203,7 +1202,7 @@ theorem tp_F_sandwich
       rw [show F 3 * (A ^ 2 * F 0) * F 0 = (F 3 * A ^ 2 * F 0) * F 0 from by
         simp only [mul_assoc], v2, zero_mul, smul_zero]
     · rw [show F 3 * (A ^ 2 * F h) * F 0 = (F 3 * A ^ 2) * (F h * F 0) from by
-        simp only [mul_assoc], hF h 0, if_neg h0, mul_zero, smul_zero]
+        simp only [mul_assoc], hF h 0, ite_eq_right h0, mul_zero, smul_zero]
   have e6 : F 3 * (Astar * A ^ 2) * F 0 = 0 := by
     rw [hAs]
     simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
@@ -1213,7 +1212,7 @@ theorem tp_F_sandwich
       rw [show F 3 * (F 3 * A ^ 2) * F 0 = F 3 * A ^ 2 * F 0 from by
         rw [← mul_assoc, h3idem], v2, smul_zero]
     · rw [show F 3 * (F h * A ^ 2) * F 0 = (F 3 * F h) * (A ^ 2 * F 0) from by
-        simp only [mul_assoc], hF 3 h, if_neg (Ne.symm h3), zero_mul, smul_zero]
+        simp only [mul_assoc], hF 3 h, ite_eq_right (Ne.symm h3), zero_mul, smul_zero]
   have e7 : F 3 * (A * Astar) * F 0 = 0 := by
     rw [hAs]
     simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
@@ -1223,7 +1222,7 @@ theorem tp_F_sandwich
       rw [show F 3 * (A * F 0) * F 0 = (F 3 * A) * (F 0 * F 0) from by
         simp only [mul_assoc], h0idem, v10, smul_zero]
     · rw [show F 3 * (A * F h) * F 0 = (F 3 * A) * (F h * F 0) from by
-        simp only [mul_assoc], hF h 0, if_neg h0, mul_zero, smul_zero]
+        simp only [mul_assoc], hF h 0, ite_eq_right h0, mul_zero, smul_zero]
   have e8 : F 3 * (Astar * A) * F 0 = 0 := by
     rw [hAs]
     simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
@@ -1233,7 +1232,7 @@ theorem tp_F_sandwich
       rw [show F 3 * (F 3 * A) * F 0 = F 3 * A * F 0 from by
         rw [← mul_assoc, h3idem], v10, smul_zero]
     · rw [show F 3 * (F h * A) * F 0 = (F 3 * F h) * (A * F 0) from by
-        simp only [mul_assoc], hF 3 h, if_neg (Ne.symm h3), zero_mul, smul_zero]
+        simp only [mul_assoc], hF 3 h, ite_eq_right (Ne.symm h3), zero_mul, smul_zero]
   calc F 3 * (A ^ 3 * Astar - Astar * A ^ 3
         - (β + 1) • (A ^ 2 * Astar * A - A * Astar * A ^ 2)
         - γ • (A ^ 2 * Astar - Astar * A ^ 2)
@@ -1287,11 +1286,11 @@ theorem tp_beta_forced
 
 end TridiagonalPair
 
-/-- **Theorem 29.1 (tridiagonal pair)** — AUDITED AND RESTATED (fix 8).
+/-- **Theorem 29.1 (tridiagonal pair)**, restated.
 
-The draft quantified only the orthogonal-idempotent decompositions `E`, `F`; nothing tied them
-to `A`, `A*`, so the statement was false (4×4 counterexample: `.ultramath/smvtxsupz/m6/audit-r3h.md`).
-As restated the hypotheses are those of the notes: `A = ∑ θᵢ • Eᵢ` and `A* = ∑ θ*ᵢ • Fᵢ` give the
+A version quantifying only the orthogonal-idempotent decompositions `E`, `F`, with nothing tying
+them to `A`, `A*`, is false (there is a 4×4 counterexample).
+Here the hypotheses are those of the notes: `A = ∑ θᵢ • Eᵢ` and `A* = ∑ θ*ᵢ • Fᵢ` give the
 two orderings of primitive idempotents, `θ`, `θ*` are injective (distinct eigenvalues), the
 vanishing conditions `Eᵢ A*^h Eⱼ = 0`, `Fᵢ A^h Fⱼ = 0` for `h < |i-j|` are (i) and (ii), and the
 non-vanishing instance `F₃A³F₀ ≠ 0` of (e*e*) is needed to divide by `F₃A³F₀` in the notes'
@@ -1342,29 +1341,29 @@ theorem tridiagonal_pair {𝕜 : Type*} [Field 𝕜] {n : ℕ}
 
 /-! ## Chapter 30: the `R, F, L` relations -/
 
-/-! **Theorem 30.1 (ii) — DRAFT STATEMENT REMOVED (audit, wave 2 W-k).**
+/-! **Theorem 30.1 (ii) — note on the statement.**
 
-Three defects; the draft read `∃ h, h = (θ*_{i-1}-θ*_i)/(θ*_i-θ*_{i+1}) ∧
-F(RL - h·LR) = (RL - h·LR)F` with no hypothesis.
+A direct transcription reads `∃ h, h = (θ*_{i-1}-θ*_i)/(θ*_i-θ*_{i+1}) ∧
+F(RL - h·LR) = (RL - h·LR)F` with no hypothesis; it has three defects.
 
 * (a) `DRGData.thetaStar` is an *unconstrained* field: nothing ties it to the
-  graph, so the draft asserts the identity for every sequence `θ*`.  Instantiating
+  graph, so that version asserts the identity for every sequence `θ*`.  Instantiating
   at the identically-zero sequence gives `h = 0/0 = 0`, hence `F·R·L = R·L·F`
   for *every* `DRGData` of diameter `≥ 3` (machine checked:
   `flat_commutator_rl_draft_implies_comm` below).  That fails: for the
   dodecahedron (`D = 5`, vertex-transitive, so any base vertex; exact integer
   computation) `‖[F,RL]‖ = ‖[F,LR]‖ = 1` while the icosahedron, `H(3,2)`,
   `H(3,3)`, `J(6,3)`, the Heawood, Möbius–Kantor and Desargues graphs give `0`.
-  So the draft needs the `Q`-polynomial hypothesis, which `DRGData` does not
+  So that version needs the `Q`-polynomial hypothesis, which `DRGData` does not
   carry.
 * (b) The notes assert the identity only *after* multiplying on the right by
   `E*_i` (`= subconst G x i`): the full-matrix identity would force
   `[F,RL]E*_j = h·[F,LR]E*_j` for all `j` with a single `h`, whereas the notes'
   coefficient `h_i` depends on `i`.
-* (c) With the notes' bracket convention `[X,Y] = XY - YX` and the draft's
+* (c) With the notes' bracket convention `[X,Y] = XY - YX` and that version's
   left-hand side `RL - h·LR`, the coefficient has to be *inverted*: the notes'
   `h_i = (θ*_{i-1}-θ*_i)/(θ*_i-θ*_{i+1})` satisfies `RL - h_i·LR =
-  -h_i·(LR - h_i⁻¹·RL)`, so the draft should read `RL - h_i⁻¹·LR`.
+  -h_i·(LR - h_i⁻¹·RL)`, so it should read `RL - h_i⁻¹·LR`.
 
 The content of the theorem is the squeezed form `E*_i(A²A* - AA*A²)E*_i = 0`
 (equivalently `(θ*_{i-1}-θ*_i)[F,RL]E*_i = (θ*_i-θ*_{i+1})[F,LR]E*_i`), which
@@ -1372,8 +1371,8 @@ is what the cubic relation of Theorem 29.1 gives after squeezing.  That form is
 stated with the hypothesis made explicit in `flat_commutator_rl_restated`
 (below, in the Chapter 30 section at the end of the file). -/
 
-/-- **The draft of Theorem 30.1 (ii) forces `F` to commute with `RL`.**  The
-draft quantified `h` as a function of the (free) field `thetaStar`; taking that
+/-- **The direct transcription of Theorem 30.1 (ii) forces `F` to commute with `RL`.**
+It quantifies `h` as a function of the (free) field `thetaStar`; taking that
 field to be identically zero makes `h = 0/0 = 0`. -/
 theorem flat_commutator_rl_draft_implies_comm {G : SimpleGraph X} {x : X} {D : ℕ}
     (hdraft : ∀ (i : ℕ), (hi1 : 1 ≤ i) → (hi2 : i + 1 ≤ D) → ∀ (Y : DRGData G x D),
@@ -1399,11 +1398,11 @@ theorem flat_commutator_rl_draft_implies_comm {G : SimpleGraph X} {x : X} {D : �
 
 /-! ## Chapter 32: modules of endpoint `i` -/
 
-/-- **Lemma 32.1 (i)** — AUDITED AND RESTATED.
+/-- **Lemma 32.1 (i)**, restated.
 
-The draft in this file had no thinness hypothesis and no diameter hypothesis: it
-quantified an arbitrary `d` and an arbitrary irreducible module `W` (not even
-asked to be `T(x)`-stable).  As written that is false.  The draft ties `d` to
+A version with no thinness hypothesis and no diameter hypothesis, quantifying an
+arbitrary `d` and an arbitrary irreducible module `W` (not even asked to be
+`T(x)`-stable), is false.  It ties `d` to
 nothing: take `W` thin of endpoint `r` and true diameter `d₀ ≥ 1` (such a `W`
 always exists — the trivial `T(x)`-module has endpoint `0` and diameter `D ≥ 3`),
 set `d := d₀ + 1` and `i := d₀`, and pick `0 ≠ v ∈ E*_{r+d₀}(x)W`.  Then
@@ -1433,7 +1432,7 @@ theorem raising_inverse_action {W : Submodule ℂ (X → ℂ)} {r d i : ℕ}
   refine ⟨Rinv, hia, ?_⟩
   by_cases hid : i < d
   · -- `R⁻¹Rv = v`: `v` lies in the image of `L`, and `R⁻¹RL = L`
-    rw [if_pos hid]
+    rw [ite_eq_left hid]
     obtain ⟨u, hu⟩ := exists_lowering_eq_of_thin (W := W) (r := r) (d := d) hD
       hstable hW hthin hend hdiam hid hv
     calc Rinv *ᵥ (raising (𝕜 := ℂ) G x D *ᵥ v)
@@ -1442,7 +1441,7 @@ theorem raising_inverse_action {W : Submodule ℂ (X → ℂ)} {r d i : ℕ}
       _ = lowering (𝕜 := ℂ) G x D *ᵥ u := hib u
       _ = v := hu
   · -- `i = d`: `Rv = 0` because `E*_{r+d+1}(x)W = 0`
-    rw [if_neg hid]
+    rw [ite_eq_right hid]
     have hie : i = d := by omega
     rw [hie] at hv
     have hvw : v ∈ W := mem_of_mem_subconstImage hstable hv
@@ -1463,7 +1462,7 @@ theorem raising_inverse_action {W : Submodule ℂ (X → ℂ)} {r d i : ℕ}
       simpa using hmem
     rw [hRv, Matrix.mulVec_zero]
 
-/-- `V` is the orthogonal direct sum of the `Vᵢ` (Definition 32.2).
+/-- `V` is the orthogonal direct sum of the `Vᵢ` (Definition 32.1).
 
 Formalised here is the spanning half, `⨆ i, Vᵢ = ⊤`.  The notes' proof that the
 `Vᵢ` are pairwise orthogonal (distinct irreducible `T(x)`-modules are orthogonal
@@ -1472,7 +1471,7 @@ not proved here.  The statement is correct as it stands: `E*_k = 0` for `k`
 beyond the eccentricity of `x`, so `Vᵢ = ⊥` there and the `iSup` over `ℕ` is
 effectively finite. -/
 theorem iSup_endpointSpace : ⨆ i : ℕ, Y.endpointSpace i = ⊤ := by
-  -- the irreducible `T(x)`-submodules span the standard module (Lemma 1.8 (iii))
+  -- the irreducible `T(x)`-submodules span the standard module (Lemma 1.2 (iii))
   have htop : irredSpan G x = ⊤ := by
     refine top_unique ?_
     have h := le_irredSpan_of_isStable (G := G) (x := x) (Module.finrank ℂ (X → ℂ)) ⊤
@@ -1506,7 +1505,7 @@ two-sided ideal in the algebra generated by `J̃`, `E*₁` and `Ã`.  The three
 identities that make this work are collected here; they are the reusable last
 step of the Chapter 33 proof (the missing part is the ideal-theoretic steps
 (i)/(ii), which need the primitive idempotent `E₁` and the Q-polynomial
-vanishing condition — see `AUDIT-R3eg.md`). -/
+vanishing condition). -/
 
 /-- Sum of the indicator of a predicate, as a cardinality. -/
 theorem sum_ite_one_eq_card (p : X → Prop) [DecidablePred p] :
@@ -1635,7 +1634,7 @@ theorem tildeA_mul_tildeJ (Y : DRGData G x D) {y : X} (hy : G.Adj x y) :
         * ((if G.dist x k = 1 then 1 else 0) * (if G.Adj u k then 1 else 0)) := by
     intro k
     rw [tildeA_apply Y u k, tildeJ_apply Y k v]
-    by_cases hk : G.dist x k = 1 <;> simp only [hk, if_true, if_false] <;> split_ifs <;> ring
+    by_cases hk : G.dist x k = 1 <;> simp only [hk, ite_true, ite_false] <;> split_ifs <;> ring
   rw [Finset.sum_congr rfl (fun k _ => hterm k), ← Finset.mul_sum]
   by_cases hu : G.dist x u = 1
   · by_cases hv : G.dist x v = 1
@@ -1838,10 +1837,10 @@ theorem subconst_one_mul_distMatrix_mul_subconst_one_eq_zero {G : SimpleGraph X}
     rwa [SimpleGraph.dist_comm (u := u) (v := x)] at h
   by_cases hu : G.dist x u = 1
   · by_cases hv : G.dist x v = 1
-    · rw [if_pos hu, if_pos hv, if_neg (by omega)]
+    · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_right (by omega)]
       simp
-    · rw [if_neg hv, mul_zero]
-  · rw [if_neg hu, zero_mul, zero_mul]
+    · rw [ite_eq_right hv, mul_zero]
+  · rw [ite_eq_right hu, zero_mul, zero_mul]
 
 /-- **Chapter 35, Claim 1 (the relation).**  `E*₁ (J - 1 - A) E*₁ = E*₁ A₂ E*₁`, because
 inside the first subconstituent every two vertices are at distance `0`, `1` or `2`. -/
@@ -1861,16 +1860,16 @@ theorem subconst_one_mul_sub_eq_distMatrix_two {G : SimpleGraph X} {x : X} (hG :
     exact ⟨fun h => h.resolve_right (fun hr => hr (hG u v)), fun h => Or.inl h⟩
   have hadj : (if G.Adj u v then (1 : ℂ) else 0) = (if G.dist u v = 1 then (1 : ℂ) else 0) := by
     by_cases h : G.Adj u v
-    · rw [if_pos h, if_pos (SimpleGraph.dist_eq_one_iff_adj.mpr h)]
-    · rw [if_neg h, if_neg (fun hd => h (SimpleGraph.dist_eq_one_iff_adj.mp hd))]
+    · rw [ite_eq_left h, ite_eq_left (SimpleGraph.dist_eq_one_iff_adj.mpr h)]
+    · rw [ite_eq_right h, ite_eq_right (fun hd => h (SimpleGraph.dist_eq_one_iff_adj.mp hd))]
   rw [hadj]
   by_cases hu : G.dist x u = 1
   · by_cases hv : G.dist x v = 1
-    · rw [if_pos hu, if_pos hv]
+    · rw [ite_eq_left hu, ite_eq_left hv]
       have hcases : G.dist u v = 0 ∨ G.dist u v = 1 ∨ G.dist u v = 2 := by omega
       rcases hcases with h0 | h1 | h2
       · have huv : u = v := hz.mp h0
-        rw [if_pos huv, if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_left huv, ite_eq_right (by omega), ite_eq_right (by omega)]
         simp
       · have huv : u ≠ v := by
           intro h
@@ -1880,7 +1879,7 @@ theorem subconst_one_mul_sub_eq_distMatrix_two {G : SimpleGraph X} {x : X} (hG :
           have h1' : G.dist u u = 1 := h ▸ h1
           rw [hself] at h1'
           exact absurd h1' (by decide)
-        rw [if_neg huv, if_pos h1, if_neg (by omega)]
+        rw [ite_eq_right huv, ite_eq_left h1, ite_eq_right (by omega)]
         simp
       · have huv : u ≠ v := by
           intro h
@@ -1890,11 +1889,11 @@ theorem subconst_one_mul_sub_eq_distMatrix_two {G : SimpleGraph X} {x : X} (hG :
           have h2' : G.dist u u = 2 := h ▸ h2
           rw [hself] at h2'
           exact absurd h2' (by decide)
-        rw [if_neg huv, if_neg (by omega), if_pos h2]
+        rw [ite_eq_right huv, ite_eq_right (by omega), ite_eq_left h2]
         simp
-    · rw [if_neg hv]
+    · rw [ite_eq_right hv]
       simp
-  · rw [if_neg hu]
+  · rw [ite_eq_right hu]
     simp
 
 /-- `E*₁ (J - 1 - A) E*₁ = J̃ - E*₁ - Ã`. -/
@@ -1904,7 +1903,7 @@ theorem subconst_one_mul_sub_eq :
       = Y.tildeJ - subconst (𝕜 := ℂ) G x 1 - Y.tildeA := by
   rw [show Y.tildeJ = subconst (𝕜 := ℂ) G x 1 * allOnes * subconst (𝕜 := ℂ) G x 1 from rfl,
     show Y.tildeA = subconst (𝕜 := ℂ) G x 1 * adj (𝕜 := ℂ) G * subconst (𝕜 := ℂ) G x 1 from rfl,
-    mul_sub, mul_sub, sub_mul, sub_mul, mul_one, subconst_mul_subconst, if_pos rfl]
+    mul_sub, mul_sub, sub_mul, sub_mul, mul_one, subconst_mul_subconst, ite_eq_left rfl]
 
 /-- **Chapter 35, Claim 1 (final form).**  `J̃ = E*₁ + Ã + E*₁A₂E*₁`; combined with
 `E*₁A_hE*₁ = 0` for `h ≥ 3` this says that the compression of the Bose–Mesner algebra is
@@ -1936,7 +1935,7 @@ theorem subconst_one_mul_distMatrix_mul_subconst_one_mem (hG : G.Connected) (h :
           Set (Matrix X X ℂ)) := by
   by_cases h0 : h = 0
   · subst h0
-    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, if_pos rfl]
+    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, ite_eq_left rfl]
     exact Submodule.subset_span (by simp)
   by_cases h1 : h = 1
   · subst h1
@@ -1969,7 +1968,7 @@ theorem subconst_one_boseMesner_span_eq (hG : G.Connected) :
     exact Set.mem_range_self h
   have h0 : subconst (𝕜 := ℂ) G x 1 * distMatrix (𝕜 := ℂ) G 0 * subconst (𝕜 := ℂ) G x 1
       = subconst (𝕜 := ℂ) G x 1 := by
-    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, if_pos rfl]
+    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, ite_eq_left rfl]
   have h1 : subconst (𝕜 := ℂ) G x 1 * distMatrix (𝕜 := ℂ) G 1 * subconst (𝕜 := ℂ) G x 1
       = Y.tildeA := by
     rw [distMatrix_one (𝕜 := ℂ) G]
@@ -2299,7 +2298,7 @@ theorem e1starSpan_le_five_of_quartic_on_e1star (Y : DRGData G x D) {p : Polynom
 /-- **Theorem 35.1 (ii).**  If `Γ` is thin with respect to `x` then `dim E*₁TE*₁ ≤ 5`,
 here in the equivalent compressed form `dim Span{Ãⁿ : n} ∪ {J̃, E*₁} ≤ 5`.
 
-PARTIAL DELIVERY (wave 3, member m2).  What is *proved* here:
+NOT PROVED (partial progress).  What *is* proved here:
 
 * Claim 1, `E*₁ME*₁ = Span(J̃, E*₁, Ã)` — `subconst_one_boseMesner_span_eq`;
 * the linear algebra of the endgame — `pow_mem_span_of_aeval_eq_zero`,
@@ -2330,14 +2329,14 @@ The two inputs that remain, and why each is out of reach of a bookkeeping proof:
    local graph is the rook graph `K_3 ⊠ K_4` with four distinct eigenvalues), but they are
    not derivable from the present hypotheses.
 
-Numerical check (m2, exact arithmetic over ℚ): for a DRG the restriction of `Ã` to `E*₁V` is
+Numerical check (exact arithmetic over ℚ): for a DRG the restriction of `Ã` to `E*₁V` is
 the adjacency matrix `B` of the local graph at `x`, and `dim E*₁Span = 1 + dim(ℂ[B] + ℂJ_k)`
 (the `1` is the identity matrix `Ã⁰`, which is not `E*₁`-sandwiched); hence the goal `≤ 5` is
 *equivalent* to `B` having at most four distinct eigenvalues with `J_k ∈ ℂ[B]`.  For the
 Johnson graphs this holds with equality: `J(7,3)` has `dim E*₁Span = 5` while its local graph
 is the rook graph `K_3 ⊠ K_4`, whose eigenvalues are `6, 1, -2, -3`.
 
-Audit note: `DRGData` carries no `Q`-polynomial structure (`θ*` is a bare function), and
+Note: `DRGData` carries no `Q`-polynomial structure (`θ*` is a bare function), and
 lecture 35's quartic is derived through `E₁ = |X|⁻¹∑θ*_iA_i` and Lemma 33.2
 (`eonemmstar`, Chapter 33).  A completed proof of this statement therefore needs either the
 `Q`-polynomial hypotheses formalised in `DRGData`, or a `Q`-free derivation of the `≤ 4`
@@ -2356,19 +2355,19 @@ def IsDualEndpoint (W : Submodule ℂ (X → ℂ)) (E : Fin (D + 1) → Matrix X
 
 /-! ## Chapter 37: generalized adjacency matrices -/
 
-/-- **Definition 37.2.**  A generalized adjacency matrix of a graph: nonzero,
+/-- **Definition 37.1.**  A generalized adjacency matrix of a graph: nonzero,
 supported on the diagonal and the edges, and lying in the algebra generated by
 `A` and `J`. -/
 def IsGeneralizedAdjacency (G : SimpleGraph X) (B : Matrix X X ℂ) : Prop :=
   B ≠ 0 ∧ (∀ u v, B u v ≠ 0 → G.Adj u v ∨ u = v) ∧
     B ∈ Algebra.adjoin ℂ ({adj (𝕜 := ℂ) G, allOnes (𝕜 := ℂ)} : Set (Matrix X X ℂ))
 
-/-- **Lemma 37.1** — RESTATED (wave 3, QF/m5's audit).  The draft form (irreducible,
+/-- **Lemma 37.1**, restated.  The context-free form (irreducible,
 endpoint `1`, `dim E*₂W = 1` ⇒ thin) is FALSE, machine-checked:
 `thin_of_dim_two_eq_one_draft_false` at the end of this file exhibits a `T(0)`-module
 on a 7-vertex graph, irreducible of endpoint `1` with `dim E*₁W = 2` and
 `dim E*₂W = 1`, that is not thin.  The lecture-37 statement
-(`.scratch/t-algebra/37-lecture37.Rmd`, Lemma `1-thin-condition`) assumes `Γ`
+(Lemma `1-thin-condition`) assumes `Γ`
 distance-regular of diameter `D ≥ 3` and `Q`-polynomial; its proof derives
 `dim E*₁W = 1` from Lemma `tv` (lecture 34) and runs the Chapter-30 induction
 (Corollary `fr2lr2r2l` (i), (iii)).  The restatement below takes the lecture's
@@ -2392,7 +2391,7 @@ theorem thin_of_dim_two_eq_one (hθ : Function.Injective Y.thetaStar)
 
 /-! ## Chapter 39: `A⁺` and `A⁻` -/
 
-/-- **Definition 37.2, relativized to the first subconstituent** — the form in which
+/-- **Definition 37.1, relativized to the first subconstituent** — the form in which
 lecture 39 uses it.  `B` is a generalized adjacency matrix of the graph induced on the first
 subconstituent `S₁(x)`: it is nonzero, supported on `S₁(x) × S₁(x)`, supported on the
 diagonal and the edges of `Γ`, and lies in the algebra generated by `Ã` and `J̃` (which is
@@ -2402,23 +2401,23 @@ def IsGeneralizedAdjacencyFirstSubconst (Y : DRGData G x D) (B : Matrix X X ℂ)
     (∀ u v, B u v ≠ 0 → G.dist x u = 1 ∧ G.dist x v = 1) ∧
     B ∈ Algebra.adjoin ℂ ({Y.tildeA, Y.tildeJ} : Set (Matrix X X ℂ))
 
-/-- **Lemma 39.3** — AUDITED AND RESTATED (fix 10).
+/-- **Lemma 39.3** (`aplus-aminus`), restated.
 
-The draft's conclusion applied the *global* Definition 37.2 to a matrix that lives on the
-first subconstituent.  That target is not what lecture 39 proves and is not provable:
+A version whose conclusion applies the *global* Definition 37.1 to a matrix that lives on the
+first subconstituent is not what lecture 39 proves and is not provable:
 `E*₁(x)` is a subconstituent idempotent and does not lie in the Bose–Mesner algebra
 `Algebra.adjoin ℂ {A, J}` of a distance-regular graph of diameter `D ≥ 3`, so the third
-conjunct of the draft fails.  The free parameters `Ψ` and `Rinv` were also under-determined:
+conjunct of that version fails.  The free parameters `Ψ` and `Rinv` must also be pinned down:
 `Ψ` is the specific constant `Ψ(x,y)` of lecture 39 and `Rinv` is the two-sided inverse of
-`R` with `Rinv ∈ T(x)` (Lemma 31.1), which is what the hypotheses below now require (the
-`hRmem` conjunct).  Finally the standing hypotheses (thin, `Q`-polynomial, `D ≥ 5`) of
-lectures 39–40 were missing.
+`R` with `Rinv ∈ T(x)` (Lemma 31.1), which is what the hypotheses below require (the
+`hRmem` conjunct).  Finally the statement carries the standing hypotheses (thin,
+`Q`-polynomial, `D ≥ 5`) of lectures 39–40.
 
 NOT PROVED — precise gap: the proof rests on Lemma 33.4 (`E*₁T(x)E*₁ = Span(J̃,E*₁,Ã,A⁺,A⁻)`,
-currently W-l's item `e1star_te1star_span`), on Lemma 38.3
+the statement `e1star_te1star_span`), on Lemma 38.2 (v)
 (`E*₁₂AE*₁₁δ⁺₁₁ = -Ψδ₁₂`, needs the Perron vector `δ` and the `δ^±_{ij}`, neither in the
 library) and on the identification `A⁺ŷ = δ⁺₁₁`; the support conditions then follow from
-`δ⁺₁₁ ∈ E*₁₁V`.  See the report for the full analysis. -/
+`δ⁺₁₁ ∈ E*₁₁V`. -/
 theorem aplus_aminus_generalized (hthin : ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W → ThinModule G x W)
     (hD5 : 5 ≤ D) (Rinv : Matrix X X ℂ) (Ψ : ℂ)
@@ -2434,38 +2433,41 @@ theorem aplus_aminus_generalized (hthin : ∀ W : Submodule ℂ (X → ℂ),
           + Ψ • (Y.tildeJ - Y.tildeA - subconst (𝕜 := ℂ) G x 1)) := by
   sorry
 
-/-- **Lemma 39.4** — AUDITED AND RESTATED (fix 9).
+include Y in
+/-- **Lemma 39.4** (`tyx-equals-txy`).  If `∂(x,y) = 1` then `T(y)x̂ = T(x)ŷ`.
 
-The draft had *no* hypotheses beyond `∂(x,y) = 1` and is FALSE as it stood: for the star
-`K_{1,2}` with `x` a leaf and `y` the centre, `T(x)ŷ = ℂ³` (the leaf's algebra is the full
-matrix algebra) while `T(y)ŷ = Span(ŷ, x̂+ẑ)` is only `2`-dimensional, so the two cyclic
-modules differ (`.ultramath/smvtxsupz/m6/audit-r3h.md`, §3).
+The original printing of the notes reads `T(y)ŷ = T(x)ŷ`; the polished notes correct it to
+`T(y)x̂ = T(x)ŷ`, which is what the proof there establishes (`T(x)ŷ = M·Span(δ₀₁, δ₁₀, δ₁₁,
+δ⁺₁₁, δ⁻₁₁)`, an expression symmetric in `x` and `y`).  This statement follows the polished
+notes.  The misprinted form fails without further hypotheses already for the star `K_{1,2}`
+with `x` a leaf and `y` the centre: `T(x)ŷ = ℂ³` while `T(y)ŷ` is `2`-dimensional.
 
-Lectures 39–40 prove the lemma under the standing hypotheses: `Γ` thin, distance-regular,
-`D ≥ 5`, `Q`-polynomial.  Restated here with the two hypotheses the library can state
-(thinness at *every* vertex and `5 ≤ D`); `DRGData` carries no `Q`-polynomial field.
+Hypotheses: the `DRGData` bundle `Y` (connected, distance-regular, diameter exactly `D`),
+thinness at *every* vertex and `5 ≤ D`, which are the standing hypotheses of Lectures 39–40
+that the library can state; `DRGData` carries no `Q`-polynomial field.
 
 NOT PROVED — precise gap: the notes' proof is
 `T(x)ŷ = M(E*₀+E*₁)T(x)E*₁ŷ = M·Span(J̃,E*₁,Ã,A⁺,A⁻)ŷ`, symmetric in `x` and `y`; it needs
-Lemma 33.4 and Lemma 39.3 above, neither of which is proved in the library, plus the
+Lemma 33.4 (iii) and Lemma 39.3 above, neither of which is proved in the library, plus the
 `M`-action bookkeeping (`T(x) = M(E*₀+E*₁) + M(E*₀+E*₁)T(x)E*₁`-type identities). -/
 theorem tyx_eq_txy {y : X} (hy : G.Adj x y)
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
     (hD5 : 5 ≤ D) :
-    cyclicModule G y (Pi.single y 1) = cyclicModule G x (Pi.single y 1) := by
+    cyclicModule G y (Pi.single x 1) = cyclicModule G x (Pi.single y 1) := by
   sorry
 
 /-! ## Chapter 40: the constants `zᵢ` -/
 
-/-- **Theorem 40.4** — AUDITED AND RESTATED.
+include Y in
+/-- **Theorem 40.1**, restated.
 
-The draft asked for thinness only at the fixed base vertex `x`, while the conclusion compares
+Thinness only at the fixed base vertex `x` is not enough, since the conclusion compares
 two *arbitrary* configurations `(x',y',z')`, `(x'',y'',z'')` which are not tied to `x` at all;
-thinness at one vertex cannot control the count at another.  The draft also lacked the upper
+thinness at one vertex cannot control the count at another.  The statement also needs the upper
 bound `i ≤ D` (the notes' `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` is only defined for `i ≤ D`)
-and the `Q`-polynomial hypothesis.  Restated with thinness at every vertex, `5 ≤ D` and
-`i ≤ D`.
+and the `Q`-polynomial hypothesis.  It is stated here with thinness at every vertex, `5 ≤ D`
+and `i ≤ D`.
 
 For a thin `Q`-polynomial distance-regular graph of diameter `D ≥ 5`, the number
 `zᵢ = #{w | w ∼ x, w ∼ y, ∂(z,w) = i-1}` is independent of `x, y, z` subject to
@@ -2475,17 +2477,17 @@ NOT PROVED — precise gap: the notes' proof identifies `zᵢ(x,y,z)` with the `
 `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` (an entry-vs-cardinality computation), concludes that it
 is determined by the intersection numbers and by `Ψ(x,y)`, and then uses the independence of
 `Ψ` from the edge (Lemma 39.2: a case analysis on `∂(y,z) ∈ {1,2}` plus the existence of a
-vertex `w` with `∂(w,y) = ∂(w,z) = 2`).  Neither Lemma 38.x/39.2 nor the count-to-entry
+vertex `w` with `∂(w,y) = ∂(w,z) = 2`).  Neither Lemma 38.2/39.2 nor the count-to-entry
 identification is in the library.
 
-PROGRESS (wave 3, QI/m9): `ziDelta_apply` below proves the entry-vs-count identification
+Proved so far: `ziDelta_apply` below proves the entry-vs-count identification
 `(Δ)_{zx} = zᵢ(x,y,z)`; `zi_count_split` gives the level dichotomy `zᵢ = a₁ - #{∂(z,·)=i}`;
 `zi_independent_of_triangleFree`/`_of_bipartite` prove 40.4 in the triangle-free case;
 `ziDelta_entry_eq_entry` reduces the general case to constancy of the `(z,x)`-entry of `Δ`; and
 `e1star_te1star_entry_symm` (Lemma 33.4 (iv), from `e1star_te1star_span`) is the input Lemma 39.2
 uses.  The gap that remains is (a) `(Δ)_{zx}` determined by the intersection numbers and `Ψ(x,y)`
 plus (b) `Ψ` edge-independent (Lemma 39.2) — both need the `δ^±`/`A^±` machinery of lectures 38-39.
-See .ultramath/smvyotiqq/m9/results-qi.md. -/
+-/
 theorem zi_independent (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
     (hD5 : 5 ≤ D)
@@ -2532,7 +2534,7 @@ theorem ziDelta_apply {G : SimpleGraph X} {x y z : X} {i : ℕ}
   simp only [distMatrix_apply, subconst_mul_apply, mul_subconst_apply, adj_apply]
   have hdist : G.dist y x = 1 := by
     rw [SimpleGraph.dist_comm]; exact SimpleGraph.dist_eq_one_iff_adj.mpr hxy
-  rw [if_pos hyz, one_mul, if_pos hdist]
+  rw [ite_eq_left hyz, one_mul, ite_eq_left hdist]
   simp only [mul_one]
   have hterm : ∀ u : X,
       (if G.dist z u = i - 1 then (1 : ℂ) else 0)
@@ -2621,7 +2623,7 @@ theorem zi_count_eq_zero_of_triangleFree {G : SimpleGraph X} {x y z : X} {i : �
   rintro w - ⟨h1, h2, -⟩
   exact htri x y w hxy h1 h2
 
-/-- **Theorem 40.4 in the triangle-free case** — in particular for every bipartite
+/-- **Theorem 40.1 in the triangle-free case** — in particular for every bipartite
 distance-regular graph (hypercubes, incidence graphs, …).  Both counts vanish, so the conclusion
 of `zi_independent` holds; the remaining content of 40.4 is therefore concentrated in graphs that
 contain triangles, where the Q-polynomial structure (through the kite numbers) is what forces the
@@ -2635,7 +2637,7 @@ theorem zi_independent_of_triangleFree {G : SimpleGraph X}
   rw [zi_count_eq_zero_of_triangleFree (i := i) hx'y' htri,
     zi_count_eq_zero_of_triangleFree (i := i) hx''y'' htri]
 
-/-- **Theorem 40.4 for bipartite graphs.** -/
+/-- **Theorem 40.1 for bipartite graphs.** -/
 theorem zi_independent_of_bipartite {G : SimpleGraph X} (hb : G.IsBipartite)
     (i : ℕ) (x' y' z' x'' y'' z'' : X)
     (hx'y' : G.Adj x' y') (hx''y'' : G.Adj x'' y'') :
@@ -2664,7 +2666,7 @@ uses it is `Δ_{yz} = Δ_{zy}` for `Δ = ÃR⁻¹E*₂A₂E*₁ ∈ E*₁T(x)E*�
 element of `E*₁T(x)E*₁` has *symmetric entries*.  That follows from 33.4 (iii) — the spanning set
 `{J̃, E*₁, Ã, Ã², …}` consists of symmetric matrices, and symmetric matrices are closed under
 addition and under multiplication by arbitrary complex scalars — so it is proved here, modulo the
-`e1star_te1star_span` stub of (iii). -/
+statement `e1star_te1star_span` of (iii), which is not yet proved. -/
 
 /-- The all-ones matrix is symmetric. -/
 theorem allOnes_transpose : (allOnes (𝕜 := ℂ) : Matrix X X ℂ)ᵀ = allOnes := by
@@ -2695,7 +2697,7 @@ theorem transpose_eq_self_of_mem_span {S : Set (Matrix X X ℂ)} (hS : ∀ M ∈
   | smul c a _ ha => rw [Matrix.transpose_smul, ha]
 
 /-- **Lemma 33.4 (iv)**, matrix form: every element of `E*₁T(x)E*₁` is a symmetric matrix.
-Its only input is Lemma 33.4 (iii) (`e1star_te1star_span`, another section's interface). -/
+Its only input is Lemma 33.4 (iii) (`e1star_te1star_span`). -/
 theorem e1star_te1star_transpose (Y : DRGData G x D) {a : Matrix X X ℂ}
     (ha : a ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra) :
     (subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1)ᵀ
@@ -2721,7 +2723,7 @@ theorem e1star_te1star_entry_symm (Y : DRGData G x D) {a : Matrix X X ℂ}
 
 /-! ### Chapter 30 (continued): Theorem 30.1 (ii) in its corrected form
 
-The draft of Theorem 30.1 (ii) was removed above (see the audit note there).
+The direct transcription of Theorem 30.1 (ii) is refuted above (see the note there).
 The notes' proof is carried out here in full, with the hypothesis made explicit:
 
 1. **the block calculus** — `E*_a·R·E*_b`, `E*_a·F·E*_b`, `E*_a·L·E*_b` collapse to
@@ -2769,9 +2771,9 @@ theorem subconst_mul_Astar_mul_subconst (i : Fin (D + 1)) :
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Matrix.mul_smul, Matrix.smul_mul]
   rw [h, Finset.sum_eq_single i]
-  · rw [subconst_mul_subconst, if_pos rfl, subconst_mul_self]
+  · rw [subconst_mul_subconst, ite_eq_left rfl, subconst_mul_self]
   · intro j _ hji
-    rw [subconst_mul_subconst, if_neg (fun heq => hji (Fin.ext heq).symm), zero_mul, smul_zero]
+    rw [subconst_mul_subconst, ite_eq_right (fun heq => hji (Fin.ext heq).symm), zero_mul, smul_zero]
   · intro hmem
     exact absurd (Finset.mem_univ i) hmem
 
@@ -2825,15 +2827,15 @@ theorem subconst_mul_raising_mul_subconst {a b : ℕ} (hb : b < D) :
     rw [hassoc, subconst_mul_subconst, subconst_mul_subconst]
     by_cases hcb : c = b
     · subst hcb
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       by_cases hab : a = c + 1
-      · rw [if_pos hab, if_pos hab]
-      · rw [if_neg hab, if_neg hab]
+      · rw [ite_eq_left hab, ite_eq_left hab]
+      · rw [ite_eq_right hab, ite_eq_right hab]
         simp
-    · rw [if_neg hcb, if_neg hcb]
+    · rw [ite_eq_right hcb, ite_eq_right hcb]
       simp
   rw [raising, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl hterm,
-    Finset.sum_ite_eq', if_pos (Finset.mem_range.mpr hb)]
+    Finset.sum_ite_eq', ite_eq_left (Finset.mem_range.mpr hb)]
 
 /-- `E*_a · F · E*_b` collapses to the single block `E*_a A E*_b` when `a = b`. -/
 theorem subconst_mul_flat_mul_subconst {a b : ℕ} (ha : a ∈ Finset.range (D + 1)) :
@@ -2854,16 +2856,16 @@ theorem subconst_mul_flat_mul_subconst {a b : ℕ} (ha : a ∈ Finset.range (D +
     rw [hassoc, subconst_mul_subconst, subconst_mul_subconst]
     by_cases hca : c = a
     · subst hca
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       by_cases hcb : c = b
       · subst hcb
-        rw [if_pos rfl, if_pos rfl]
-      · rw [if_neg hcb, if_neg hcb]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right hcb, ite_eq_right hcb]
         simp
-    · rw [if_neg (Ne.symm hca), if_neg hca]
+    · rw [ite_eq_right (Ne.symm hca), ite_eq_right hca]
       simp
   rw [flat, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl hterm,
-    Finset.sum_ite_eq', if_pos ha]
+    Finset.sum_ite_eq', ite_eq_left ha]
 
 /-- `E*_a · L · E*_b` collapses to the single block `E*_a A E*_b` when `b = a+1`. -/
 theorem subconst_mul_lowering_mul_subconst {a b : ℕ} (hb : b ∈ Finset.Icc 1 D) :
@@ -2886,15 +2888,15 @@ theorem subconst_mul_lowering_mul_subconst {a b : ℕ} (hb : b ∈ Finset.Icc 1 
     rw [hassoc, subconst_mul_subconst, subconst_mul_subconst]
     by_cases hcb : c = b
     · subst hcb
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       by_cases hab : a = c - 1
-      · rw [if_pos hab, if_pos (by omega)]
-      · rw [if_neg hab, if_neg (by omega)]
+      · rw [ite_eq_left hab, ite_eq_left (by omega)]
+      · rw [ite_eq_right hab, ite_eq_right (by omega)]
         simp
-    · rw [if_neg hcb, if_neg hcb]
+    · rw [ite_eq_right hcb, ite_eq_right hcb]
       simp
   rw [lowering, Finset.mul_sum, Finset.sum_mul, Finset.sum_congr rfl hterm,
-    Finset.sum_ite_eq', if_pos hb]
+    Finset.sum_ite_eq', ite_eq_left hb]
 
 
 /-- `R · E*_b = E*_{b+1} A E*_b`. -/
@@ -2914,7 +2916,7 @@ theorem raising_mul_subconst {b : ℕ} (hb : b < D) :
         = (subconst (𝕜 := ℂ) G x (c + 1) * adj (𝕜 := ℂ) G)
           * (subconst (𝕜 := ℂ) G x c * subconst (𝕜 := ℂ) G x b) := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg hcb, mul_zero]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right hcb, mul_zero]
   · intro h
     exact absurd (Finset.mem_range.mpr hb) h
 
@@ -2935,7 +2937,7 @@ theorem subconst_mul_flat {a : ℕ} (ha : a ∈ Finset.range (D + 1)) :
         = (subconst (𝕜 := ℂ) G x a * subconst (𝕜 := ℂ) G x c)
           * adj (𝕜 := ℂ) G * subconst (𝕜 := ℂ) G x c := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg (Ne.symm hca), zero_mul, Matrix.zero_mul]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right (Ne.symm hca), zero_mul, Matrix.zero_mul]
   · intro h
     exact absurd ha h
 
@@ -2956,7 +2958,7 @@ theorem flat_mul_subconst {b : ℕ} (hb : b ∈ Finset.range (D + 1)) :
         = (subconst (𝕜 := ℂ) G x c * adj (𝕜 := ℂ) G)
           * (subconst (𝕜 := ℂ) G x c * subconst (𝕜 := ℂ) G x b) := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg hcb, mul_zero]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right hcb, mul_zero]
   · intro h
     exact absurd hb h
 
@@ -2977,7 +2979,7 @@ theorem lowering_mul_subconst {b : ℕ} (hb : b ∈ Finset.Icc 1 D) :
         = (subconst (𝕜 := ℂ) G x (c - 1) * adj (𝕜 := ℂ) G)
           * (subconst (𝕜 := ℂ) G x c * subconst (𝕜 := ℂ) G x b) := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg hcb, mul_zero]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right hcb, mul_zero]
   · intro h
     exact absurd hb h
 
@@ -3056,7 +3058,7 @@ theorem subconst_mul_raising {a : ℕ} (ha1 : 1 ≤ a) (haD : a ≤ D) :
         = (subconst (𝕜 := ℂ) G x a * subconst (𝕜 := ℂ) G x (c + 1)) * adj (𝕜 := ℂ) G
           * subconst (𝕜 := ℂ) G x c := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg (by omega), zero_mul, Matrix.zero_mul]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right (by omega), zero_mul, Matrix.zero_mul]
   · intro h
     rw [Finset.mem_range] at h
     omega
@@ -3079,7 +3081,7 @@ theorem subconst_mul_lowering {a : ℕ} (ha : a + 1 ≤ D) :
         = (subconst (𝕜 := ℂ) G x a * subconst (𝕜 := ℂ) G x (c - 1)) * adj (𝕜 := ℂ) G
           * subconst (𝕜 := ℂ) G x c := by
       simp only [mul_assoc]
-    rw [hassoc, subconst_mul_subconst, if_neg (by omega), zero_mul, Matrix.zero_mul]
+    rw [hassoc, subconst_mul_subconst, ite_eq_right (by omega), zero_mul, Matrix.zero_mul]
   · intro h
     exact absurd (by rw [Finset.mem_Icc]; exact ⟨by omega, ha⟩) h
 
@@ -3398,7 +3400,7 @@ sum `sum_collapse` to `F · (RL - h·LR) · E*_i = (RL - h·LR) · F · E*_i` �
 `L·R`, each a two-line consequence of `flat_mul_subconst`,
 `subconst_mul_flat`, `raising_mul_subconst`, `lowering_mul_subconst`,
 `subconst_mul_raising`, `subconst_mul_lowering` above, and (b) the scalar
-division by `θ*_{i-1} - θ*_i`.  See the report for the precise gap. -/
+division by `θ*_{i-1} - θ*_i`. -/
 
 /-- Context form of a two-factor collapse, with the context implicit (usable as a
 `simp` lemma): `p*(q*M) = r*M`. -/
@@ -3529,8 +3531,8 @@ squeeze of the cubic relation of Theorem 29.1 holds,
 
 This is the notes' `[F, LR - h_i·RL]E*_i = O` with `h_i = (θ*_{i-1}-θ*_i)/(θ*_i-θ*_{i+1})`
 = `h⁻¹`: the two forms differ by the factor `-h`, since `RL - h·LR = -h·(LR - h⁻¹·RL)`.
-The draft in this file had `h` un-inverted, no `E*_i` squeeze, and no hypothesis
-tying `θ*` to the graph (see the audit note in the Chapter 30 section above). -/
+The direct transcription has `h` un-inverted, no `E*_i` squeeze, and no hypothesis
+tying `θ*` to the graph (see the note in the Chapter 30 section above). -/
 theorem flat_commutator_rl_restated {i : ℕ} (hi : 1 ≤ i) (hiD : i ≤ D) (hi' : i + 1 ≤ D)
     (hθ : Y.thetaStar ⟨i - 1, by omega⟩ ≠ Y.thetaStar ⟨i, by omega⟩)
     (hbal : subconst (𝕜 := ℂ) G x i * (adj G * adj G * Y.Astar * adj G
@@ -3684,10 +3686,10 @@ end DRGData
 
 /-! ## Chapter 28 (continued): Lemma 28.1 proved from the balanced conditions -/
 
-/-! ### The draft refutation -/
+/-! ### Refutation of the context-free statement -/
 
-/-- **The draft statement of Lemma 28.1 forces `|X| ≤ 1 + k(x) + ∑_{y ∼ x} k(y)`**:
-take the arbitrary matrix `E` of the draft to be the identity. -/
+/-- **The context-free statement of Lemma 28.1 forces `|X| ≤ 1 + k(x) + ∑_{y ∼ x} k(y)`**:
+take the arbitrary matrix `E` of that statement to be the identity. -/
 theorem eigenspace_one_dim_draft_implies_card_le (G : SimpleGraph X) (x : X)
     (hdraft : ∀ E : Matrix X X ℂ, Module.finrank ℂ (LinearMap.range E.mulVecLin) ≤
       1 + valency G x + (∑ y ∈ sphere G x 1, valency G y)) :
@@ -3704,7 +3706,7 @@ def rho (E : Matrix X X ℂ) (y : X) : X → ℂ := E *ᵥ Pi.single y 1
 
 theorem rho_def (E : Matrix X X ℂ) (y : X) : rho E y = E *ᵥ Pi.single y 1 := rfl
 
-/-- **Theorem 24.2 (ic) + (ii), vector form.**  For every `w, y` at distance `h`
+/-- **Theorem 24.1 (ic) + (ii), vector form.**  For every `w, y` at distance `h`
 (`1 ≤ h ≤ D`) the alternating sum of the `ρ(z)` over the two `Δ`-configurations is
 a nonzero multiple of `ρ(w) - ρ(y)`.  This is the "balanced" display used in the
 proof of Lemma 28.1 (lecture 24, Claim 4, with the coefficient `r^h_{12} ≠ 0` of
@@ -3835,7 +3837,7 @@ theorem range_le_nearSpan {G : SimpleGraph X} {x : X} {D : ℕ} (hconn : G.Conne
 
 /-- **Lemma 28.1 (EV), dimension bound.**  Let `Γ` be a graph, `x` a vertex, `D`
 with `3 ≤ D`; suppose the columns `ρ(y) = Eŷ` satisfy the balanced vector
-identity of Theorem 24.2 with nonzero coefficients.  Then
+identity of Theorem 24.1 with nonzero coefficients.  Then
 `dim EV ≤ 1 + k₁ + k₂` where `kᵢ = |{y | ∂(x,y) = i}|`.
 
 (The matrix `E` is the primitive idempotent `E₁` of the scheme; the balanced
@@ -3933,7 +3935,7 @@ theorem sphere_two_card_le_sum_valency {G : SimpleGraph X} {x : X} (hconn : G.Co
     _ ≤ ∑ y ∈ sphere G x 1, (G.neighborFinset y).card := Finset.card_biUnion_le
     _ = ∑ y ∈ sphere G x 1, valency G y := rfl
 
-/-- **Lemma 28.1 (EV)** in the shape of the removed draft: with the balanced
+/-- **Lemma 28.1 (EV)** in the shape of the context-free statement: with the balanced
 identity as hypothesis, `dim E₁V ≤ 1 + k(x) + ∑_{y ∼ x} k(y)`. -/
 theorem eigenspace_one_dim_draft_shape {G : SimpleGraph X} {x : X} {D : ℕ}
     (hconn : G.Connected) (hD : 3 ≤ D) (hdiam : ∀ y, G.dist x y ≤ D)
@@ -3988,7 +3990,7 @@ theorem linearIndependent_distMatrix {D : ℕ} (hG : G.Connected) {a b : X}
     rw [Matrix.smul_apply, smul_eq_mul, distMatrix_apply, SimpleGraph.dist_comm (u := y) (v := a), hy]
     by_cases hji : j = i
     · subst hji; simp
-    · rw [if_neg, if_neg hji, mul_zero]
+    · rw [ite_eq_right, ite_eq_right hji, mul_zero]
       intro h
       exact hji (Fin.ext h.symm)
   have hsum : (∑ j : Fin (D + 1), (g j • distMatrix (𝕜 := ℂ) G (j : ℕ)) y a) = g i := by
@@ -4066,9 +4068,9 @@ theorem sum_adj_eq_bval (hG : G.Connected) (hdr : IsDistanceRegular G)
     refine Finset.sum_congr rfl fun z _ => ?_
     rw [distMatrix_apply]
     by_cases hz : G.Adj u z
-    · rw [if_pos (by rw [SimpleGraph.dist_comm (u := z) (v := u)]; exact SimpleGraph.dist_eq_one_iff_adj.mpr hz),
-        mul_one, adj_apply, if_pos hz]
-    · rw [if_neg, mul_zero, adj_apply, if_neg hz]
+    · rw [ite_eq_left (by rw [SimpleGraph.dist_comm (u := z) (v := u)]; exact SimpleGraph.dist_eq_one_iff_adj.mpr hz),
+        mul_one, adj_apply, ite_eq_left hz]
+    · rw [ite_eq_right, mul_zero, adj_apply, ite_eq_right hz]
       intro hd
       exact hz (SimpleGraph.dist_eq_one_iff_adj.mp hd).symm
   have hrhs : ((bval G a 0 : ℂ) • distMatrix (𝕜 := ℂ) G 0
@@ -4291,7 +4293,7 @@ theorem smul_allOnes_eq_spectralProj (hG : G.Connected) (hdr : IsDistanceRegular
     rw [one_smul]
   exact hfin
 
-/-- **QA, strengthened form.**  As `drg_idempotent_basis`, with the additional
+/-- **Lemma 19.1 for a DRG, strengthened form.**  As `drg_idempotent_basis`, with the additional
 conjunct `∀ i, E i ∈ M` (`M = boseMesner G` the Bose–Mesner algebra): this is what a
 consumer needs to conclude `E i W ⊆ W` for a `T(x)`-module `W`, since `M ⊆ T(x)`. -/
 theorem drg_idempotent_basis_strong {G : SimpleGraph X} (hG : G.Connected)
@@ -4355,9 +4357,9 @@ theorem drg_idempotent_basis_strong {G : SimpleGraph X} (hG : G.Connected)
   · intro i j
     by_cases hij : i = j
     · subst hij
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact spectralProj_mul_self hA (hidxmem i)
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       exact spectralProj_mul_of_ne hA (fun h => hij (hidxinj h))
   · have hTsum : (∑ n : Fin D, spectralProj A ((e.symm n : ↥T) : ℂ))
         = ∑ θ ∈ T, spectralProj A θ := by
@@ -4410,7 +4412,7 @@ theorem card_eigFinset_le_card {A : Matrix X X ℂ} (hA : star A = A) :
 /-- **The `D` of a spectral idempotent basis is forced.**  If `A` has `D+1` nonzero
 orthogonal-type idempotents `E i` (idempotent, nonzero, `A E i = θ i • E i` with `θ`
 injective), then `A` has at least `D+1` distinct eigenvalues — hence `D+1 ≤ |X|`.
-This is the reason the fixed stub needs `D` to be the true diameter. -/
+This is the reason `drg_idempotent_basis` needs `D` to be the true diameter. -/
 theorem card_le_eigFinset_of_idempotent_basis {A : Matrix X X ℂ} {D : ℕ}
     {E : Fin (D + 1) → Matrix X X ℂ} {θ : Fin (D + 1) → ℝ}
     (hidem : ∀ i, E i * E i = E i) (hne : ∀ i, E i ≠ 0)
@@ -4445,9 +4447,9 @@ theorem card_le_eigFinset_of_idempotent_basis {A : Matrix X X ℂ} {D : ℕ}
           exact hinj (Complex.ofReal_injective h)
     _ ≤ (eigFinset A).card := Finset.card_le_card hsub
 
-/-- **The defect of the fixed stub, in the sharpest form.**  If `|X| ≤ D` then there is
+/-- **Why `D` must be the diameter, in the sharpest form.**  If `|X| ≤ D` then there is
 no family of `D+1` idempotents as in the conclusion of `drg_idempotent_basis` — so the
-stub's hypotheses `1 ≤ D`, `∀ a b, G.dist a b ≤ D` cannot replace `D` = diameter
+hypotheses `1 ≤ D`, `∀ a b, G.dist a b ≤ D` alone cannot replace `D` = diameter
 (`X = Fin 2`, `G = K₂`, `D = 2` satisfies them, and `|X| = 2 ≤ 2`). -/
 theorem not_idempotent_basis_of_card_le {A : Matrix X X ℂ} (hA : star A = A) {D : ℕ}
     (h : Fintype.card X ≤ D) :
@@ -4459,7 +4461,7 @@ theorem not_idempotent_basis_of_card_le {A : Matrix X X ℂ} (hA : star A = A) {
   have h2 := card_eigFinset_le_card hA
   omega
 
-/-- **QA (Lemma 19.1 for a DRG), the stub's shape.**  The primitive idempotents of the
+/-- **Lemma 19.1 for a DRG.**  The primitive idempotents of the
 Bose–Mesner algebra of a distance-regular graph of diameter `D`: `D+1` pairwise
 orthogonal, self-adjoint, nonzero idempotents summing to the identity, each an
 eigenmatrix of `A` with distinct real eigenvalues `θ i`, the `0`-th one being `|X|⁻¹J`. -/
@@ -4629,13 +4631,13 @@ theorem qe_sum_distMatrix_mulVec_apply (h : ℕ) (u : X → ℂ) (z : X) :
   rw [← Finset.sum_mul]
   congr 1
   by_cases hzw : G.dist z w ≤ h
-  · rw [if_pos hzw, Finset.sum_eq_single (G.dist z w)]
+  · rw [ite_eq_left hzw, Finset.sum_eq_single (G.dist z w)]
     · simp
     · intro b _ hb
       simp [Ne.symm hb]
     · intro hmem
       exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hzw)) hmem
-  · rw [if_neg hzw, Finset.sum_eq_zero]
+  · rw [ite_eq_right hzw, Finset.sum_eq_zero]
     intro j hj
     rw [Finset.mem_range] at hj
     have hne : G.dist z w ≠ j := fun he => hzw (he ▸ Nat.lt_succ_iff.mp hj)
@@ -4645,7 +4647,7 @@ theorem qe_sum_distMatrix_mulVec_apply (h : ℕ) (u : X → ℂ) (z : X) :
 theorem qe_support_of_fixed_by_e1star {v : X → ℂ}
     (hv1 : subconst (𝕜 := ℂ) G x 1 *ᵥ v = v) {u : X} (hu : G.dist x u ≠ 1) : v u = 0 := by
   have h := congrFun hv1 u
-  rw [qe_subconst_mulVec_apply, if_neg hu] at h
+  rw [qe_subconst_mulVec_apply, ite_eq_right hu] at h
   simpa using h.symm
 
 /-- Sums against a vector supported on the first sphere may be restricted to it. -/
@@ -4654,11 +4656,11 @@ theorem qe_sum_ite_sphere {v : X → ℂ}
     ∑ u, (if G.dist x u = 1 then F u else 0) * v u = ∑ u, F u * v u := by
   refine Finset.sum_congr rfl fun u _ => ?_
   by_cases hu : G.dist x u = 1
-  · rw [if_pos hu]
-  · rw [if_neg hu, zero_mul, qe_support_of_fixed_by_e1star hv1 hu, mul_zero]
+  · rw [ite_eq_left hu]
+  · rw [ite_eq_right hu, zero_mul, qe_support_of_fixed_by_e1star hv1 hu, mul_zero]
 
 
-/-- The arithmetic core of Lemma 34.2 (i): for integers with `|m - d| ≤ 1`,
+/-- The arithmetic core of Lemma 34.1 (i): for integers with `|m - d| ≤ 1`,
 `[m ≤ h] = [d = h+1][m = h] - [d = h][m = h+1] + [d ≤ h]`. -/
 theorem qe_key_nat (d m h : ℕ) (hb1 : m ≤ d + 1) (hb2 : d ≤ m + 1) :
     (if m ≤ h then (1 : ℂ) else 0)
@@ -4667,7 +4669,7 @@ theorem qe_key_nat (d m h : ℕ) (hb1 : m ≤ d + 1) (hb2 : d ≤ m + 1) :
         + (if d ≤ h then (1 : ℂ) else 0) := by
   split_ifs with h1 h2 h3 h4 h5 <;> norm_num <;> omega
 
-/-- **Lemma 34.2 (i)** (`mvplusmstarvstar` (i)).  For a vector fixed by `E*₁(x)` and
+/-- **Lemma 34.1 (i)** (`mvplusmstarvstar` (i)).  For a vector fixed by `E*₁(x)` and
 orthogonal to the all-ones vector,
 `Ã_h v = E*_{h+1}A_h v - E*_h A_{h+1} v`.  (Lecture 34 writes
 `Ã_h = A_0 + ⋯ + A_h`; no diameter hypothesis is needed.) -/
@@ -4711,17 +4713,17 @@ theorem qe_tildeAcum_mulVec_eq (hG : G.Connected) {v : X → ℂ}
       = (if G.dist x z = h + 1 then ∑ w, (if G.dist z w = h then (1 : ℂ) else 0) * v w
         else 0) := by
     by_cases hc : G.dist x z = h + 1
-    · simp only [if_pos hc]
-    · rw [if_neg hc]
-      exact Finset.sum_eq_zero (fun u _ => by rw [if_neg hc, zero_mul])
+    · simp only [ite_eq_left hc]
+    · rw [ite_eq_right hc]
+      exact Finset.sum_eq_zero (fun u _ => by rw [ite_eq_right hc, zero_mul])
   have hB : (∑ u, (if G.dist x z = h then (if G.dist z u = h + 1 then (1 : ℂ) else 0) else 0)
         * v u)
       = (if G.dist x z = h then ∑ w, (if G.dist z w = h + 1 then (1 : ℂ) else 0) * v w
         else 0) := by
     by_cases hc : G.dist x z = h
-    · simp only [if_pos hc]
-    · rw [if_neg hc]
-      exact Finset.sum_eq_zero (fun u _ => by rw [if_neg hc, zero_mul])
+    · simp only [ite_eq_left hc]
+    · rw [ite_eq_right hc]
+      exact Finset.sum_eq_zero (fun u _ => by rw [ite_eq_right hc, zero_mul])
   rw [hstep, horth, mul_zero, add_zero, hA, hB]
   simp
 
@@ -4787,8 +4789,8 @@ theorem qe_subconst_mulVec_vplus (v : X → ℂ) (j i : ℕ) :
   rw [qe_vplus, Matrix.mulVec_mulVec, subconst_mul_subconst]
   by_cases h : j = i
   · subst h
-    rw [if_pos rfl, if_pos rfl]
-  · rw [if_neg h, if_neg h, Matrix.zero_mulVec]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
+  · rw [ite_eq_right h, ite_eq_right h, Matrix.zero_mulVec]
 
 /-- `E*_j` fixes `v⁻_i` when `j = i` and kills it otherwise. -/
 theorem qe_subconst_mulVec_vminus (v : X → ℂ) (j i : ℕ) :
@@ -4797,8 +4799,8 @@ theorem qe_subconst_mulVec_vminus (v : X → ℂ) (j i : ℕ) :
   rw [qe_vminus, Matrix.mulVec_mulVec, subconst_mul_subconst]
   by_cases h : j = i
   · subst h
-    rw [if_pos rfl, if_pos rfl]
-  · rw [if_neg h, if_neg h, Matrix.zero_mulVec]
+    rw [ite_eq_left rfl, ite_eq_left rfl]
+  · rw [ite_eq_right h, ite_eq_right h, Matrix.zero_mulVec]
 
 /-- A subconstituent image of a span is contained in a subspace as soon as the images
 of the generators are. -/
@@ -4817,12 +4819,12 @@ theorem qe_subconstImage_one_qe_span_le (hG : G.Connected) {v : X → ℂ}
   rintro w (⟨i, rfl⟩ | ⟨i, hi, rfl⟩)
   · by_cases h : (1 : ℕ) = i
     · subst h
-      rw [qe_subconst_mulVec_vplus, if_pos rfl, qe_vplus_one hG hv1]
+      rw [qe_subconst_mulVec_vplus, ite_eq_left rfl, qe_vplus_one hG hv1]
       exact Submodule.subset_span rfl
-    · rw [qe_subconst_mulVec_vplus, if_neg h]
+    · rw [qe_subconst_mulVec_vplus, ite_eq_right h]
       exact Submodule.zero_mem _
   · have h : ¬ ((1 : ℕ) = i) := by omega
-    rw [qe_subconst_mulVec_vminus, if_neg h]
+    rw [qe_subconst_mulVec_vminus, ite_eq_right h]
     exact Submodule.zero_mem _
 
 /-- `dim E*_j(Span{v⁺, v⁻}) ≤ 2` for `j ≥ 2`. -/
@@ -4834,15 +4836,15 @@ theorem qe_subconstImage_qe_span_le {v : X → ℂ} {j : ℕ} (hj : 2 ≤ j) :
   rintro w (⟨i, rfl⟩ | ⟨i, hi, rfl⟩)
   · by_cases h : j = i
     · subst h
-      rw [qe_subconst_mulVec_vplus, if_pos rfl]
+      rw [qe_subconst_mulVec_vplus, ite_eq_left rfl]
       exact Submodule.subset_span (Set.mem_insert _ _)
-    · rw [qe_subconst_mulVec_vplus, if_neg h]
+    · rw [qe_subconst_mulVec_vplus, ite_eq_right h]
       exact Submodule.zero_mem _
   · by_cases h : j = i
     · subst h
-      rw [qe_subconst_mulVec_vminus, if_pos rfl]
+      rw [qe_subconst_mulVec_vminus, ite_eq_left rfl]
       exact Submodule.subset_span (Set.mem_insert_of_mem _ rfl)
-    · rw [qe_subconst_mulVec_vminus, if_neg h]
+    · rw [qe_subconst_mulVec_vminus, ite_eq_right h]
       exact Submodule.zero_mem _
 
 /-- A span of two vectors has dimension at most two. -/
@@ -4930,7 +4932,7 @@ theorem qe_cyclicModule_le_of_isStable {v : X → ℂ} {S : Submodule ℂ (X →
   exact hstab a ha v hvS
 
 /-- **Lemma 34.2, the reduction step (stability form).**  If the spanning subspace
-`Span{v⁺ᵢ, v⁻ᵢ}` is `T(x)`-stable — this is exactly what lecture 34's Lemma 34.2 (i)+(v)
+`Span{v⁺ᵢ, v⁻ᵢ}` is `T(x)`-stable — this is exactly what Lemma 34.2 (i) together with Lemma 34.1 (v)
 (`Tv = Mv + M*v*`, from Lemma 33.2) gives — then `v` lies in an irreducible module with
 `dim E*₁ = 1` and `dim E*ᵢ ≤ 2` for `2 ≤ i ≤ D - 1`, i.e. the conclusion of
 `module_of_endpoint_one`. -/
@@ -5037,7 +5039,7 @@ namespace DRGData
 variable {X : Type*} [Fintype X] [DecidableEq X]
 variable {G : SimpleGraph X} {x : X} {D : ℕ}
 
-/-- `v⁻₀ = E*₀A₁v = 0`: this is Lemma 34.2 (i) at `h = 0`. -/
+/-- `v⁻₀ = E*₀A₁v = 0`: this is Lemma 34.1 (i) at `h = 0`. -/
 theorem qe_vminus_zero_eq (hG : G.Connected) {v : X → ℂ}
     (hv1 : subconst (𝕜 := ℂ) G x 1 *ᵥ v = v) (horth : ∑ z, v z = 0) :
     qe_vminus (G := G) (x := x) v 0 = 0 := by
@@ -5052,7 +5054,7 @@ theorem qe_vminus_zero_eq (hG : G.Connected) {v : X → ℂ}
     rw [← h, sub_zero]
   exact sub_right_injective h0
 
-/-- **The `M`-half of Lemma 34.2 (v).**  `A_hv ∈ Span{v⁺ᵢ, v⁻ᵢ}` for every `h`
+/-- **The `M`-half of Lemma 34.1 (v).**  `A_hv ∈ Span{v⁺ᵢ, v⁻ᵢ}` for every `h`
 (lecture 34: `A_hv = (v⁺_{h+1} − v⁺_h) − (v⁻_h − v⁻_{h−1})`, from Lemma (i)). -/
 theorem qe_distMatrix_mulVec_mem_qe_span (Y : DRGData G x D) {v : X → ℂ}
     (hv1 : subconst (𝕜 := ℂ) G x 1 *ᵥ v = v) (horth : ∑ z, v z = 0) (a : ℂ)
@@ -5112,11 +5114,11 @@ end DRGData
 
 /-! ## Chapter 33: the compression `E*_1 M M*` — Lemma 33.2 (i) and the reduction of 33.4 (iii)
 
-New material (all sorry-free):
+Proved here (without `sorry`):
 
 * the triangle vanishing `E*_i A_m E*_j = 0` when the indices violate `|i-j| ≤ m ≤ i+j`,
   and the specialisation `E*_1 A_i E*_j = 0` for `|i - j| > 1`;
-* the identity `A_m E*_0 A_j = E*_m J E*_j` (Lemma 33.1 (iv) at entry level);
+* the identity `A_m E*_0 A_j = E*_m J E*_j` (the closing clause `ME*₀M = M*E₀M*` of Lemma 33.1 (`mezerostarm`), at entry level);
 * the collapse of `E*_1 A_i`, `E*_1 J E*_j` and `E*_1 (∑ θ*_h A_h) E*_j` to three consecutive
   terms (the triangle vanishing on the second index);
 * `M*(x) = Span{E*_h}` and `T(x) ≤ Algebra.adjoin ℂ (A ∪ M*(x))`;
@@ -5129,7 +5131,7 @@ New material (all sorry-free):
   `e1star_te1star_span_of_adjoin` follows from the single remaining closure property
   `∀ m ∈ Rspan, m * A ∈ Rspan`.
 
-The remaining gap is documented in the report: `Rspan` is *not yet* proved closed under right
+The remaining gap: `Rspan` is *not yet* proved closed under right
 multiplication by `A`; the only missing case is `E*_1 E_1 E*_h A_i ∈ Rspan`.
 -/
 
@@ -5161,24 +5163,24 @@ theorem subconst_mul_distMatrix_mul_subconst_eq_zero_tri {G : SimpleGraph X} (hG
   · by_cases hu : G.dist x u = i
     · by_cases hv : G.dist x v = j
       · by_cases hd : G.dist u v = m
-        · rw [if_pos hu, if_pos hv, if_pos hd]; omega
-        · rw [if_pos hu, if_pos hv, if_neg hd]; ring
-      · rw [if_pos hu, if_neg hv]; ring
-    · rw [if_neg hu]; ring
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_left hd]; omega
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_right hd]; ring
+      · rw [ite_eq_left hu, ite_eq_right hv]; ring
+    · rw [ite_eq_right hu]; ring
   · by_cases hu : G.dist x u = i
     · by_cases hv : G.dist x v = j
       · by_cases hd : G.dist u v = m
-        · rw [if_pos hu, if_pos hv, if_pos hd]; omega
-        · rw [if_pos hu, if_pos hv, if_neg hd]; ring
-      · rw [if_pos hu, if_neg hv]; ring
-    · rw [if_neg hu]; ring
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_left hd]; omega
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_right hd]; ring
+      · rw [ite_eq_left hu, ite_eq_right hv]; ring
+    · rw [ite_eq_right hu]; ring
   · by_cases hu : G.dist x u = i
     · by_cases hv : G.dist x v = j
       · by_cases hd : G.dist u v = m
-        · rw [if_pos hu, if_pos hv, if_pos hd]; omega
-        · rw [if_pos hu, if_pos hv, if_neg hd]; ring
-      · rw [if_pos hu, if_neg hv]; ring
-    · rw [if_neg hu]; ring
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_left hd]; omega
+        · rw [ite_eq_left hu, ite_eq_left hv, ite_eq_right hd]; ring
+      · rw [ite_eq_left hu, ite_eq_right hv]; ring
+    · rw [ite_eq_right hu]; ring
 
 theorem subconst_one_mul_distMatrix_mul_subconst_eq_zero_band {G : SimpleGraph X}
     (hG : G.Connected) {x : X} {i j : ℕ} (h : j + 1 < i ∨ i + 1 < j) :
@@ -5339,10 +5341,10 @@ def thetaNat (Y : DRGData G x D) : ℕ → ℂ :=
   fun h => if hh : h ≤ D then (Y.thetaStar ⟨h, Nat.lt_succ_of_le hh⟩ : ℂ) else 0
 
 theorem thetaNat_of_le {Y : DRGData G x D} {h : ℕ} (hh : h ≤ D) :
-    Y.thetaNat h = (Y.thetaStar ⟨h, Nat.lt_succ_of_le hh⟩ : ℂ) := dif_pos hh
+    Y.thetaNat h = (Y.thetaStar ⟨h, Nat.lt_succ_of_le hh⟩ : ℂ) := dite_eq_left hh
 
 theorem thetaNat_of_gt {Y : DRGData G x D} {h : ℕ} (hh : D < h) : Y.thetaNat h = 0 :=
-  dif_neg (by omega)
+  dite_eq_right (by omega)
 
 theorem thetaNat_injective {Y : DRGData G x D} (hθ : Function.Injective Y.thetaStar)
     {h h' : ℕ} (hh : h ≤ D) (hh' : h' ≤ D) (heq : Y.thetaNat h = Y.thetaNat h') : h = h' := by
@@ -5468,10 +5470,10 @@ theorem Fe_A_one_mul_subconst_zero {Y : DRGData G x D} (hG : G.Connected)
   ext u v
   simp only [subconst_mul_mul_subconst_apply2, distMatrix_apply, allOnes_apply, mul_one]
   by_cases hv : G.dist x v = 0
-  · rw [if_pos hv, hvx v hv]
+  · rw [ite_eq_left hv, hvx v hv]
     rw [SimpleGraph.dist_comm (u := u) (v := x)]
     by_cases hu : G.dist x u = 1 <;> simp [hu]
-  · rw [if_neg hv]
+  · rw [ite_eq_right hv]
     by_cases hu : G.dist x u = 1 <;> simp [hu, hv]
 
 set_option maxHeartbeats 400000 in
@@ -5492,10 +5494,10 @@ theorem Fe_A_estar_mem {Y : DRGData G x D} (hG : G.Connected)
     rwa [distMatrix_zero (𝕜 := ℂ) G hG, mul_one] at h
   have hz01 : Y.Fe * distMatrix (𝕜 := ℂ) G 0 * subconst (𝕜 := ℂ) G x 1 = Y.Fe := by
     simp only [Fe]
-    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, if_pos rfl]
+    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, ite_eq_left rfl]
   have hz00 : Y.Fe * distMatrix (𝕜 := ℂ) G 0 * subconst (𝕜 := ℂ) G x 0 = 0 := by
     simp only [Fe]
-    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, if_neg (by norm_num)]
+    rw [distMatrix_zero (𝕜 := ℂ) G hG, mul_one, subconst_mul_subconst, ite_eq_right (by norm_num)]
   have hAone := Fe_A_one_mul_subconst_zero (Y := Y) hG hDall
   have key : ∀ n : ℕ, ∀ i j : ℕ, i + j ≤ n →
       Y.Fe * distMatrix (𝕜 := ℂ) G i * subconst (𝕜 := ℂ) G x j ∈ R := by
@@ -5950,20 +5952,20 @@ theorem e1star_te1star_input_of_M {Y : DRGData G x D} (hG : G.Connected)
   exact R_mul_Fe hG hbi hDall (Y.Fe * a) (key a hT Y.Fe hFe)
 
 end DRGData
-/-! ### Statement audit: why the `hDex` hypothesis is not a formality
+/-! ### Why the `hDex` hypothesis is not a formality
 
-The wave-3 notes fix the interface `drg_idempotent_basis` with `{D : ℕ} (hD1 : 1 ≤ D)
+Consider `drg_idempotent_basis` stated with only `{D : ℕ} (hD1 : 1 ≤ D)
 (hDall : ∀ a b : X, G.dist a b ≤ D)` and no hypothesis that `D` is *attained*.  That form is
 refutable: instantiating `D := 5` on the cube `Q₃` (diameter 3) satisfies `hD1` and `hDall`,
 while the conclusion demands `D + 1 = 6` distinct eigenvalues of the adjacency matrix (see below)
 where the cube has only four (`3, 1, -1, -3`).  The same applies to `basic_data_diam_bound`
-(QB's interface): on `Q₃` with `D := 5` and the trivial module (`r = 0`, `d = 3`) the conclusion
+without `hDex`: on `Q₃` with `D := 5` and the trivial module (`r = 0`, `d = 3`) the conclusion
 reads `5 ≤ 3`.
 
 The lemma below is the formal core of the first half: any family of `D + 1` nonzero matrices on
 which `A` acts by the *distinct* scalars `θ i` forces `D + 1 ≤ #(eigFinset A)`.  Together with
-`hDex : ∃ a b : X, G.dist a b = D` (which pins `D` to the diameter, and is what QA's and QC's
-files both add) the interfaces are consistent. -/
+`hDex : ∃ a b : X, G.dist a b = D` (which pins `D` to the diameter, and which both statements
+carry) the statements are consistent. -/
 
 /-- If `A` acts on `D + 1` nonzero matrices by pairwise distinct scalars, then `A` has at least
 `D + 1` distinct eigenvalues. -/
@@ -5978,7 +5980,7 @@ theorem card_le_eigFinset_of_scalar_action {G : SimpleGraph X} {D : ℕ}
     -- a nonzero column of `E i` gives an eigenvector
     obtain ⟨x, hx⟩ : ∃ x : X, E i *ᵥ (Pi.single x 1) ≠ 0 := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hne i (by
         ext u v
         have hv := congrFun (h v) u
@@ -5999,7 +6001,7 @@ theorem card_le_eigFinset_of_scalar_action {G : SimpleGraph X} {D : ℕ}
         exact hmem i
 
 
-/-! ## Chapter 14: Lemma 14.2 (iii) — the diameter bound `D ≤ 2r + d` (QB section)
+/-! ## Chapter 14: Lemma 14.1 (iii) — the diameter bound `D ≤ 2r + d`
 
 The notes' route: from the primitive-idempotent basis `E₀,…,E_D` of the Bose–Mesner
 algebra, every `E_i` is a Lagrange polynomial in `A`, hence lies in `T(x)` and has
@@ -6010,18 +6012,17 @@ is `p(A)ŷ` with `natDegree p ≤ 2r`, and pairing the resulting identity with `
 `E_i w = 0 ⇒ p(θ_i) = 0`.  Since `W = ⊕_j E*_j(x)W` with `d+1` nonzero one-dimensional
 summands, `#{i | E_iW ≠ 0} ≤ d+1`, whence `D + 1 ≤ 2r + d + 1`.
 
-`basic_data_diam_bound` below is the wave-3 *repaired* interface (finding f8: `D` must
-be the attained diameter, hence the extra hypothesis `hDex : ∃ a b : X, G.dist a b = D`;
-without it the statement is refuted by `H(2,2)` with `D := 3` and the trivial module),
-proved from QA's `drg_idempotent_basis`.  The later lemmas
+`basic_data_diam_bound` below carries the hypothesis `hDex : ∃ a b : X, G.dist a b = D`
+(`D` must be the attained diameter; without it the statement is refuted by `H(2,2)` with
+`D := 3` and the trivial module), and is proved from `drg_idempotent_basis`.  The later lemmas
 (`basic_data_diam_bound_of_eigFinset`, `qb_eigFinset_card_eq`,
 `basic_data_diam_bound_of_diam`) reprove the same bound from `Spectral.lean`'s spectral
-projections alone, with no input from QA's section.
+projections alone, with no input from `drg_idempotent_basis`.
 -/
 
 
-/-! # QB chunk 1: the primitive idempotents of the Bose–Mesner algebra
-Given QA's interface `drg_idempotent_basis`, every idempotent `E i` is a polynomial in
+/-! # The primitive idempotents of the Bose–Mesner algebra
+Given `drg_idempotent_basis`, every idempotent `E i` is a polynomial in
 `A` (Lagrange), hence lies in the Bose–Mesner algebra, in `T(x)`, and has constant
 nonzero diagonal. -/
 
@@ -6131,7 +6132,7 @@ theorem qb_E_mem_subconstituent {G : SimpleGraph X} {ι : Type*} [Fintype ι] [D
     E i ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra :=
   boseMesner_le_subconstituentAlgebra G x (qb_E_mem_boseMesner hA hsum hθ i)
 
-/-! # QB chunk 2: constant and nonvanishing diagonal of the primitive idempotents -/
+/-! # Constant and nonvanishing diagonal of the primitive idempotents -/
 
 /-- `(M *ᵥ ŷ) z = M z y`. -/
 theorem qb_mulVec_single_apply {E : Matrix X X ℂ} (y z : X) :
@@ -6160,7 +6161,7 @@ theorem qb_diag_const {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDistanceRe
   rw [Finset.sum_eq_single (0 : Fin (D + 1))]
   · norm_num
   · intro j _ hj
-    rw [if_neg (fun h => hj (Fin.ext h.symm)), mul_zero]
+    rw [ite_eq_right (fun h => hj (Fin.ext h.symm)), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -6233,7 +6234,7 @@ theorem qb_pair_right {P : Matrix X X ℂ} (hP : star P = P) (hsq : P * P = P) (
     star (P *ᵥ a) ⬝ᵥ (P *ᵥ b) = star (P *ᵥ a) ⬝ᵥ b := by
   rw [selfAdj_star_dotProduct hP, Matrix.mulVec_mulVec, hsq, ← selfAdj_star_dotProduct hP]
 
-/-! # QB chunk 3: sphere sums and the projection polynomial
+/-! # Sphere sums and the projection polynomial
 
 For `w ∈ E*_r(x)V` supported on the sphere of radius `r` around `x` and a vertex `y` at
 distance `r` from `x` with `w y ≠ 0`, the orthogonal projection of `w` onto the trivial
@@ -6243,10 +6244,10 @@ module at `y` is `p(A)ŷ` for a nonzero polynomial `p` of degree `≤ 2r`. -/
 theorem qb_subconst_mulVec_apply (G : SimpleGraph X) (x : X) (i : ℕ) (u : X → ℂ) (z : X) :
     (subconst (𝕜 := ℂ) G x i *ᵥ u) z = if G.dist x z = i then u z else 0 := by
   rw [mulVec, dotProduct, Finset.sum_eq_single z]
-  · rw [subconst_apply, if_pos rfl]
+  · rw [subconst_apply, ite_eq_left rfl]
     by_cases h : G.dist x z = i <;> simp [h]
   · intro b _ hb
-    rw [subconst_apply, if_neg (Ne.symm hb), zero_mul]
+    rw [subconst_apply, ite_eq_right (Ne.symm hb), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ z) h
 
@@ -6256,7 +6257,7 @@ theorem qb_subconstImage_apply_eq_zero {G : SimpleGraph X} {x : X} {i : ℕ}
     (hw : w ∈ subconstImage (𝕜 := ℂ) G x i W) {z : X} (hz : G.dist x z ≠ i) :
     w z = 0 := by
   obtain ⟨u, -, rfl⟩ := mem_matImage.mp hw
-  rw [qb_subconst_mulVec_apply, if_neg hz]
+  rw [qb_subconst_mulVec_apply, ite_eq_right hz]
 
 /-- The sphere sums are pairwise orthogonal, with norm squared `|S_j|`. -/
 theorem qb_sphereSum_dotProduct (G : SimpleGraph X) (y : X) (j k : ℕ) :
@@ -6272,14 +6273,14 @@ theorem qb_sphereSum_dotProduct (G : SimpleGraph X) (y : X) (j k : ℕ) :
   rw [Finset.sum_congr rfl fun z _ => h z, Finset.sum_boole]
   by_cases hjk : j = k
   · subst hjk
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     congr 1
     rw [show (Finset.univ.filter fun z => G.dist y z = j ∧ G.dist y z = j)
         = Finset.univ.filter fun z => G.dist y z = j from by
       rw [Finset.filter_congr_decidable]
       exact Finset.filter_congr fun z _ => ⟨fun h => h.1, fun h => ⟨h, h⟩⟩]
     rfl
-  · rw [if_neg hjk]
+  · rw [ite_eq_right hjk]
     have hempty : (Finset.univ.filter fun z => G.dist y z = j ∧ G.dist y z = k) = ∅ := by
       rw [Finset.filter_eq_empty_iff]
       intro z _ hz
@@ -6293,7 +6294,7 @@ theorem qb_distMatrix_mulVec_single (G : SimpleGraph X) (y : X) (j : ℕ) :
   funext z
   rw [qb_mulVec_single_apply, distMatrix_apply, sphereSum_apply, SimpleGraph.dist_comm]
 
-/-! # QB chunk 4: the projection polynomial `p` of degree `≤ 2r` -/
+/-! # The projection polynomial `p` of degree `≤ 2r` -/
 
 /-- **The projection onto the trivial module at `y`.**  Let `w ∈ E*_r(x)V` (so `w` is
 supported on the sphere of radius `r` around `x`) and let `y` be a vertex at distance `r`
@@ -6319,7 +6320,7 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
     rw [Finset.sum_eq_single y]
     · simp
     · intro b _ hb
-      simp only [Pi.single_apply, if_neg hb, Pi.star_apply, star_zero, zero_mul]
+      simp only [Pi.single_apply, ite_eq_right hb, Pi.star_apply, star_zero, zero_mul]
     · intro h
       exact absurd (Finset.mem_univ y) h
   set β : ℕ → ℂ := fun j => if S j = 0 then 0 else (star (S j) ⬝ᵥ w) / (star (S j) ⬝ᵥ S j)
@@ -6329,10 +6330,10 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
     intro j
     by_cases h : S j = 0
     · rw [hβdef]
-      simp only [h, if_true]
+      simp only [h, ite_true]
       simp
     · rw [hβdef]
-      simp only [h, if_false]
+      simp only [h, ite_false]
       exact div_mul_cancel₀ _ (fun h0 => h (star_dotProduct_self_eq_zero h0))
   -- `w` is supported on the sphere of radius `r` around `x`
   have hsuppw : ∀ z : X, w z ≠ 0 → G.dist x z = r := by
@@ -6351,7 +6352,7 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
         by_contra hc
         refine h1 ?_
         rw [hSdef]
-        exact if_neg hc
+        exact ite_eq_right hc
       have hzx : G.dist x z = r := hsuppw z hwz
       have htri : G.dist y z ≤ G.dist y x + G.dist x z := hG.dist_triangle
       rw [SimpleGraph.dist_comm (u := y) (v := x), hxy, hzx] at htri
@@ -6380,7 +6381,7 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
       · rw [dotProduct_smul, smul_eq_mul]
         exact hβkey j
       · intro k _ hkj
-        rw [dotProduct_smul, smul_eq_mul, hSorth j k, if_neg (fun h : j = k => hkj h.symm),
+        rw [dotProduct_smul, smul_eq_mul, hSorth j k, ite_eq_right (fun h : j = k => hkj h.symm),
           mul_zero]
       · intro h
         exact absurd hj h
@@ -6391,7 +6392,7 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
           simp only [Finset.mem_range] at hk
           simp only [Finset.mem_range, not_lt] at hj
           omega
-        rw [dotProduct_smul, smul_eq_mul, hSorth j k, if_neg hjk, mul_zero]
+        rw [dotProduct_smul, smul_eq_mul, hSorth j k, ite_eq_right hjk, mul_zero]
   have hpi_ne : (∑ j ∈ Finset.range (2 * r + 1), β j • S j) ≠ 0 := by
     intro h0
     have h := hkey 0
@@ -6425,7 +6426,7 @@ theorem qb_exists_proj_poly {G : SimpleGraph X} (hG : G.Connected) (hdr : IsDist
   rw [hπ]
   exact hspan u (trivialModule_le_sphereSpan (hdr y) hG hu)
 
-/-! # QB chunk 5: the level decomposition of a thin module, and Lemma 14.2 (iii) -/
+/-! # The level decomposition of a thin module, and Lemma 14.1 (iii) -/
 
 /-- In a space of dimension `≤ 1` any two vectors are proportional. -/
 theorem qb_smul_of_finrank_le_one {p : Submodule ℂ (X → ℂ)}
@@ -6442,7 +6443,7 @@ theorem qb_smul_of_finrank_le_one {p : Submodule ℂ (X → ℂ)}
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hv
   exact ⟨a, ha.symm⟩
 
-/-- **Lemma 14.2 (iii), abstract form**: given any family `E : Fin (D+1) → Matrix` of
+/-- **Lemma 14.1 (iii), abstract form**: given any family `E : Fin (D+1) → Matrix` of
 pairwise orthogonal self-adjoint nonzero idempotents summing to `1`, diagonalising `A`
 with distinct real eigenvalues `θ`, the diameter bound `D ≤ 2r + d` holds for every thin
 irreducible `T(x)`-module.  (This is the body of `basic_data_diam_bound`, factored out so
@@ -6500,7 +6501,7 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
     obtain ⟨v, hv, hvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h1
     obtain ⟨t, -, rfl⟩ := mem_matImage.mp hv
     refine hvne (funext fun z => ?_)
-    rw [qb_subconst_mulVec_apply, if_neg (by have := hDall x z; omega)]
+    rw [qb_subconst_mulVec_apply, ite_eq_right (by have := hDall x z; omega)]
     rfl
   have hWdecomp : ∀ v ∈ W, v = ∑ j ∈ Finset.Icc r (r + d),
       subconst (𝕜 := ℂ) G x j *ᵥ v := by
@@ -6541,12 +6542,12 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
       u j ∈ subconstImage (𝕜 := ℂ) G x j W := by
     intro j hj
     rw [hudef]
-    simp only [hj, dif_pos]
+    simp only [hj, dite_eq_left]
     exact (Classical.choose_spec (hex j hj)).1
   have hune : ∀ j (hj : j ∈ Finset.Icc r (r + d)), u j ≠ 0 := by
     intro j hj
     rw [hudef]
-    simp only [hj, dif_pos]
+    simp only [hj, dite_eq_left]
     exact (Classical.choose_spec (hex j hj)).2
   have huorth : ∀ j k, j ∈ Finset.Icc r (r + d) → k ∈ Finset.Icc r (r + d) →
       j ≠ k → star (u j) ⬝ᵥ u k = 0 := by
@@ -6648,7 +6649,7 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
           dotProduct, Finset.sum_eq_single y]
         · simp only [Pi.single_eq_same, mul_one, Pi.star_apply, hjy, star_zero, mul_zero]
         · intro b _ hb
-          simp only [Pi.single_apply, if_neg hb, mul_zero]
+          simp only [Pi.single_apply, ite_eq_right hb, mul_zero]
         · intro h
           exact absurd (Finset.mem_univ y) h
     intro v hv
@@ -6677,7 +6678,7 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
       · rw [dotProduct_smul, smul_eq_mul, qb_pair_idem_eq hPself hPsq u]
       · intro k _ hki
         rw [dotProduct_smul, smul_eq_mul,
-          qb_pair_orth hPself (by rw [hmul i k, if_neg (fun h : i = k => hki h.symm)]) u u,
+          qb_pair_orth hPself (by rw [hmul i k, ite_eq_right (fun h : i = k => hki h.symm)]) u u,
           mul_zero]
       · intro h
         exact absurd (Finset.mem_univ i) h
@@ -6737,7 +6738,7 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
       have h1 : star (E (i.1) *ᵥ Classical.choose (hex2 i.1 i.2)) ⬝ᵥ
           (E (j.1) *ᵥ Classical.choose (hex2 j.1 j.2)) = 0 := by
         rw [selfAdj_star_dotProduct (hstar i.1), Matrix.mulVec_mulVec, hmul i.1 j.1,
-          if_neg (fun h => hij (Subtype.ext h)), Matrix.zero_mulVec]
+          ite_eq_right (fun h => hij (Subtype.ext h)), Matrix.zero_mulVec]
         simp
       exact h1
     have hLI : LinearIndependent ℂ vv := by
@@ -6778,9 +6779,9 @@ theorem qb_diam_bound_of_idem {G : SimpleGraph X} (hG : G.Connected)
   have hfin2 : (Finset.univ : Finset ι).card = Fintype.card ι := Finset.card_univ
   omega
 
-/-- **Lemma 14.2 (iii)**: `D ≤ 2r + d` for a thin irreducible `T(x)`-module of a
+/-- **Lemma 14.1 (iii)**: `D ≤ 2r + d` for a thin irreducible `T(x)`-module of a
 distance-regular graph, from the primitive-idempotent basis of the Bose–Mesner algebra.
-Repaired in wave 3 (finding f8): `D` is pinned to the true diameter by `hDex`. -/
+`D` is pinned to the true diameter by `hDex`. -/
 theorem basic_data_diam_bound {G : SimpleGraph X} (hG : G.Connected)
     (hdr : IsDistanceRegular G) (hbi : IntersectionNumbersIndependent G)
     {D : ℕ} (hD1 : 1 ≤ D) (hDall : ∀ a b : X, G.dist a b ≤ D)
@@ -6800,9 +6801,9 @@ theorem basic_data_diam_bound {G : SimpleGraph X} (hG : G.Connected)
     hA
     (fun i j h => hθ (Complex.ofReal_inj.mp h)) hstable hirr hthin hend hdiam
 
-/-! # QB chunk 6: the diameter bound from the spectral projections (no Bose–Mesner input)
+/-! # The diameter bound from the spectral projections (no Bose–Mesner input)
 
-`basic_data_diam_bound` consumes QA's primitive-idempotent basis `drg_idempotent_basis`.
+`basic_data_diam_bound` uses the primitive-idempotent basis `drg_idempotent_basis`.
 The same argument runs with `Spectral.lean`'s spectral projections `spectralProj A θ`
 of the eigenvalues of `A`, which the library already provides: the only extra input is
 the DRG fact that the number of distinct eigenvalues is `D + 1` (the notes'
@@ -6830,7 +6831,7 @@ theorem qb_spectralProj_ne_zero {A : Matrix X X ℂ} (hA : star A = A) {θ : ℂ
   rw [h0, Matrix.zero_mulVec] at h1
   exact hvne h1.symm
 
-/-- **Lemma 14.2 (iii)**, from the spectral projections of `A`: no primitive-idempotent
+/-- **Lemma 14.1 (iii)**, from the spectral projections of `A`: no primitive-idempotent
 basis is needed, but the number of distinct eigenvalues of `Γ` must be exactly `D + 1`
 (the notes' "dim-diameter" proposition; true for a distance-regular graph whose
 diameter is `D`). -/
@@ -6856,8 +6857,8 @@ theorem basic_data_diam_bound_of_eigFinset {G : SimpleGraph X} (hG : G.Connected
     intro i j
     by_cases h : i = j
     · subst h
-      rw [if_pos rfl, spectralProj_mul_self hAdj i.2]
-    · rw [if_neg h, spectralProj_mul_of_ne hAdj (fun hh => h (Subtype.ext hh))]
+      rw [ite_eq_left rfl, spectralProj_mul_self hAdj i.2]
+    · rw [ite_eq_right h, spectralProj_mul_of_ne hAdj (fun hh => h (Subtype.ext hh))]
   · -- completeness
     rw [Finset.sum_coe_sort]
     exact sum_spectralProj hAdj
@@ -6874,13 +6875,14 @@ theorem basic_data_diam_bound_of_eigFinset {G : SimpleGraph X} (hG : G.Connected
     intro i j h
     exact Subtype.ext h
 
-/-! # QB chunk 7: the number of distinct eigenvalues is `D + 1`
+/-! # The number of distinct eigenvalues is `D + 1`
 
 The notes' "dim-diameter" proposition for a distance-regular graph of diameter exactly
 `D`: the Bose–Mesner algebra has dimension `D+1` (the distance matrices are linearly
 independent, and they span it), and it is also the span of the spectral projections of
 `A`, one per distinct eigenvalue.  This removes the need for any primitive-idempotent
-*existence* input: `basic_data_diam_bound_of_diam` below is stub-free. -/
+*existence* input: `basic_data_diam_bound_of_diam` below does not use
+`drg_idempotent_basis`. -/
 
 /-- `p(A) = ∑_θ p(θ) E_θ` for the spectral projections. -/
 theorem qb_aeval_eq_sum_spec {A : Matrix X X ℂ} (hA : star A = A) (q : Polynomial ℂ) :
@@ -6908,11 +6910,11 @@ theorem qb_distMatrix_linearIndependent {G : SimpleGraph X} {y : X} {D : ℕ}
     rfl
   rw [Matrix.sum_apply, Finset.sum_eq_single i] at h1
   · rw [Matrix.smul_apply, smul_eq_mul, distMatrix_apply,
-      if_pos (by rw [SimpleGraph.dist_comm]; exact hz), mul_one] at h1
+      ite_eq_left (by rw [SimpleGraph.dist_comm]; exact hz), mul_one] at h1
     exact h1
   · intro j _ hji
     rw [Matrix.smul_apply, smul_eq_mul, distMatrix_apply,
-      if_neg (fun h => hji (Fin.ext (by rw [← hz, SimpleGraph.dist_comm, h]))), mul_zero]
+      ite_eq_right (fun h => hji (Fin.ext (by rw [← hz, SimpleGraph.dist_comm, h]))), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ i) h
 
@@ -6971,7 +6973,7 @@ theorem qb_eigFinset_card_eq {G : SimpleGraph X} (hG : G.Connected)
     rw [finrank_span_eq_card hLI, Fintype.card_coe]
   rw [← hfr, ← hspan, h1]
 
-/-- **Lemma 14.2 (iii)**, unconditional (stub-free): for a distance-regular graph of
+/-- **Lemma 14.1 (iii)**, unconditional: for a distance-regular graph of
 diameter exactly `D` (every radius `≤ D` is realised from `x`), every thin irreducible
 `T(x)`-module with endpoint `r` and diameter `d` satisfies `D ≤ 2r + d`. -/
 theorem basic_data_diam_bound_of_diam {G : SimpleGraph X} (hG : G.Connected)
@@ -6988,11 +6990,11 @@ theorem basic_data_diam_bound_of_diam {G : SimpleGraph X} (hG : G.Connected)
     (qb_eigFinset_card_eq hG hdr hbi hD1 hDall hDex) hstable hirr hthin hend hdiam
 
 
-/-! ## Chapter 32 (QC): `E*₄(y) A³` is injective on `E*₁(y)V`
+/-! ## Chapter 32: `E*₄(y) A³` is injective on `E*₁(y)V`
 
 The proof of `raising_pow_three_injective_of_thin`.  Its only external input is the
-basic-data inequality `D ≤ 2 r + d` of Chapter 14 (`basic_data_diam_bound`, QB's
-section).  The engine is the `R R R` ladder on a thin irreducible module: the block
+basic-data inequality `D ≤ 2 r + d` of Chapter 14 (`basic_data_diam_bound`).
+The engine is the `R R R` ladder on a thin irreducible module: the block
 calculus `E*₄ A³ = E*₄ A E*₃ A E*₂ A` on `E*₁V`
 (`subconst_four_adj_pow_three_eq`), contiguity of the levels of an irreducible module
 (`exists_isDiameter_of_irreducible`), level non-vanishing
@@ -7015,7 +7017,7 @@ theorem up_nonvanishing_of_level {G : SimpleGraph X} {x : X} {W : Submodule ℂ 
     ∃ v ∈ subconstImage (𝕜 := ℂ) G x j W,
       subconst (𝕜 := ℂ) G x (j + 1) *ᵥ (adj (𝕜 := ℂ) G *ᵥ v) ≠ 0 := by
   by_contra H
-  push_neg at H
+  push Not at H
   set U : Submodule ℂ (X → ℂ) :=
     Finset.sup (Finset.range (j + 1)) (fun k => subconstImage (𝕜 := ℂ) G x k W) with hU
   have hUk : ∀ k ≤ j, subconstImage (𝕜 := ℂ) G x k W ≤ U := by
@@ -7073,9 +7075,9 @@ theorem up_nonvanishing_of_level {G : SimpleGraph X} {x : X} {W : Submodule ℂ 
       rw [Matrix.mulVec_mulVec, subconst_mul_subconst]
       by_cases hik : i = k
       · subst hik
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact hUk i (by omega) (mem_matImage.2 ⟨t, ht, rfl⟩)
-      · rw [if_neg hik, Matrix.zero_mulVec]
+      · rw [ite_eq_right hik, Matrix.zero_mulVec]
         exact Submodule.zero_mem _
     intro v hv
     exact hKU hv
@@ -7091,7 +7093,7 @@ theorem up_nonvanishing_of_level {G : SimpleGraph X} {x : X} {W : Submodule ℂ 
     rw [Finset.mem_range] at hk
     obtain ⟨t, ht, rfl⟩ := mem_matImage.1 hv
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, subconst_mul_subconst,
-      if_neg (by omega), Matrix.zero_mulVec]
+      ite_eq_right (by omega), Matrix.zero_mulVec]
   have hex : ∃ v ∈ subconstImage (𝕜 := ℂ) G x m W, v ≠ 0 := by
     by_contra h
     apply hm
@@ -7125,7 +7127,7 @@ theorem exists_isDiameter_of_irreducible {G : SimpleGraph X} {x : X} {W : Submod
     rw [hs, Finset.mem_filter, Finset.mem_range]
     refine ⟨?_, hk⟩
     by_contra h
-    push_neg at h
+    push Not at h
     have hz : subconst (𝕜 := ℂ) G x k = 0 := subconst_eq_zero_of_lt hD h
     apply hk
     rw [Submodule.eq_bot_iff]
@@ -7165,7 +7167,7 @@ theorem exists_isDiameter_of_irreducible {G : SimpleGraph X} {x : X} {W : Submod
   · intro i hi
     refine ⟨?_, ?_⟩
     · by_contra h
-      push_neg at h
+      push Not at h
       exact hi (hend.2 i h)
     · have := Finset.le_max' s i (hmem_s i hi)
       omega
@@ -7207,7 +7209,7 @@ theorem subconst_four_adj_pow_three_eq {G : SimpleGraph X} {y : X} {D : ℕ}
             (subconst (𝕜 := ℂ) G y 2 *ᵥ (adj (𝕜 := ℂ) G *ᵥ w))))) := by
   have hw2 : ∀ k, 2 ≤ k → subconst (𝕜 := ℂ) G y k *ᵥ w = 0 := by
     intro k hk
-    rw [← hw, Matrix.mulVec_mulVec, subconst_mul_subconst, if_neg (by omega),
+    rw [← hw, Matrix.mulVec_mulVec, subconst_mul_subconst, ite_eq_right (by omega),
       Matrix.zero_mulVec]
   have hAw : ∀ k, 3 ≤ k → subconst (𝕜 := ℂ) G y k *ᵥ (adj (𝕜 := ℂ) G *ᵥ w) = 0 :=
     subconst_adj_eq_zero_of_le hD hw2
@@ -7228,8 +7230,8 @@ theorem subconst_four_adj_pow_three_eq {G : SimpleGraph X} {y : X} {D : ℕ}
       intro k hk
       rw [Matrix.mulVec_sub, subconst_mul_subconst_mulVec]
       by_cases hk3 : k = 3
-      · rw [if_pos hk3, sub_self]
-      · rw [if_neg hk3, hA2w k (by omega), sub_zero]
+      · rw [ite_eq_left hk3, sub_self]
+      · rw [ite_eq_right hk3, hA2w k (by omega), sub_zero]
     have hz := subconst_adj_eq_zero_of_le (K := 3) hD hu (k := 4) (by omega)
     have hsplit : (adj (𝕜 := ℂ) G *ᵥ (adj (𝕜 := ℂ) G *ᵥ w))
         = subconst (𝕜 := ℂ) G y 3 *ᵥ (adj (𝕜 := ℂ) G *ᵥ (adj (𝕜 := ℂ) G *ᵥ w)) +
@@ -7245,8 +7247,8 @@ theorem subconst_four_adj_pow_three_eq {G : SimpleGraph X} {y : X} {D : ℕ}
       intro k hk
       rw [Matrix.mulVec_sub, subconst_mul_subconst_mulVec]
       by_cases hk2 : k = 2
-      · rw [if_pos hk2, sub_self]
-      · rw [if_neg hk2, hAw k (by omega), sub_zero]
+      · rw [ite_eq_left hk2, sub_self]
+      · rw [ite_eq_right hk2, hAw k (by omega), sub_zero]
     have hz := subconst_adj_eq_zero_of_le (K := 2) hD hu (k := 3) (by omega)
     have hsplit : (adj (𝕜 := ℂ) G *ᵥ w)
         = subconst (𝕜 := ℂ) G y 2 *ᵥ (adj (𝕜 := ℂ) G *ᵥ w) +
@@ -7374,7 +7376,7 @@ theorem e4_adj_pow_three_injective_aux {G : SimpleGraph X} {y : X} {D : ℕ}
         exact hwne (by simpa using hw)
       have hr1 : r ≤ 1 := by
         by_contra h
-        push_neg at h
+        push Not at h
         exact hE1 (hend.2 1 h)
       have hbd : D ≤ 2 * r + d :=
         basic_data_diam_bound hG hdr hbi (by omega) hDall hDex hst hirr (hthin U hirr)
@@ -7467,12 +7469,12 @@ theorem e4_adj_pow_three_injective_aux {G : SimpleGraph X} {y : X} {D : ℕ}
       rw [hw_eq, hw₁zero, hw₂zero, add_zero] at hwne
       exact hwne rfl
 
-/-- **Chapter 32 (Lemma 32.1 (ii)/(iii)), local form** (R3d's section): in a thin
+/-- **Chapter 32 (Lemma 32.1 (ii)/(iii)), local form**: in a thin
 distance-regular graph of diameter `D ≥ 5`, `R(y)³ = E*_4(y)A³` is injective on
 `E*_1(y)V`.  Stated in the `A`-power form used in Chapter 38.
 
-REPAIRED in wave 3 (finding f8): the original draft took `D` to be any upper
-bound on the eccentricity of `y`, which is refuted by `Q₃` (diameter 3) with
+NOTE: a version taking `D` to be any upper
+bound on the eccentricity of `y` is refuted by `Q₃` (diameter 3) with
 `D := 5` — then `E*_4(y) = 0` and the conclusion fails for every nonzero
 `w ∈ E*_1(y)V`.  `D` must be the diameter (`hDall` + `hDex`), and the proof
 runs through `basic_data_diam_bound` (`D ≤ 2r + d`), which needs the global
@@ -7492,11 +7494,11 @@ theorem raising_pow_three_injective_of_thin {G : SimpleGraph X} {y : X} {D : ℕ
   exact e4_adj_pow_three_injective_aux hG hdr hbi hDall hDex hD5 hthin
     (Module.finrank ℂ ↥(⊤ : Submodule ℂ (X → ℂ))) ⊤ le_rfl (isStable_top _) w hmem hwne
 
-/-! ## The draft statement is false
+/-! ## The statement without a diameter hypothesis is false
 
-The draft of `raising_pow_three_injective_of_thin` carried no hypothesis bounding the
-*actual* diameter of the graph, only the numeric bound `5 ≤ D` and `∀ z, ∂(y,z) ≤ D`.
-A graph of diameter `≤ 1` refutes it: every `T(y)`-module is thin there (each
+A version of `raising_pow_three_injective_of_thin` with no hypothesis bounding the
+*actual* diameter of the graph, only the numeric bound `5 ≤ D` and `∀ z, ∂(y,z) ≤ D`,
+is false.  A graph of diameter `≤ 1` refutes it: every `T(y)`-module is thin there (each
 `E*_i(y)` has rank at most one), and `E*₄ = 0`. -/
 
 theorem dist_eq_one_top_fin_two {y z : Fin 2} (h : z ≠ y) :
@@ -7555,12 +7557,12 @@ theorem thinModule_top_fin_two (y : Fin 2) (W : Submodule ℂ (Fin 2 → ℂ)) :
     simp
   · rw [finrank_span_singleton h0]
 
-/-- **The draft of `raising_pow_three_injective_of_thin` is false.**  There is a graph
-with `5 ≤ D` and `∀ z, ∂(y,z) ≤ D` all of whose irreducible `T(y)`-modules are thin,
-carrying `0 ≠ w` with `E*₁(y) w = w` and `E*₄(y) A³ w = 0`: the complete graph on two
-vertices, `D = 5`, `w = ê₁`.  The missing hypothesis in the draft is a bound of the
-form `∀ a b, ∂(a,b) ≤ D` together with the distance-regular data — exactly the input of
-`basic_data_diam_bound`, which is what the corrected statement uses. -/
+/-- **`raising_pow_three_injective_of_thin` without a diameter hypothesis is false.**
+There is a graph with `5 ≤ D` and `∀ z, ∂(y,z) ≤ D` all of whose irreducible
+`T(y)`-modules are thin, carrying `0 ≠ w` with `E*₁(y) w = w` and `E*₄(y) A³ w = 0`:
+the complete graph on two vertices, `D = 5`, `w = ê₁`.  The missing hypothesis is a
+bound of the form `∀ a b, ∂(a,b) ≤ D` together with the distance-regular data — exactly
+the input of `basic_data_diam_bound`, which is what the corrected statement uses. -/
 theorem raising_pow_three_injective_of_thin_draft_false :
     ∃ (G : SimpleGraph (Fin 2)) (y : Fin 2) (D : ℕ) (w : Fin 2 → ℂ),
       5 ≤ D ∧ (∀ z, G.dist y z ≤ D) ∧
@@ -7594,8 +7596,8 @@ variable {G : SimpleGraph X} {x : X} {D : ℕ}
 
 /-! ## Chapter 38: the injection `E*₁₁V → E*₂₂V` and the constant `Ψ` -/
 
-/-- **Lemma 38.1 (i)** — STATEMENT FIXED.  The draft in this file (kept below as the
-contents of `e11_to_e22_draft_false`) quantified over the whole of `V` and imposed no
+/-- **Lemma 38.1 (i)**, restated.  The naive form (refuted below in
+`e11_to_e22_draft_false`) quantifies over the whole of `V` and imposes no
 hypotheses; it is false for every graph and every vertex `x`, because the map
 annihilates everything that `E*₁(x)E*₁(y)` kills (`x̂` in particular).
 
@@ -7603,9 +7605,8 @@ Faithful form (lecture 38, Lemma `e11star-to-e22star` (i)): `Γ` thin of diamete
 `D ≥ 5`, `∂(x,y) = 1`; then `E*₂₂AE*₁₁ : E*₁₁V → E*₂₂V` is injective, where
 `E*_{ij} = E*_i(x)E*_j(y)` and `E*₁₁V = matImage (subconstij G x y 1 1) ⊤`.
 
-The two inputs from neighbouring chapters that this library does not yet contain are
-hypotheses: `hthin` is thinness of `Γ` with respect to `y` (used only through Chapter
-31/32's injectivity of `R(y)³` on `E*₁(y)V` — the `STUBS` entry
+Two inputs from neighbouring chapters are taken as hypotheses: `hthin` is thinness of `Γ` with respect to `y` (used only through Chapter
+31/32's injectivity of `R(y)³` on `E*₁(y)V`, i.e.
 `raising_pow_three_injective_of_thin`), and `hRFL` is the `i = 3` case of the Chapter
 30 `R, F, L` relations (Theorem 30.1 (i)), i.e. the three-term identity
 `g₃⁻R²F + RFR + g₃⁺FR² - γR² = 0` on `E*₁V` transported to the two-vertex
@@ -7659,7 +7660,7 @@ theorem e11_to_e22_injective' (Y' : DRGData G x D) (hbi : IntersectionNumbersInd
         (subconst (𝕜 := ℂ) G y 2 *ᵥ (adj (𝕜 := ℂ) G *ᵥ (v : X → ℂ))) :=
   e11_to_e22_injective Y'.connected Y'.drg hbi Y'.diamAll Y'.diamExact h5 hy hthin hRFL
 
-/-! ### The draft statement is false -/
+/-! ### The naive statement is false -/
 
 /-- `E*_i(z)` is diagonal, so it sends `ŵ` to a multiple of `ŵ`: pointwise,
 `E*_i(z) *ᵥ ŵ = (if ∂(z,w) = i then c else 0) • ŵ`. -/
@@ -7674,7 +7675,7 @@ theorem subconst_mulVec_single (G : SimpleGraph X) (z w : X) (i : ℕ) (c : ℂ)
     simp [subconst_apply, Pi.single_apply, Ne.symm hb]
   · exact fun h => absurd (Finset.mem_univ w) h
 
-/-- **The draft statement of Lemma 38.1 (i) is false.**  The draft read
+/-- **The naive statement of Lemma 38.1 (i) is false.**  It reads
 `Function.Injective fun v : X → ℂ => E*₂(x)(E*₂(y)(A(E*₁(x)(E*₁(y)v))))`
 with no hypotheses and with all of `V` as the domain.  For *any* graph and any two
 vertices `x, y` the vector `x̂` and the zero vector have the same image: `E*₁(y)` is
@@ -7687,15 +7688,15 @@ theorem e11_to_e22_draft_false {G : SimpleGraph X} (x y : X) :
         (subconst (𝕜 := ℂ) G x 1 *ᵥ (subconst (𝕜 := ℂ) G y 1 *ᵥ v)))) := by
   intro hinj
   have hE1x : subconst (𝕜 := ℂ) G x 1 *ᵥ (Pi.single x (1 : ℂ) : X → ℂ) = 0 := by
-    rw [subconst_mulVec_single, if_neg (by simp), zero_smul]
+    rw [subconst_mulVec_single, ite_eq_right (by simp), zero_smul]
   have h1 : subconst (𝕜 := ℂ) G x 2 *ᵥ (subconst (𝕜 := ℂ) G y 2 *ᵥ (adj (𝕜 := ℂ) G *ᵥ
       (subconst (𝕜 := ℂ) G x 1 *ᵥ (subconst (𝕜 := ℂ) G y 1 *ᵥ
         (Pi.single x (1 : ℂ) : X → ℂ))))) = 0 := by
     rw [subconst_mulVec_single]
     by_cases hy : G.dist y x = 1
-    · rw [if_pos hy, one_smul, hE1x, Matrix.mulVec_zero, Matrix.mulVec_zero,
+    · rw [ite_eq_left hy, one_smul, hE1x, Matrix.mulVec_zero, Matrix.mulVec_zero,
         Matrix.mulVec_zero]
-    · rw [if_neg hy, zero_smul, Matrix.mulVec_zero, Matrix.mulVec_zero, Matrix.mulVec_zero,
+    · rw [ite_eq_right hy, zero_smul, Matrix.mulVec_zero, Matrix.mulVec_zero, Matrix.mulVec_zero,
         Matrix.mulVec_zero]
   have h2 : subconst (𝕜 := ℂ) G x 2 *ᵥ (subconst (𝕜 := ℂ) G y 2 *ᵥ (adj (𝕜 := ℂ) G *ᵥ
       (subconst (𝕜 := ℂ) G x 1 *ᵥ (subconst (𝕜 := ℂ) G y 1 *ᵥ (0 : X → ℂ))))) = 0 := by
@@ -7708,9 +7709,9 @@ theorem e11_to_e22_draft_false {G : SimpleGraph X} (x y : X) :
 end DRGData
 
 
-/-! ## Chapter 39 (QH section): the `E*₁`-support of `A⁺` and `A⁻`, and level calculus
+/-! ## Chapter 39: the `E*₁`-support of `A⁺` and `A⁻`, and level calculus
 
-Lecture 39 (`.scratch/t-algebra/39-lecture39.Rmd`) sets
+Lecture 39 sets
 `A⁺ = R⁻¹E*₂A₂E*₁ - ΨE*₁` and
 `A⁻ = ÃA⁺ - (a₂/c₂ - Ψ)E*₁ + Ψ(J̃ - Ã - E*₁)`,
 and Lemma `aplus-aminus` asserts that both are generalized adjacency matrices for
@@ -7739,16 +7740,16 @@ theorem subconst_one_eq_sum_subconstij {G : SimpleGraph X} (x y : X) {D : ℕ}
   simp only [subconstij_apply]
   by_cases huv : u = v
   · subst huv
-    simp only [if_true]
+    simp only [ite_true]
     by_cases hx : G.dist x u = 1
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       rw [Finset.sum_eq_single (G.dist y u)]
       · simp
       · intro b _ hb; simp [Ne.symm hb]
       · intro h; exact absurd (Finset.mem_range.mpr (by have := hdiam u; omega)) h
-    · rw [if_neg hx]
+    · rw [ite_eq_right hx]
       simp [hx]
-  · rw [if_neg huv]
+  · rw [ite_eq_right huv]
     simp [huv]
 
 /-- `E*_{ij} E*_m(x) = δ_{im} E*_{ij}`. -/
@@ -7840,7 +7841,7 @@ theorem subconstij_mul_raising_mul_subconstij_eq_zero {G : SimpleGraph X} {x y :
     by_cases hm : m = i - 1
     · subst hm
       simp [hik]
-    · rw [if_neg (by omega : ¬ i = m + 1), if_neg hm]
+    · rw [ite_eq_right (by omega : ¬ i = m + 1), ite_eq_right hm]
   calc subconstij G x y i k * raising (𝕜 := ℂ) G x D * subconstij G x y (i - 1) j
       = ∑ m ∈ Finset.range D, subconstij G x y i k
           * (subconst (𝕜 := ℂ) G x (m + 1) * adj (𝕜 := ℂ) G * subconst (𝕜 := ℂ) G x m)
@@ -7904,7 +7905,7 @@ theorem subconst_sandwich_apply {G : SimpleGraph X} {x : X} {M : Matrix X X ℂ}
   have h1 : (subconst (𝕜 := ℂ) G x 1 * M * subconst (𝕜 := ℂ) G x 1) u v
       = ((subconst (𝕜 := ℂ) G x 1 * M) u v) * (if G.dist x v = 1 then (1 : ℂ) else 0) := by
     rw [Matrix.mul_apply, Finset.sum_eq_single v]
-    · rw [subconst_apply, if_pos rfl]
+    · rw [subconst_apply, ite_eq_left rfl]
     · intro b _ hb
       simp [subconst_apply, hb]
     · intro h; exact absurd (Finset.mem_univ v) h
@@ -7913,8 +7914,8 @@ theorem subconst_sandwich_apply {G : SimpleGraph X} {x : X} {M : Matrix X X ℂ}
     intro k _
     rw [subconst_apply]
     by_cases hk : u = k
-    · subst hk; rw [if_pos rfl, if_neg hu]; simp
-    · rw [if_neg hk]; simp
+    · subst hk; rw [ite_eq_left rfl, ite_eq_right hu]; simp
+    · rw [ite_eq_right hk]; simp
   rw [← h, h1, h2, zero_mul]
 
 /-! ### The support of `A⁺` and `A⁻` -/
@@ -7924,9 +7925,8 @@ conjunct of `IsGeneralizedAdjacencyFirstSubconst` for `A⁺`.
 
 The hypothesis `hblock` is the level-`2` case of Lemma 31.1 (ii)
 (`R⁻¹(E*_iV) ⊆ E*_{i-1}V`, i.e. `R⁻¹` lowers the `x`-level by exactly one).  It is
-**not** implied by the one-sided inverse identity `Rinv * R = 1 - E*_D` of the audited
-hypotheses of `aplus_aminus_generalized`; the extra input is recorded in `AUDIT-QH.md`
-of the QH working directory. -/
+**not** implied by the one-sided inverse identity `Rinv * R = 1 - E*_D` among the
+hypotheses of `aplus_aminus_generalized`, so it is an extra input. -/
 theorem aplus_subconst_sandwich {G : SimpleGraph X} {x : X} {Rinv : Matrix X X ℂ} (Ψ : ℂ)
     (hblock : Rinv = subconst (𝕜 := ℂ) G x 1 * Rinv * subconst (𝕜 := ℂ) G x 2) :
     subconst (𝕜 := ℂ) G x 1
@@ -8052,10 +8052,10 @@ theorem aminus_apply_eq_zero_of_dist_ne_one {G : SimpleGraph X} {x : X} {D : ℕ
         + Ψ • (Y.tildeJ - Y.tildeA - subconst (𝕜 := ℂ) G x 1)) u v = 0 :=
   subconst_sandwich_apply (aminus_subconst_sandwich Y Ψ hP) hu
 
-/-! ### A defect in the relativization of Definition 37.2
+/-! ### A defect in the relativization of Definition 37.1
 
 `IsGeneralizedAdjacencyFirstSubconst` requires `B ∈ Algebra.adjoin ℂ {Ã, J̃}`.  In
-Definition 37.2 of lecture 37 the algebra is the one generated *inside* the matrices on
+Definition 37.1 of lecture 37 the algebra is the one generated *inside* the matrices on
 the vertex set of the induced subgraph `Γ₁` on `S₁(x)`; its identity is therefore
 `E*₁(x)`, not the identity of `Mat_X(ℂ)`.  As a subalgebra of `Mat_X(ℂ)` the algebra
 `Algebra.adjoin ℂ {Ã, J̃}` contains the *full* identity (the empty product), so it can
@@ -8165,10 +8165,10 @@ theorem subconstij_mul_raising_eq {G : SimpleGraph X} {x y : X} {D i k : ℕ} (h
       = subconstij G x y (i + 1) k * adj (𝕜 := ℂ) G * subconst (𝕜 := ℂ) G x i := by
   rw [raising, Finset.mul_sum]
   rw [Finset.sum_eq_single i]
-  · rw [subconstij_mul_subconst_adj_subconst (G := G) x y (i + 1) k (i + 1) i, if_pos rfl]
+  · rw [subconstij_mul_subconst_adj_subconst (G := G) x y (i + 1) k (i + 1) i, ite_eq_left rfl]
   · intro j _ hji
     rw [subconstij_mul_subconst_adj_subconst (G := G) x y (i + 1) k (j + 1) j,
-      if_neg (by omega : ¬ i + 1 = j + 1)]
+      ite_eq_right (by omega : ¬ i + 1 = j + 1)]
   · intro hmem
     exact absurd (Finset.mem_range.mpr hi) hmem
 
@@ -8178,7 +8178,7 @@ theorem subconstij_mul_raising_mul_subconstij_eq {G : SimpleGraph X} {x y : X} {
     subconstij G x y (i + 1) k * raising (𝕜 := ℂ) G x D * subconstij G x y i j
       = subconstij G x y (i + 1) k * adj (𝕜 := ℂ) G * subconstij G x y i j := by
   rw [subconstij_mul_raising_eq (G := G) (x := x) (y := y) (D := D) (i := i) (k := k) hi,
-    mul_assoc, subconst_mul_subconstij (G := G) x y i i j, if_pos rfl]
+    mul_assoc, subconst_mul_subconstij (G := G) x y i i j, ite_eq_left rfl]
 
 
 /-- `E*_j(y)E*₁(x)E*₂(y) = δ_{j2} E*₁(x)E*₂(y)`. -/
@@ -8202,14 +8202,14 @@ theorem raising_y_mul_subconst_x_mul_subconst_y (G : SimpleGraph X) (x y : X) {D
         = subconst (𝕜 := ℂ) G y 3 * adj (𝕜 := ℂ) G
           * (subconst (𝕜 := ℂ) G y 2 * subconst (𝕜 := ℂ) G x 1 * subconst (𝕜 := ℂ) G y 2)
         from by noncomm_ring]
-    rw [subconst_y_mul_subconst_x_mul_subconst_y (G := G) x y 2, if_pos rfl]
+    rw [subconst_y_mul_subconst_x_mul_subconst_y (G := G) x y 2, ite_eq_left rfl]
   · intro j _ hj2
     rw [show subconst (𝕜 := ℂ) G y (j + 1) * adj (𝕜 := ℂ) G * subconst (𝕜 := ℂ) G y j
           * (subconst (𝕜 := ℂ) G x 1 * subconst (𝕜 := ℂ) G y 2)
         = subconst (𝕜 := ℂ) G y (j + 1) * adj (𝕜 := ℂ) G
           * (subconst (𝕜 := ℂ) G y j * subconst (𝕜 := ℂ) G x 1 * subconst (𝕜 := ℂ) G y 2)
         from by noncomm_ring]
-    rw [subconst_y_mul_subconst_x_mul_subconst_y (G := G) x y j, if_neg hj2]
+    rw [subconst_y_mul_subconst_x_mul_subconst_y (G := G) x y j, ite_eq_right hj2]
     simp
   · intro hmem
     exact absurd (Finset.mem_range.mpr (by omega : 2 < D + 1)) hmem
@@ -8264,7 +8264,7 @@ theorem subconstij_mul_distMatrix_two_mul_subconstij_eq_zero {G : SimpleGraph X}
         rw [distMatrix_apply] at hD
         have hd2 : G.dist u v = 2 := by
           by_contra hne
-          exact hD (if_neg hne)
+          exact hD (ite_eq_right hne)
         have h1 : G.dist y u ≤ G.dist y v + G.dist v u := hG.dist_triangle
         have h2 : G.dist v u = 2 := by
           rw [SimpleGraph.dist_comm]
@@ -8290,18 +8290,18 @@ theorem distMatrix_two_mulVec_single (G : SimpleGraph X) (y z : X) :
   rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single y]
   · simp [distMatrix_apply]
   · intro b _ hb
-    rw [Pi.single_apply, if_neg hb, mul_zero]
+    rw [Pi.single_apply, ite_eq_right hb, mul_zero]
   · intro h; exact absurd (Finset.mem_univ y) h
 
 /-- `E*₁(x)ŷ = ŷ` for adjacent `x`, `y`. -/
 theorem subconst_one_mulVec_single_of_adj {G : SimpleGraph X} {x y : X} (hy : G.Adj x y) :
     subconst (𝕜 := ℂ) G x 1 *ᵥ (Pi.single y 1 : X → ℂ) = Pi.single y 1 := by
-  rw [subconst_mulVec_single, if_pos (SimpleGraph.dist_eq_one_iff_adj.mpr hy), one_smul]
+  rw [subconst_mulVec_single, ite_eq_left (SimpleGraph.dist_eq_one_iff_adj.mpr hy), one_smul]
 
 /-- `E*₀(x)` kills anything supported at `x`-distance `2`. -/
 theorem subconst_zero_mulVec_subconst_two (G : SimpleGraph X) (x : X) (u : X → ℂ) :
     subconst (𝕜 := ℂ) G x 0 *ᵥ (subconst (𝕜 := ℂ) G x 2 *ᵥ u) = 0 := by
-  rw [Matrix.mulVec_mulVec, subconst_mul_subconst, if_neg (by norm_num), Matrix.zero_mulVec]
+  rw [Matrix.mulVec_mulVec, subconst_mul_subconst, ite_eq_right (by norm_num), Matrix.zero_mulVec]
 
 /-- **The `R(x)`-computation**: on `A⁺ŷ + Ψŷ = R⁻¹E*₂A₂E*₁ŷ` the raising operator `R(x)`
 produces the indicator of `S₂(x) ∩ S₂(y)`.  This is where the companion inverse identity
@@ -8326,7 +8326,7 @@ theorem raising_mul_aplus_w {G : SimpleGraph X} {x : X} {D : ℕ} {y : X} (hy : 
             * (subconst (𝕜 := ℂ) G x 2 * distMatrix (𝕜 := ℂ) G 2 * subconst (𝕜 := ℂ) G x 1)
           = (subconst (𝕜 := ℂ) G x 0 * subconst (𝕜 := ℂ) G x 2)
             * (distMatrix (𝕜 := ℂ) G 2 * subconst (𝕜 := ℂ) G x 1) from by noncomm_ring,
-        subconst_mul_subconst, if_neg (by norm_num), zero_mul]
+        subconst_mul_subconst, ite_eq_right (by norm_num), zero_mul]
     rw [h0, Matrix.zero_mulVec]
   rw [Matrix.mulVec_mulVec, show raising (𝕜 := ℂ) G x D
         * (Rinv * subconst (𝕜 := ℂ) G x 2 * distMatrix (𝕜 := ℂ) G 2 * subconst (𝕜 := ℂ) G x 1)
@@ -8435,13 +8435,13 @@ theorem raising_y_apply_eq_zero {G : SimpleGraph X} {x : X} {D : ℕ} {y : X} (h
     rw [Finset.sum_eq_single 2]
     · rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hv2]
     · intro j _ hj
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcollapse j, if_neg hj,
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hcollapse j, ite_eq_right hj,
         Matrix.mulVec_zero, Matrix.mulVec_zero]
     · intro hmem
       exact absurd (Finset.mem_range.mpr (by omega : 2 < D + 1)) hmem
   rw [hR, subconst_mulVec_apply]
   by_cases hy3 : G.dist y u = 3
-  · rw [if_pos hy3]
+  · rw [ite_eq_left hy3]
     have hA : (adj (𝕜 := ℂ) G *ᵥ v) u = 0 := by
       rw [Matrix.mulVec, dotProduct, Finset.sum_eq_zero]
       intro k _
@@ -8457,7 +8457,7 @@ theorem raising_y_apply_eq_zero {G : SimpleGraph X} {x : X} {D : ℕ} {y : X} (h
           omega
         simp [adj_apply, hnu]
     rw [hA, mul_zero]
-  · rw [if_neg hy3, zero_mul]
+  · rw [ite_eq_right hy3, zero_mul]
 
 /-- Support of `E*_{ij}v`, in the form used below. -/
 theorem subconstij_mulVec_support {G : SimpleGraph X} {x y : X} {i j : ℕ} {v : X → ℂ} {u : X}
@@ -8475,12 +8475,12 @@ theorem subconst_two_mulVec_subconstij_one_two (G : SimpleGraph X) (x y : X) (w 
   funext z
   rw [subconst_mulVec_apply, subconstij_mulVec_apply]
   by_cases h : G.dist y z = 2
-  · rw [if_pos h]; ring
-  · rw [if_neg h, mul_zero, zero_mul, zero_mul]
+  · rw [ite_eq_left h]; ring
+  · rw [ite_eq_right h, mul_zero, zero_mul, zero_mul]
 
 set_option maxHeartbeats 400000 in
-/-- **Conjunct (ii) of Lemma 39.3 for `A⁺`, modulo the two inputs the audited hypotheses
-miss.**
+/-- **Conjunct (ii) of Lemma 39.3 for `A⁺`, modulo two inputs missing from the hypotheses
+of `aplus_aminus_generalized`.**
 
 With `y ∼ x`, `Ψ : ℂ`, `R⁻¹` satisfying the block structure of Lemma 31.1 (ii) (`hblock`)
 and the companion inverse identity `raising * Rinv = 1 - E*₀` (`hR'`), and with `R(y)`
@@ -8571,8 +8571,8 @@ theorem aplus_apply_eq_zero_of_dist_eq_two {G : SimpleGraph X} {x : X} {D : ℕ}
       = subconst (𝕜 := ℂ) G x 2 *ᵥ (raising (𝕜 := ℂ) G y (D + 1) *ᵥ d2) := by
     funext u
     by_cases h2 : G.dist x u = 2
-    · rw [subconst_mulVec_apply, if_pos h2, one_mul]
-    · rw [subconst_mulVec_apply, if_neg h2, zero_mul]
+    · rw [subconst_mulVec_apply, ite_eq_left h2, one_mul]
+    · rw [subconst_mulVec_apply, ite_eq_right h2, zero_mul]
       exact raising_y_apply_eq_zero hy Y.connected (by omega) hv1 hv2 h2
   have hRy_zero : raising (𝕜 := ℂ) G y (D + 1) *ᵥ d2 = 0 := by
     rw [hRy_mem, ← hpass]
@@ -8590,7 +8590,7 @@ theorem aplus_apply_eq_zero_of_dist_eq_two {G : SimpleGraph X} {x : X} {D : ℕ}
     · intro b _ hb; simp [Pi.single_apply, hb]
     · intro h; exact absurd (Finset.mem_univ y) h
   have hentry2 : subconst (𝕜 := ℂ) G x 1 z y = 0 := by
-    rw [subconst_apply, if_neg]
+    rw [subconst_apply, ite_eq_right]
     intro hzy'
     rw [hzy'] at hzy
     simp at hzy
@@ -8600,20 +8600,20 @@ theorem aplus_apply_eq_zero_of_dist_eq_two {G : SimpleGraph X} {x : X} {D : ℕ}
 end DRGData
 
 
-/-! ## Audit: Lemma 37.1 (`thin_of_dim_two_eq_one`) is FALSE as stated
+/-! ## The context-free form of Lemma 37.1 (`thin_of_dim_two_eq_one`) is FALSE
 
-The statement of `thin_of_dim_two_eq_one` in this file carries neither the
-distance-regularity nor the `Q`-polynomial hypothesis of the lecture-37 version, and
-its conclusion already fails at level `1`: `IsEndpoint G x W 1` only records
-`E*_1 W ≠ ⊥` and `E*_0 W = ⊥`, so `dim E*_1 W ≤ 1` (a special case of `ThinModule`)
-is not implied by the hypotheses.
+A version of `thin_of_dim_two_eq_one` carrying neither the distance-regularity nor the
+`Q`-polynomial hypothesis of the lecture-37 version (nor the hypothesis `h1 : dim E*₁W = 1`
+of the restated form) has a conclusion that already fails at level `1`:
+`IsEndpoint G x W 1` only records `E*_1 W ≠ ⊥` and `E*_0 W = ⊥`, so `dim E*_1 W ≤ 1`
+(a special case of `ThinModule`) is not implied by the hypotheses.
 
 The counterexample below is a graph on 7 vertices with base vertex `0`, the
 subconstituents of which are the levels `{0}`, `{p₀,p₁,p₂,p₃}`, `{a,b}`; the module
 `W37` is spanned by the level-1 vectors `u37_1 = -p̂₀ + p̂₁`, `u37_2 = -p̂₂ + p̂₃` and the
 level-2 vector `s37 = â - b̂`.  It is a `T(0)`-module of endpoint `1` with
 `dim E*_1 W37 = 2`, `dim E*_2 W37 = 1`, and it is irreducible, so it satisfies every
-hypothesis of `thin_of_dim_two_eq_one` while violating the conclusion. -/
+hypothesis of that version while violating the conclusion. -/
 section Thin37Audit
 
 set_option maxHeartbeats 400000
@@ -8707,7 +8707,7 @@ lemma subconst37_of_supp (i : ℕ) (w : Fin 7 → ℂ) (hw : ∀ v, w v ≠ 0 �
   funext v
   by_cases h : w v = 0
   · simp [h]
-  · rw [if_pos (hw v h), one_mul]
+  · rw [ite_eq_left (hw v h), one_mul]
 
 lemma subconst37_eq_zero (i : ℕ) (w : Fin 7 → ℂ) (hw : ∀ v, w v ≠ 0 → lv37 v ≠ i) :
     subconst (𝕜 := ℂ) G37 0 i *ᵥ w = 0 := by
@@ -8715,7 +8715,7 @@ lemma subconst37_eq_zero (i : ℕ) (w : Fin 7 → ℂ) (hw : ∀ v, w v ≠ 0 �
   funext v
   by_cases h : w v = 0
   · simp [h]
-  · rw [if_neg (hw v h), zero_mul]
+  · rw [ite_eq_right (hw v h), zero_mul]
     rfl
 
 lemma supp_u37_1 : ∀ v, u37_1 v ≠ 0 → lv37 v = 1 := by
@@ -8731,20 +8731,20 @@ lemma supp_s37 : ∀ v, s37 v ≠ 0 → lv37 v = 2 := by
 lemma subconst37_u1 (i : ℕ) :
     subconst (𝕜 := ℂ) G37 0 i *ᵥ u37_1 = if i = 1 then u37_1 else 0 := by
   by_cases h : i = 1
-  · rw [if_pos h, h]; exact subconst37_of_supp 1 _ supp_u37_1
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]; exact subconst37_of_supp 1 _ supp_u37_1
+  · rw [ite_eq_right h]
     exact subconst37_eq_zero i _ (fun v hv => by rw [supp_u37_1 v hv]; exact fun hh => h hh.symm)
 lemma subconst37_u2 (i : ℕ) :
     subconst (𝕜 := ℂ) G37 0 i *ᵥ u37_2 = if i = 1 then u37_2 else 0 := by
   by_cases h : i = 1
-  · rw [if_pos h, h]; exact subconst37_of_supp 1 _ supp_u37_2
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]; exact subconst37_of_supp 1 _ supp_u37_2
+  · rw [ite_eq_right h]
     exact subconst37_eq_zero i _ (fun v hv => by rw [supp_u37_2 v hv]; exact fun hh => h hh.symm)
 lemma subconst37_s (i : ℕ) :
     subconst (𝕜 := ℂ) G37 0 i *ᵥ s37 = if i = 2 then s37 else 0 := by
   by_cases h : i = 2
-  · rw [if_pos h, h]; exact subconst37_of_supp 2 _ supp_s37
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]; exact subconst37_of_supp 2 _ supp_s37
+  · rw [ite_eq_right h]
     exact subconst37_eq_zero i _ (fun v hv => by rw [supp_s37 v hv]; exact fun hh => h hh.symm)
 
 /-! ### The module -/
@@ -8897,19 +8897,19 @@ lemma W37_sub_mem (i : ℕ) : ∀ x ∈ W37, subconst (𝕜 := ℂ) G37 0 i *ᵥ
   by_cases h1 : i = 1
   · subst h1
     refine W37_closed _ ?_ ?_ ?_
-    · rw [subconst37_u1, if_pos rfl]; exact u1_mem_W37
-    · rw [subconst37_u2, if_pos rfl]; exact u2_mem_W37
-    · rw [subconst37_s, if_neg (by decide)]; exact Submodule.zero_mem _
+    · rw [subconst37_u1, ite_eq_left rfl]; exact u1_mem_W37
+    · rw [subconst37_u2, ite_eq_left rfl]; exact u2_mem_W37
+    · rw [subconst37_s, ite_eq_right (by decide)]; exact Submodule.zero_mem _
   · by_cases h2 : i = 2
     · subst h2
       refine W37_closed _ ?_ ?_ ?_
-      · rw [subconst37_u1, if_neg (by decide)]; exact Submodule.zero_mem _
-      · rw [subconst37_u2, if_neg (by decide)]; exact Submodule.zero_mem _
-      · rw [subconst37_s, if_pos rfl]; exact s_mem_W37
+      · rw [subconst37_u1, ite_eq_right (by decide)]; exact Submodule.zero_mem _
+      · rw [subconst37_u2, ite_eq_right (by decide)]; exact Submodule.zero_mem _
+      · rw [subconst37_s, ite_eq_left rfl]; exact s_mem_W37
     · refine W37_closed _ ?_ ?_ ?_
-      · rw [subconst37_u1, if_neg h1]; exact Submodule.zero_mem _
-      · rw [subconst37_u2, if_neg h1]; exact Submodule.zero_mem _
-      · rw [subconst37_s, if_neg h2]; exact Submodule.zero_mem _
+      · rw [subconst37_u1, ite_eq_right h1]; exact Submodule.zero_mem _
+      · rw [subconst37_u2, ite_eq_right h1]; exact Submodule.zero_mem _
+      · rw [subconst37_s, ite_eq_right h2]; exact Submodule.zero_mem _
 
 lemma W37_isStable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G37 0).toSubalgebra W37 := by
   intro a ha
@@ -9228,9 +9228,9 @@ lemma W37_irreducible :
       have hsU : s37 ∈ U := by simpa using Submodule.neg_mem U hnegs
       exact le_antisymm hU (W37_le_of_mem U hu1U hu2U hsU)
 
-/-- **Lemma 37.1 of the notes is false with the hypotheses as stated in this file.**
-The file's `thin_of_dim_two_eq_one` carries no distance-regularity and no
-`Q`-polynomial hypothesis, and its conclusion fails at level `1` for the module
+/-- **The context-free form of Lemma 37.1 is false.**
+Without distance-regularity and the `Q`-polynomial hypothesis (which the restated
+`thin_of_dim_two_eq_one` carries), the conclusion fails at level `1` for the module
 `W37` below. -/
 theorem thin_of_dim_two_eq_one_draft_false :
     ∃ (G : SimpleGraph (Fin 7)) (x : Fin 7) (W : Submodule ℂ (Fin 7 → ℂ)),

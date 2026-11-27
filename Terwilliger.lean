@@ -6,6 +6,8 @@ Authors: Yushan Pan
 
 import Mathlib
 import Terwilliger.Basic
+import Terwilliger.Hermitian
+import Terwilliger.Spectral
 import Terwilliger.Subconstituent
 import Terwilliger.PerronFrobenius
 import Terwilliger.CollatzWielandt
@@ -13,6 +15,7 @@ import Terwilliger.Cayley
 import Terwilliger.Hamming
 import Terwilliger.DistanceRegular
 import Terwilliger.Thin
+import Terwilliger.TwoThin
 import Terwilliger.DistanceMatrix
 import Terwilliger.AssociationScheme
 import Terwilliger.Schemes2
@@ -44,7 +47,10 @@ The library, in the order of the notes:
 
 * `Terwilliger.Basic` — Chapter 1: the adjacency matrix, the subconstituent
   projections `Eᵢ*(x)`, the algebras `M`, `M*(x)`, `T(x)`, `T`-modules,
-  irreducibility, and Lemma 1.8 (i)/(ii).
+  irreducibility, and Lemma 1.2 (i)–(iii).
+* `Terwilliger.Hermitian` — the Hermitian pairing `star u ⬝ᵥ v`, Cauchy–Schwarz,
+  and orthogonal decompositions.
+* `Terwilliger.Spectral` — the spectral projections of a self-adjoint matrix.
 * `Terwilliger.PerronFrobenius` — Chapter 2: reducible/bipartite matrices, the
   Perron–Frobenius theorem.
 * `Terwilliger.CollatzWielandt` — Chapter 2: the variational half of
@@ -58,6 +64,7 @@ The library, in the order of the notes:
   `(TH) ⇔ (C) ⇐ (S) ⇐ (G)`.
 * `Terwilliger.Thin` — Chapters 9–10: the parameters `aᵢ(W)`, `xᵢ(W)` of a thin
   module, the basis `wᵢ = Eᵢ* Aⁱ w₀`, and the orthogonality relations.
+* `Terwilliger.TwoThin` — Chapter 12: Theorem 12.1 on two thin modules.
 * `Terwilliger.DistanceRegular` — Chapters 11–13: intersection numbers,
   distance-regularity, the trivial module, and Lemma 12.1.
 * `Terwilliger.DistanceMatrix` — Chapter 16: the distance matrices `Aᵢ`.

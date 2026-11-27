@@ -6,7 +6,6 @@
 *.trace
 *.ir
 *.ir.sig
-lake-manifest.json
 W/
 
 stanleyAC/*.pdf

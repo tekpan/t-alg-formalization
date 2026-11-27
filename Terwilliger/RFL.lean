@@ -29,7 +29,7 @@ For a graph `Γ` and a vertex `x`, the notes split the adjacency matrix into
 * `F = ∑ᵢ E*_i A E*ᵢ` (flat),
 * `L = ∑ᵢ E*_{i-1} A E*ᵢ` (lowering),
 
-so that `A = R + L + F` (because `E*_i A E*_j = 0` for `|i - j| > 1`, Lemma 4.3),
+so that `A = R + L + F` (because `E*_i A E*_j = 0` for `|i - j| > 1`, Lemma 4.1),
 `R(E*_iV) ⊆ E*_{i+1}V`, `L(E*_iV) ⊆ E*_{i-1}V`, `F(E*_iV) ⊆ E*_iV`.
 
 Chapter 31 constructs the partial inverse `R⁻¹` of `R`, the unique matrix in
@@ -66,7 +66,7 @@ def raising (D : ℕ) : Matrix X X 𝕜 :=
 private def adjBlock {G : SimpleGraph X} {x : X} (i j : ℕ) : Matrix X X 𝕜 :=
   subconst (𝕜 := 𝕜) G x i * adj (𝕜 := 𝕜) G * subconst (𝕜 := 𝕜) G x j
 
-/-- Off the band `|i - j| ≤ 1` the blocks vanish (Lemma 4.3). -/
+/-- Off the band `|i - j| ≤ 1` the blocks vanish (Lemma 4.1). -/
 private lemma adjBlock_eq_zero_of_ne {G : SimpleGraph X} {x : X} {i j : ℕ} (hij : i ≠ j)
     (hji : j + 1 ≠ i) (hij' : i + 1 ≠ j) : adjBlock (𝕜 := 𝕜) (G := G) (x := x) i j = 0 := by
   refine subconst_mul_adj_mul_subconst_eq_zero (𝕜 := 𝕜) (G := G) (x := x) ?_
@@ -79,8 +79,8 @@ private lemma mulVec_block {G : SimpleGraph X} {x : X} (i j : ℕ) (M : Matrix X
       = if j = i then (M * subconst (𝕜 := 𝕜) G x i) *ᵥ v else 0 := by
   by_cases h : j = i
   · subst h
-    rw [if_pos rfl, Matrix.mulVec_mulVec, mul_assoc, subconst_mul_self]
-  · rw [if_neg h, Matrix.mulVec_mulVec, mul_assoc, subconst_mul_subconst, if_neg h, mul_zero,
+    rw [ite_eq_left rfl, Matrix.mulVec_mulVec, mul_assoc, subconst_mul_self]
+  · rw [ite_eq_right h, Matrix.mulVec_mulVec, mul_assoc, subconst_mul_subconst, ite_eq_right h, mul_zero,
       Matrix.zero_mulVec]
 
 /-- `Eᵢ*(x)` fixes the vectors of the block `Eᵢ*(x) A Eⱼ*(x)`. -/
@@ -91,7 +91,7 @@ private lemma subconst_mulVec_block {G : SimpleGraph X} {x : X} (i j : ℕ) (v :
   rw [Matrix.mulVec_mulVec, ← mul_assoc, ← mul_assoc, subconst_mul_self]
 
 /-- `A = R + F + L`: every block `Eᵢ*(x) A Eⱼ*(x)` off the band `|i - j| ≤ 1` vanishes
-(Lemma 4.3), and the remaining ones are precisely the raising, flat and lowering blocks. -/
+(Lemma 4.1), and the remaining ones are precisely the raising, flat and lowering blocks. -/
 theorem adj_eq_raising_add_flat_add_lowering {D : ℕ}
     (hD : ∀ y, G.dist x y ≤ D) :
     adj (𝕜 := 𝕜) G = raising (𝕜 := 𝕜) G x D + flat (𝕜 := 𝕜) G x D
@@ -250,14 +250,14 @@ theorem raising_mem {D : ℕ} {i : ℕ} (v : X → 𝕜) (hv : v ∈ (⊤ : Subm
         (subconst (𝕜 := 𝕜) G x (j + 1) * adj (𝕜 := 𝕜) G) v]
       by_cases h : j = i
       · subst h; rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h]
     · rw [Finset.sum_ite_eq']
   rw [hcollapse]
   by_cases hi : i ∈ Finset.range D
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     refine Submodule.subset_span ?_
     exact subconst_mulVec_block (𝕜 := 𝕜) (G := G) (x := x) (i + 1) i v
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     simp
 
 /-- The lowering matrix maps `E*_iV` into `E*_{i-1}V`. -/
@@ -278,14 +278,14 @@ theorem lowering_mem {D : ℕ} {i : ℕ} (v : X → 𝕜) :
         (subconst (𝕜 := 𝕜) G x (k - 1) * adj (𝕜 := 𝕜) G) v]
       by_cases h : k = i
       · subst h; rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h]
     · rw [Finset.sum_ite_eq']
   rw [hcollapse]
   by_cases hi : i ∈ Finset.Icc 1 D
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     refine Submodule.subset_span ?_
     exact subconst_mulVec_block (𝕜 := 𝕜) (G := G) (x := x) (i - 1) i v
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     simp
 
 /-- The flat matrix preserves each `E*_iV`. -/
@@ -306,14 +306,14 @@ theorem flat_mem {D : ℕ} {i : ℕ} (v : X → 𝕜) :
         (subconst (𝕜 := 𝕜) G x j * adj (𝕜 := 𝕜) G) v]
       by_cases h : j = i
       · subst h; rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h]
     · rw [Finset.sum_ite_eq']
   rw [hcollapse]
   by_cases hi : i ∈ Finset.range (D + 1)
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     refine Submodule.subset_span ?_
     exact subconst_mulVec_block (𝕜 := 𝕜) (G := G) (x := x) i i v
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     simp
 
 /-! ## The Hermitian form over a general `RCLike` field -/
@@ -448,7 +448,7 @@ theorem linearEquiv_symm_mem_span_pow {W : Type*} [AddCommGroup W] [Module 𝕜 
     | smul c a _ iha => rw [mul_smul_comm]; exact Submodule.smul_mem _ c iha
   have hsu : (u.symm : W →ₗ[𝕜] W) * (u : W →ₗ[𝕜] W) = 1 := by
     ext x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     simp
   let φ : ↥B →ₗ[𝕜] ↥B :=
     { toFun := fun y => ⟨(u : W →ₗ[𝕜] W) * (y : W →ₗ[𝕜] W), hBmul y y.2⟩
@@ -722,18 +722,18 @@ private theorem exists_raising_inverse_mem {G : SimpleGraph X} {x : X} (D : ℕ)
         (e.toLinearMap ^ k) (Tmr v) = Tmr ((Tm ^ k) v) := by
       intro k
       induction k with
-      | zero => intro v; rw [pow_zero, pow_zero, Module.End.one_apply, Module.End.one_apply]
+      | zero => intro v; rw [pow_zero, pow_zero, one_apply_eq_self, one_apply_eq_self]
       | succ n ih =>
         intro v
-        rw [pow_succ', Module.End.mul_apply, ih v, he_Tmr ((Tm ^ n) v), pow_succ',
-          Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, ih v, he_Tmr ((Tm ^ n) v), pow_succ',
+          mul_apply_eq_comp]
     -- (4) the composites of the powers of `e` with `Tm`, resp. `pT`
     have hcompTmr : ∀ (k : ℕ) (v : X → 𝕜),
         ((Tm.range.subtype.comp ((e.toLinearMap ^ k).comp Tmr)) :
           (X → 𝕜) →ₗ[𝕜] (X → 𝕜)) v = (Tm ^ (k + 1)) v := by
       intro k v
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply, hpow k v,
-        hTmr_apply, pow_succ', Module.End.mul_apply]
+        hTmr_apply, pow_succ', mul_apply_eq_comp]
     have hcomp_pT : ∀ (j : ℕ) (v : X → 𝕜),
         ((Tm.range.subtype.comp ((e.toLinearMap ^ (j + 1)).comp pT)) :
           (X → 𝕜) →ₗ[𝕜] (X → 𝕜)) v = (Tm ^ (j + 1)) v := by
@@ -743,7 +743,7 @@ private theorem exists_raising_inverse_mem {G : SimpleGraph X} {x : X} (D : ℕ)
         congr 1
         exact LinearMap.ext (fun w => he_pT w)
       rw [h1, LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-        hpow j v, hTmr_apply, pow_succ', Module.End.mul_apply]
+        hpow j v, hTmr_apply, pow_succ', mul_apply_eq_comp]
     -- (5) the maps `Φ` and `Ψ`
     set Φ : (Tm.range →ₗ[𝕜] Tm.range) →ₗ[𝕜] ((X → 𝕜) →ₗ[𝕜] (X → 𝕜)) :=
       { toFun := fun y => Lm.comp (Tm.range.subtype.comp (y.comp pT))

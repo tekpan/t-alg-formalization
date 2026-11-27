@@ -27,9 +27,9 @@ Original source repository: CC0-1.0.
 * `Terwilliger.johnsonGraph D N` is the Johnson graph `J(D,N)` on the `D`-element
   subsets of `Fin N`.
 * `Terwilliger.IsThinAt`, `IsCommutativeSubconstituent`, `IsSymmetricSubconstituent`,
-  `HasPropertyG` are the four conditions (TH), (C), (S), (G) of Theorem 7.4.
+  `HasPropertyG` are the four conditions (TH), (C), (S), (G) of Theorem 7.1.
 
-The substance of this file is Theorem 7.4:
+The substance of this file is Theorem 7.1:
 
   `(TH) ⇔ (C) ⇐ (S) ⇐ (G)`
 
@@ -43,6 +43,7 @@ set_option maxHeartbeats 400000
 
 open scoped Classical
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -542,9 +543,9 @@ theorem subconst_mulVec_apply (x : Fin D → Bool) (i : ℕ) (f : (Fin D → Boo
   simp only [Matrix.mulVec, dotProduct]
   simp only [subconst_apply]
   rw [Finset.sum_eq_single u]
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
   · intro b _ hb
-    rw [if_neg (Ne.symm hb), zero_mul]
+    rw [ite_eq_right (Ne.symm hb), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ u) h
 
@@ -621,13 +622,13 @@ theorem hdR_mulVec (D : ℕ) (x : Fin D → Bool) (f : (Fin D → Bool) → ℂ)
       exact hA
     rw [hempty, Finset.sum_empty]
     refine Finset.sum_eq_zero fun i _ => ?_
-    rw [if_neg (by omega), zero_mul]
+    rw [ite_eq_right (by omega), zero_mul]
   · have hApos : 1 ≤ hammingDist x u := Nat.pos_of_ne_zero hA
     rw [Finset.sum_eq_single (hammingDist x u - 1)]
-    · rw [Nat.sub_add_cancel hApos, if_pos rfl, one_mul]
+    · rw [Nat.sub_add_cancel hApos, ite_eq_left rfl, one_mul]
       exact sum_flip_level_eq x u rfl f
     · intro b _ hb
-      rw [if_neg (by omega), zero_mul]
+      rw [ite_eq_right (by omega), zero_mul]
     · intro hb
       exact absurd (Finset.mem_range.2 (by omega)) hb
 
@@ -647,14 +648,14 @@ theorem hdL_mulVec (D : ℕ) (x : Fin D → Bool) (f : (Fin D → Bool) → ℂ)
     rw [hempty, Finset.sum_empty]
     refine Finset.sum_eq_zero fun i hi => ?_
     obtain ⟨hi1, hi2⟩ := Finset.mem_Icc.1 hi
-    rw [if_neg (by omega), zero_mul]
+    rw [ite_eq_right (by omega), zero_mul]
   · have hlt : hammingDist x u + 1 ≤ D := by omega
     rw [Finset.sum_eq_single (hammingDist x u + 1)]
-    · rw [if_pos (by omega), one_mul]
+    · rw [ite_eq_left (by omega), one_mul]
       exact sum_flip_level_eq_up x u (hammingDist x u + 1) rfl f
     · intro b hb hne
       obtain ⟨hb1, hb2⟩ := Finset.mem_Icc.1 hb
-      rw [if_neg (by omega), zero_mul]
+      rw [ite_eq_right (by omega), zero_mul]
     · intro hb
       exact absurd (Finset.mem_Icc.2 ⟨by omega, hlt⟩) hb
 
@@ -673,9 +674,9 @@ theorem hdAst_mulVec (D : ℕ) (x : Fin D → Bool) (f : (Fin D → Bool) → �
     rw [Matrix.smul_mulVec, Pi.smul_apply, subconst_mulVec_apply, smul_eq_mul]
   simp only [hterm, hdist]
   rw [Finset.sum_eq_single (hammingDist x u)]
-  · rw [if_pos rfl, one_mul]
+  · rw [ite_eq_left rfl, one_mul]
   · intro b _ hb
-    rw [if_neg (fun h => hb h.symm), zero_mul, mul_zero]
+    rw [ite_eq_right (fun h => hb h.symm), zero_mul, mul_zero]
   · intro h
     exact absurd (Finset.mem_range.2 (by omega)) h
 
@@ -808,7 +809,7 @@ def SupportsAt (x : Fin D → Bool) (i : ℕ) (f : (Fin D → Bool) → ℂ) : P
 theorem supportsAt_apply {x : Fin D → Bool} {i : ℕ} {f : (Fin D → Bool) → ℂ}
     (h : SupportsAt x i f) {u : Fin D → Bool} (hu : (hammingGraph D).dist x u ≠ i) : f u = 0 := by
   have h2 := congrFun h u
-  rw [subconst_mulVec_apply, if_neg hu, zero_mul] at h2
+  rw [subconst_mulVec_apply, ite_eq_right hu, zero_mul] at h2
   exact h2.symm
 
 theorem supportsAt_of_forall {x : Fin D → Bool} {i : ℕ} {f : (Fin D → Bool) → ℂ}
@@ -816,8 +817,8 @@ theorem supportsAt_of_forall {x : Fin D → Bool} {i : ℕ} {f : (Fin D → Bool
   funext u
   rw [subconst_mulVec_apply]
   by_cases hu : (hammingGraph D).dist x u = i
-  · rw [if_pos hu, one_mul]
-  · rw [if_neg hu, zero_mul]
+  · rw [ite_eq_left hu, one_mul]
+  · rw [ite_eq_right hu, zero_mul]
     have hz : f u = 0 := by
       by_contra hc
       exact hu (h u hc)
@@ -853,9 +854,9 @@ theorem supportsAt_kill {x : Fin D → Bool} {i j : ℕ} {f : (Fin D → Bool) �
   funext u
   rw [subconst_mulVec_apply]
   by_cases hu : (hammingGraph D).dist x u = i
-  · rw [if_pos hu, one_mul]
+  · rw [ite_eq_left hu, one_mul]
     exact supportsAt_apply h (by rw [hu]; exact hij)
-  · rw [if_neg hu, zero_mul]
+  · rw [ite_eq_right hu, zero_mul]
     rfl
 
 theorem supportsAt_neg {x : Fin D → Bool} {i : ℕ} {f : (Fin D → Bool) → ℂ}
@@ -966,7 +967,7 @@ theorem isStable_subconstituentAlgebra_of {G : SimpleGraph X} {x : X}
 
 end Generators
 
-/-! ## The `sl₂` module argument (Theorem 5.2 (ii) and thinness) -/
+/-! ## The `sl₂` module argument (Theorem 5.1 (ii) and thinness) -/
 
 /-- The scalars of the `sl₂` computation. -/
 def cc (D r i : ℕ) : ℂ := (D : ℂ) - 2 * (r : ℂ) - (i : ℂ) + 1
@@ -1336,14 +1337,14 @@ theorem hd2_modules_aux (D : ℕ) (x : Fin D → Bool) {W : Submodule ℂ ((Fin 
 
 end HD2
 
-/-- **Theorem 5.2.**  For `H(D,2)`, an irreducible `T(x)`-module of endpoint `r`
-has diameter `D - 2r` and is determined up to isomorphism by `r`; its multiplicity
-is `C(D,r) - C(D,r-1)`.
+/-- **Theorem 5.1** (`hd2-modules`), partial.  For `H(D,2)`, an irreducible
+`T(x)`-module of endpoint `r` has diameter `D - 2r` and is thin.  The rest of the
+theorem in the notes (the module is determined up to isomorphism by `r`, with
+multiplicity `C(D,r) - C(D,r-1)`) is not formalized.
 
-The stability hypothesis is not part of the draft statement, but it is needed:
+The stability hypothesis is needed:
 `IsIrreducible` (`Basic.lean`, Definition 1.7) does not assert that the subspace is
-`T(x)`-invariant, and `span{x̂}` for `D ≥ 1` is a counterexample (see
-`hd2_modules_needs_stability` in `Terwilliger/HammingHD2.lean`).  With stability, the
+`T(x)`-invariant, and `span{x̂}` for `D ≥ 1` is a counterexample.  With stability, the
 lecture-5 `sl₂` argument shows `d + 2r = D` — in particular `2r ≤ D`, so no separate
 endpoint bound is needed — and that every `Eᵢ*W` is at most one-dimensional. -/
 theorem hd2_modules (D : ℕ) (x : Fin D → Bool) {W : Submodule ℂ ((Fin D → Bool) → ℂ)}
@@ -1408,7 +1409,7 @@ theorem sum_indicator_superset (j N : ℕ) (U : Finset (Fin N)) :
         (if U ⊆ (S.1 : Finset (Fin N)) then (1 : ℂ) else 0)
       = if U.card ≤ j then ((N - U.card).choose (j - U.card) : ℂ) else 0 := by
   by_cases hU : U.card ≤ j
-  · rw [if_pos hU]
+  · rw [ite_eq_left hU]
     have hcard : (Finset.univ.filter
         fun S : johnsonVerts j N => U ⊆ (S.1 : Finset (Fin N))).card
           = ((Finset.univ \ U).powersetCard (j - U.card)).card := by
@@ -1442,10 +1443,10 @@ theorem sum_indicator_superset (j N : ℕ) (U : Finset (Fin N)) :
     have hcu : ((Finset.univ \ U : Finset (Fin N))).card = N - U.card := by
       rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
     rw [Finset.sum_boole, hcard, Finset.card_powersetCard, hcu]
-  · rw [if_neg hU]
+  · rw [ite_eq_right hU]
     apply Finset.sum_eq_zero
     intro S _
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hsub
     exact hU (le_trans (Finset.card_le_card hsub) (le_of_eq S.2))
 
@@ -1491,7 +1492,7 @@ theorem upMat_mul_dnMat (j N : ℕ) :
   by_cases hSS : S = S'
   · subst hSS
     rw [Finset.inter_self, S.2, Nat.choose_succ_self_right,
-      if_neg (SimpleGraph.irrefl _), if_pos rfl]
+      ite_eq_right (SimpleGraph.irrefl _), ite_eq_left rfl]
     push_cast
     ring
   · have hcardle : (S.1 ∩ S'.1).card ≤ j := by
@@ -1510,14 +1511,14 @@ theorem upMat_mul_dnMat (j N : ℕ) :
     rcases lt_or_eq_of_le hcardle with hlt | heq
     · have hchoose : ((S.1 ∩ S'.1).card.choose j : ℂ) = 0 := by
         rw [Nat.choose_eq_zero_of_lt hlt]; simp
-      rw [hchoose, if_neg hSS, if_neg]
+      rw [hchoose, ite_eq_right hSS, ite_eq_right]
       · ring
       · rw [johnsonGraph_adj_iff]
         rintro ⟨-, hc⟩
         omega
     · have hchoose : ((S.1 ∩ S'.1).card.choose j : ℂ) = 1 := by
         rw [heq, Nat.choose_self]; simp
-      rw [hchoose, if_neg hSS, if_pos]
+      rw [hchoose, ite_eq_right hSS, ite_eq_left]
       · ring
       · rw [johnsonGraph_adj_iff]
         exact ⟨hSS, by omega⟩
@@ -1545,8 +1546,8 @@ theorem dnMat_mul_upMat (j N : ℕ) :
     sum_indicator_superset (j+1) N (T.1 ∪ T'.1)]
   by_cases hTT : T = T'
   · subst hTT
-    rw [Finset.union_self, T.2, if_pos (Nat.le_succ j), show (j + 1) - j = 1 from by omega,
-      Nat.choose_one_right, if_neg (SimpleGraph.irrefl _), if_pos rfl]
+    rw [Finset.union_self, T.2, ite_eq_left (Nat.le_succ j), show (j + 1) - j = 1 from by omega,
+      Nat.choose_one_right, ite_eq_right (SimpleGraph.irrefl _), ite_eq_left rfl]
     ring
   · have hj : 1 ≤ j := by
       rcases Nat.eq_zero_or_pos j with h | h
@@ -1572,14 +1573,14 @@ theorem dnMat_mul_upMat (j N : ℕ) :
       rw [Finset.card_union_add_card_inter, T.2, T'.2]
       ring
     rcases lt_or_eq_of_le hle with hlt | heq
-    · rw [if_neg (by omega : ¬ (T.1 ∪ T'.1).card ≤ j + 1), if_neg hTT, if_neg]
+    · rw [ite_eq_right (by omega : ¬ (T.1 ∪ T'.1).card ≤ j + 1), ite_eq_right hTT, ite_eq_right]
       · ring
       · rw [johnsonGraph_adj_iff]
         rintro ⟨-, hc⟩
         omega
     · have hunion : (T.1 ∪ T'.1).card = j + 1 := by omega
-      rw [hunion, if_pos (by omega : j + 1 ≤ j + 1),
-        show (j + 1) - (j + 1) = 0 from by omega, Nat.choose_zero_right, if_pos, if_neg hTT]
+      rw [hunion, ite_eq_left (by omega : j + 1 ≤ j + 1),
+        show (j + 1) - (j + 1) = 0 from by omega, Nat.choose_zero_right, ite_eq_left, ite_eq_right hTT]
       · ring
       · rw [johnsonGraph_adj_iff]
         exact ⟨hTT, heq⟩
@@ -1716,7 +1717,7 @@ theorem adj_johnsonGraph_zero (N : ℕ) : adj (𝕜 := ℂ) (johnsonGraph 0 N) =
   have hSS : S = S' := Subtype.ext (by
     rw [Finset.card_eq_zero.mp S.2, Finset.card_eq_zero.mp S'.2])
   subst hSS
-  rw [adj_apply, Matrix.zero_apply, if_neg]
+  rw [adj_apply, Matrix.zero_apply, ite_eq_right]
   exact SimpleGraph.irrefl _
 
 theorem charpoly_johnson_zero (N : ℕ) :
@@ -1724,7 +1725,7 @@ theorem charpoly_johnson_zero (N : ℕ) :
   rw [adj_johnsonGraph_zero, Matrix.charpoly_zero]
   simp only [Fintype.card_finset_len, Fintype.card_fin, Nat.choose_zero_right, pow_one]
 
-/-- The inductive step of Lemma 7.3. -/
+/-- The inductive step of Lemma 7.1. -/
 theorem charpoly_johnson_step (j N : ℕ) (hj : 2 * (j + 1) ≤ N)
     (ih : (adj (𝕜 := ℂ) (johnsonGraph j N)).charpoly
       = ∏ i ∈ Finset.range (j + 1),
@@ -1750,7 +1751,7 @@ theorem charpoly_johnson_step (j N : ℕ) (hj : 2 * (j + 1) ≤ N)
   rw [charpoly_johnson_succ j N hj, ih, prod_shift _ _ _ _ _ hshift, hsplit, ← hlast]
   ring
 
-/-- **Lemma 7.3** (Johnson eigenvalues) in "one parameter" form: the characteristic
+/-- **Lemma 7.1** (Johnson eigenvalues) in "one parameter" form: the characteristic
 polynomial of `J(j,N)` is the product of `(X - θᵢ)^{mᵢ}` over `0 ≤ i ≤ j`. -/
 theorem charpoly_johnson_eq (j N : ℕ) (hj : 2 * j ≤ N) :
     (adj (𝕜 := ℂ) (johnsonGraph j N)).charpoly
@@ -1764,7 +1765,7 @@ theorem charpoly_johnson_eq (j N : ℕ) (hj : 2 * j ≤ N) :
     simp
   | succ j ih => intro hj; exact charpoly_johnson_step j N hj (ih (by omega))
 
-/-- **Lemma 7.3.**  The characteristic polynomial of the Johnson graph `J(D,N)`
+/-- **Lemma 7.1.**  The characteristic polynomial of the Johnson graph `J(D,N)`
 (`1 ≤ D ≤ N/2`) is `∏ᵢ (X - θᵢ)^{mᵢ}` with `θᵢ = (N-D-i)(D-i) - i` and
 `mᵢ = C(N,i) - C(N,i-1)` (with `m₀ = 1`). -/
 theorem johnson_eigenvalues (D N : ℕ) (hD : 1 ≤ D) (hDN : 2 * D ≤ N) :
@@ -1787,7 +1788,7 @@ A `T(x)`-module is by definition stable under `T(x)`, so stability is part of th
 quantification: `IsIrreducible` (Definition 1.7) does not itself imply that a subspace
 is stable, and the variant quantifying over *all* subspaces having no proper nonzero
 stable subspace is false (`K₄` at a vertex satisfies (C) below, while `span{𝟙, e_y}` is
-vacuously "irreducible" with a two-dimensional `E₁*`-image; see the report). -/
+vacuously "irreducible" with a two-dimensional `E₁*`-image). -/
 def IsThinAt (G : SimpleGraph X) (x : X) : Prop :=
   ∀ W : Submodule ℂ (X → ℂ),
     IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W →
@@ -2170,12 +2171,12 @@ theorem estar_mulVec_mulVec_self {G : SimpleGraph X} {x : X} {i : ℕ} (t : Matr
   rw [h1, h2]
 
 /-- `U` is stable under all the operators `Eᵢ*(x) t Eᵢ*(x)` with `t ∈ T(x)`: the
-notion of a module over the algebra `Eᵢ*T(x)Eᵢ*` used in Theorem 7.4. -/
+notion of a module over the algebra `Eᵢ*T(x)Eᵢ*` used in Theorem 7.1. -/
 def IsEstarStable (G : SimpleGraph X) (x : X) (i : ℕ) (U : Submodule ℂ (X → ℂ)) : Prop :=
   ∀ t ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra,
     ∀ y ∈ U, (subconst (𝕜 := ℂ) G x i * t * subconst (𝕜 := ℂ) G x i) *ᵥ y ∈ U
 
-/-- **Theorem 7.4, Claim 1.** If `W` is an irreducible `T(x)`-module then `Eᵢ*W` is an
+/-- **Theorem 7.1, Claim 1.** If `W` is an irreducible `T(x)`-module then `Eᵢ*W` is an
 irreducible `Eᵢ*T(x)Eᵢ*`-module. -/
 theorem subconstImage_le_of_isEstarStable {G : SimpleGraph X} {x : X} {i : ℕ}
     {W : Submodule ℂ (X → ℂ)}
@@ -2232,7 +2233,7 @@ theorem subconstImage_le_of_isEstarStable {G : SimpleGraph X} {x : X} {i : ℕ}
   obtain ⟨w, hw, rfl⟩ := mem_matImage.mp hy
   exact hkey w (hS₀eq ▸ hw)
 
-/-- **Theorem 7.4, Claim 2.** Over a commutative `Eᵢ*T(x)Eᵢ*`, an irreducible
+/-- **Theorem 7.1, Claim 2.** Over a commutative `Eᵢ*T(x)Eᵢ*`, an irreducible
 `Eᵢ*T(x)Eᵢ*`-module is one-dimensional. -/
 theorem finrank_le_one_of_isEstarStable {G : SimpleGraph X} {x : X} {i : ℕ}
     (hcomm : ∀ a ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra,
@@ -2300,7 +2301,7 @@ theorem finrank_le_one_of_isEstarStable {G : SimpleGraph X} {x : X} {i : ℕ}
   rw [← hEq, finrank_span_singleton (K := ℂ) (V := X → ℂ) hw0]
 
 
-/-- **(TH) ⇒ (C)** of Theorem 7.4, in the form in which the proof is carried out: if
+/-- **(TH) ⇒ (C)** of Theorem 7.1, in the form in which the proof is carried out: if
 every stable irreducible `T(x)`-module is thin then `Eᵢ*T(x)Eᵢ*` is commutative for
 every `i`.  (Thinness is used only for stable irreducible modules.) -/
 theorem commutativeSubconstituent_of_thin {G : SimpleGraph X} {x : X}
@@ -2370,7 +2371,7 @@ theorem commutativeSubconstituent_of_thin {G : SimpleGraph X} {x : X}
               U = W) := by
             intro hconj
             exact hirr ⟨hbot, hconj⟩
-          push_neg at h2
+          push Not at h2
           obtain ⟨U, hUW, hUstab, hUno, hUneW⟩ := h2
           have hUfr : Module.finrank ℂ ↥U < n := by
             have hlt : U < W := lt_of_le_of_ne hUW hUneW
@@ -2391,7 +2392,7 @@ theorem commutativeSubconstituent_of_thin {G : SimpleGraph X} {x : X}
   exact key (Module.finrank ℂ ↥(⊤ : Submodule ℂ (X → ℂ))) ⊤ rfl (isStable_top _) v
     (Submodule.mem_top)
 
-/-- **(C) ⇒ (TH)** of Theorem 7.4, for a *stable* (i.e. genuine) irreducible
+/-- **(C) ⇒ (TH)** of Theorem 7.1, for a *stable* (i.e. genuine) irreducible
 `T(x)`-module `W`: if `Eᵢ*T(x)Eᵢ*` is commutative for every `i`, then every
 subconstituent `Eᵢ*W` of `W` is at most one-dimensional. -/
 theorem commutativeSubconstituent_implies_thin {G : SimpleGraph X} {x : X}
@@ -2420,7 +2421,7 @@ theorem commutativeSubconstituent_implies_thin {G : SimpleGraph X} {x : X}
       exact le_antisymm hU'sub
         (subconstImage_le_of_isEstarStable hWstab hWirr hU'sub hU'stab hU'ne)
 
-/-- **(C) ⇒ (TH)** and **(TH) ⇒ (C)** (Theorem 7.4, first equivalence). -/
+/-- **(C) ⇒ (TH)** and **(TH) ⇒ (C)** (Theorem 7.1, first equivalence). -/
 theorem thin_iff_commutative {G : SimpleGraph X} {x : X} :
     IsThinAt G x ↔ IsCommutativeSubconstituent G x :=
   ⟨commutativeSubconstituent_of_thin,
@@ -2438,7 +2439,7 @@ theorem thin_iff_commutative_explicit {G : SimpleGraph X} {x : X} :
       IsCommutativeSubconstituent G x :=
   thin_iff_commutative
 
-/- **(G) ⇒ (S)** (Theorem 7.4), proved below via permutation matrices. -/
+/- **(G) ⇒ (S)** (Theorem 7.1), proved below via permutation matrices. -/
 /-! ### Permutation matrices and graph automorphisms -/
 
 /-- The permutation matrix of a vertex bijection `σ` (over `ℝ`). -/
@@ -2451,9 +2452,9 @@ theorem permMatrix_mul_apply_left (σ : X ≃ X) (M : Matrix X X ℝ) (y z : X) 
     (permMatrix σ * M) y z = M (σ y) z := by
   rw [Matrix.mul_apply]
   rw [Finset.sum_eq_single (σ y)]
-  · rw [permMatrix_apply, if_pos rfl, one_mul]
+  · rw [permMatrix_apply, ite_eq_left rfl, one_mul]
   · intro u _ hu
-    rw [permMatrix_apply, if_neg (fun h => hu h.symm), zero_mul]
+    rw [permMatrix_apply, ite_eq_right (fun h => hu h.symm), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ (σ y)) h
 
@@ -2461,9 +2462,9 @@ theorem permMatrix_mul_apply_right (σ : X ≃ X) (M : Matrix X X ℝ) (y z : X)
     (M * permMatrix σ) y z = M y (σ.symm z) := by
   rw [Matrix.mul_apply]
   rw [Finset.sum_eq_single (σ.symm z)]
-  · rw [permMatrix_apply, if_pos (σ.apply_symm_apply z), mul_one]
+  · rw [permMatrix_apply, ite_eq_left (σ.apply_symm_apply z), mul_one]
   · intro v _ hv
-    rw [permMatrix_apply, if_neg (fun h => hv (by rw [← Equiv.symm_apply_apply σ v, h])),
+    rw [permMatrix_apply, ite_eq_right (fun h => hv (by rw [← Equiv.symm_apply_apply σ v, h])),
       mul_zero]
   · intro h
     exact absurd (Finset.mem_univ (σ.symm z)) h
@@ -2544,8 +2545,8 @@ theorem permMatrix_comm_adj {G : SimpleGraph X} {σ : X ≃ X}
   conv_lhs => rw [show z = σ (σ.symm z) from (σ.apply_symm_apply z).symm]
   rw [adj_apply, adj_apply]
   by_cases hAdj : G.Adj y (σ.symm z)
-  · rw [if_pos ((h y (σ.symm z)).mp hAdj), if_pos hAdj]
-  · rw [if_neg (fun hh => hAdj ((h y (σ.symm z)).mpr hh)), if_neg hAdj]
+  · rw [ite_eq_left ((h y (σ.symm z)).mp hAdj), ite_eq_left hAdj]
+  · rw [ite_eq_right (fun hh => hAdj ((h y (σ.symm z)).mpr hh)), ite_eq_right hAdj]
 
 theorem permMatrix_comm_subconst {G : SimpleGraph X} {x : X} {σ : X ≃ X}
     (h : ∀ u v, G.Adj u v ↔ G.Adj (σ u) (σ v)) (hx : σ x = x) (j : ℕ) :
@@ -2562,7 +2563,7 @@ theorem permMatrix_comm_subconst {G : SimpleGraph X} {x : X} {σ : X ≃ X}
     · subst hyz
       rw [hdist y]
       simp
-    · rw [if_neg (fun hh => hyz (σ.injective hh)), if_neg hyz]
+    · rw [ite_eq_right (fun hh => hyz (σ.injective hh)), ite_eq_right hyz]
   calc permMatrix σ * subconst (𝕜 := ℝ) G x j
       = permMatrix σ * subconst (𝕜 := ℝ) G x j * permMatrix σ.symm * permMatrix σ := by
         rw [Matrix.mul_assoc, permMatrix_mul_cancel', mul_one]
@@ -2616,16 +2617,16 @@ theorem subconst_mul_mul_subconst_apply {G : SimpleGraph X} {x : X} {i : ℕ}
       = (if G.dist x y = i then 1 else 0) * a y z * (if G.dist x z = i then 1 else 0) := by
   rw [Matrix.mul_assoc, Matrix.mul_apply]
   rw [Finset.sum_eq_single y]
-  · rw [subconst_apply, if_pos rfl, Matrix.mul_apply]
+  · rw [subconst_apply, ite_eq_left rfl, Matrix.mul_apply]
     rw [Finset.sum_eq_single z]
-    · rw [subconst_apply, if_pos rfl]
+    · rw [subconst_apply, ite_eq_left rfl]
       ring
     · intro k _ hk
-      rw [subconst_apply, if_neg (fun h => hk h), mul_zero]
+      rw [subconst_apply, ite_eq_right (fun h => hk h), mul_zero]
     · intro h
       exact absurd (Finset.mem_univ z) h
   · intro k _ hk
-    rw [subconst_apply, if_neg (fun h => hk h.symm), zero_mul]
+    rw [subconst_apply, ite_eq_right (fun h => hk h.symm), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ y) h
 

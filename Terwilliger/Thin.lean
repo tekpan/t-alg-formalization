@@ -30,7 +30,7 @@ The notes attach to `W` two sequences of scalars
 * `aᵢ(W)`, defined by `E*_{r+i} A E*_{r+i}|_{E*_{r+i}W} = aᵢ(W) · 1`, and
 * `xᵢ(W)`, defined by `E*_{r+i-1} A E*_{r+i} A E*_{r+i-1}|_{E*_{r+i-1}W} = xᵢ(W) · 1`,
 
-and then prove (Lemma 9.2) that `aᵢ(W)` is real, `xᵢ(W)` is real and positive, and
+and then prove (Lemma 9.1) that `aᵢ(W)` is real, `xᵢ(W)` is real and positive, and
 that for `0 ≠ w₀ ∈ E*_r W`, the vectors `wᵢ = E*_{r+i} Aⁱ w₀` form a basis of `W`
 on which `A` is tridiagonal; the characteristic polynomial of that tridiagonal
 matrix is the minimal polynomial of `A|_W`.
@@ -41,6 +41,7 @@ set_option maxHeartbeats 400000
 
 open scoped Classical
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -65,7 +66,7 @@ def HasThinX (G : SimpleGraph X) (x : X) (W : Submodule 𝕜 (X → 𝕜)) (r : 
           (adj (𝕜 := 𝕜) G *ᵥ v)))
       = xs i • v
 
-/-- The polynomial sequence `p₀, p₁, …` of Lemma 9.2 (iv):
+/-- The polynomial sequence `p₀, p₁, …` of Lemma 9.1 (iv):
 `p₀ = 1`, `p₁ = λ - a₀`, `λ pᵢ = p_{i+1} + aᵢ pᵢ + xᵢ p_{i-1}`. -/
 def thinPoly (a xs : ℕ → ℂ) : ℕ → Polynomial ℂ
   | 0 => 1
@@ -76,7 +77,7 @@ def thinPoly (a xs : ℕ → ℂ) : ℕ → Polynomial ℂ
 
 /-! ## Monicity and degree of the polynomials `pᵢ` -/
 
-/-- **Lemma 9.2 (iv), monicity.** -/
+/-- **Lemma 9.1 (iv), monicity.** -/
 theorem thinPoly_monic_degree (a xs : ℕ → ℂ) (i : ℕ) :
     (thinPoly a xs i).Monic ∧ (thinPoly a xs i).natDegree = i := by
   induction i using Nat.strong_induction_on with
@@ -116,7 +117,7 @@ theorem thinPoly_monic_degree (a xs : ℕ → ℂ) (i : ℕ) :
 
 /-! ## Vector-level bookkeeping -/
 
-/-- The basis vectors `wᵢ = E*_{r+i}(x) Aⁱ w₀` of Lemma 9.2 (iii). -/
+/-- The basis vectors `wᵢ = E*_{r+i}(x) Aⁱ w₀` of Lemma 9.1 (iii). -/
 def thinVec (G : SimpleGraph X) (x : X) (r : ℕ) (w₀ : X → ℂ) (i : ℕ) : X → ℂ :=
   subconst (𝕜 := ℂ) G x (r + i) *ᵥ ((adj (𝕜 := ℂ) G) ^ i *ᵥ w₀)
 
@@ -175,8 +176,8 @@ theorem subconst_mulVec_thinVec (i j : ℕ) :
     rw [thinVec, Matrix.mulVec_mulVec]
   rw [h, subconst_mul_subconst]
   by_cases hji : j = r + i
-  · rw [if_pos hji, hji, thinVec]; simp
-  · rw [if_neg hji, Matrix.zero_mulVec, if_neg hji]
+  · rw [ite_eq_left hji, hji, thinVec]; simp
+  · rw [ite_eq_right hji, Matrix.zero_mulVec, ite_eq_right hji]
 
 /-- `E*_k(x)` vanishes on the `(r+i)`-th subconstituent once `k > r + i`. -/
 theorem subconst_mulVec_adj_pow_w0_eq_zero
@@ -195,8 +196,8 @@ theorem subconst_eq_zero_of_lt {D k : ℕ} (hD : ∀ y, G.dist x y ≤ D) (hk : 
   rw [subconst_apply, Matrix.zero_apply]
   by_cases hyz : y = z
   · subst hyz
-    rw [if_pos rfl, if_neg (by have := hD y; omega)]
-  · rw [if_neg hyz]
+    rw [ite_eq_left rfl, ite_eq_right (by have := hD y; omega)]
+  · rw [ite_eq_right hyz]
 
 /-- The subconstituent projections resolve the identity on vectors. -/
 theorem mulVec_eq_sum_subconst_mulVec {D : ℕ} (hD : ∀ y, G.dist x y ≤ D) (v : X → ℂ) :
@@ -397,8 +398,8 @@ theorem adj_mulVec_thinVec_succ {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
         = a i • thinVec G x r w₀ i := by
       rw [h1]
       exact ha i _ (thinVec_mem (r := r) hstable hw₀ i)
-    rw [hkey, if_neg (show ¬ (k = r + (i + 1)) from by rw [h1]; exact Ne.symm e1),
-      if_pos h1, if_neg (show ¬ (k = r + (i - 1)) from by rw [h1]; exact Ne.symm e2)]
+    rw [hkey, ite_eq_right (show ¬ (k = r + (i + 1)) from by rw [h1]; exact Ne.symm e1),
+      ite_eq_left h1, ite_eq_right (show ¬ (k = r + (i - 1)) from by rw [h1]; exact Ne.symm e2)]
     simp
   · by_cases h2 : k = r + i + 1
     · have hloc := subconst_mulVec_adj_eq (W := W) hD hw₀ (i := i) (j := r + i + 1)
@@ -406,13 +407,13 @@ theorem adj_mulVec_thinVec_succ {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
       have hkey : subconst (𝕜 := ℂ) G x k *ᵥ (adj (𝕜 := ℂ) G *ᵥ thinVec G x r w₀ i)
           = thinVec G x r w₀ (i + 1) := by
         rw [h2, ← hloc, hwsucc]
-      rw [hkey, if_pos (show k = r + (i + 1) from h2),
-        if_neg (show ¬ (k = r + i) from by rw [h2]; exact e1),
-        if_neg (show ¬ (k = r + (i - 1)) from by rw [h2]; exact e3)]
+      rw [hkey, ite_eq_left (show k = r + (i + 1) from h2),
+        ite_eq_right (show ¬ (k = r + i) from by rw [h2]; exact e1),
+        ite_eq_right (show ¬ (k = r + (i - 1)) from by rw [h2]; exact e3)]
       simp
     · by_cases h3 : k = r + (i - 1)
       · have hkey := thinVec_adj_mulVec_eq_smul (W := W) hx hstable hw₀ hwi hi
-        rw [h3, hkey, if_neg (Ne.symm e3), if_neg e2, if_pos rfl]
+        rw [h3, hkey, ite_eq_right (Ne.symm e3), ite_eq_right e2, ite_eq_left rfl]
         simp
       · have hz : subconst (𝕜 := ℂ) G x k *ᵥ (adj (𝕜 := ℂ) G *ᵥ thinVec G x r w₀ i) = 0 := by
           rcases lt_or_ge k r with hlt | hge
@@ -425,7 +426,7 @@ theorem adj_mulVec_thinVec_succ {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
               subconst_mul_adj_mul_subconst_eq_zero (x := x) (i := k) (j := r + i)
                 (hb.elim (fun h => Or.inr h) (fun h => Or.inl h))
             rw [hwi, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hmat, Matrix.zero_mulVec]
-        rw [hz, if_neg (show ¬ (k = r + (i + 1)) from by omega), if_neg h1, if_neg h3]
+        rw [hz, ite_eq_right (show ¬ (k = r + (i + 1)) from by omega), ite_eq_right h1, ite_eq_right h3]
         simp
 
 /-- **Stability from generators**: a subspace stable under `A` and under every
@@ -548,9 +549,9 @@ theorem up_nonvanishing
       rw [Matrix.mulVec_mulVec, subconst_mul_subconst]
       by_cases hik : i = k
       · subst hik
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact hUk i (by omega) (mem_matImage.2 ⟨t, ht, rfl⟩)
-      · rw [if_neg hik, Matrix.zero_mulVec]
+      · rw [ite_eq_right hik, Matrix.zero_mulVec]
         exact Submodule.zero_mem _
     intro v hv
     exact hKU hv
@@ -566,7 +567,7 @@ theorem up_nonvanishing
     rw [Finset.mem_range] at hk
     obtain ⟨t, ht, rfl⟩ := mem_matImage.1 hv
     rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, subconst_mul_subconst,
-      if_neg (by omega), Matrix.zero_mulVec]
+      ite_eq_right (by omega), Matrix.zero_mulVec]
   have hne : subconstImage (𝕜 := ℂ) G x (r + d) W ≠ ⊥ := hdiam.1 (r + d) (by omega) (by omega)
   have hex : ∃ v ∈ subconstImage (𝕜 := ℂ) G x (r + d) W, v ≠ 0 := by
     by_contra h
@@ -706,9 +707,9 @@ theorem thinSpan_stable
         change subconst (𝕜 := ℂ) G x k *ᵥ thinVec G x r w₀ (i : ℕ) ∈ thinSpan G x r d w₀
         rw [subconst_mulVec_thinVec]
         by_cases hki : k = r + (i : ℕ)
-        · rw [if_pos hki]
+        · rw [ite_eq_left hki]
           exact hgen (i : ℕ) i.isLt
-        · rw [if_neg hki]
+        · rw [ite_eq_right hki]
           exact Submodule.zero_mem _
     | zero => rw [Matrix.mulVec_zero]; exact Submodule.zero_mem _
     | add a b _ _ ha hb => rw [Matrix.mulVec_add]; exact Submodule.add_mem _ ha hb
@@ -727,7 +728,7 @@ theorem thinSpan_eq_top
     (thinSpan_stable hstable hend hdiam ha hx hD hw₀)
     (thinSpan_ne_bot (d := d) hstable hw₀ hw₀ne)
 
-/-! ## Lemma 9.2 (iii): the thin module structure -/
+/-! ## Lemma 9.1 (iii): the thin module structure -/
 
 /-- `wᵢ = E*_{r+i}(x) A w_{i-1}`. -/
 theorem thinVec_succ_eq {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
@@ -742,7 +743,7 @@ theorem thinVec_succ_eq {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
   exact subconst_mulVec_adj_eq (W := W) hD hw₀ (i := i - 1) (j := r + i) (by omega)
     (le_of_diam hD hdiam (by omega))
 
-/-- **Lemma 9.2 (iii), (iiib).**  For `0 ≠ w₀ ∈ E*_{r}(x)W` the vectors
+/-- **Lemma 9.1 (iii), (iiib).**  For `0 ≠ w₀ ∈ E*_{r}(x)W` the vectors
 `wᵢ = E*_{r+i}(x) Aⁱ w₀` are nonzero for `i ≤ d`, lie in `E*_{r+i}(x)W`, vanish
 for `i > d`, span `W`, and `A` acts tridiagonally. -/
 theorem thin_module_structure {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X → ℂ)}
@@ -781,9 +782,9 @@ theorem thin_module_structure {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X 
   rw [← hc, ← Fin.sum_univ_eq_sum_range (fun k => cc k • thinVec G x r w₀ k) (d + 1)]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [hcc]
-  simp only [dif_pos i.isLt]
+  simp only [dite_eq_left i.isLt]
 
-/-- **Lemma 9.2 (iv).**  `pᵢ(A) w₀ = wᵢ`. -/
+/-- **Lemma 9.1 (iv).**  `pᵢ(A) w₀ = wᵢ`. -/
 theorem thinPoly_aeval {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X → ℂ)}
     {r d : ℕ} {a xs : ℕ → ℂ}
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -839,7 +840,7 @@ theorem thinPoly_aeval {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X → ℂ
             (show 1 ≤ k + 1 by omega) hk1]
         rw [show k + 1 - 1 = k from by omega, sub_sub, add_assoc, add_sub_cancel_right]
 
-/-! ## Lemma 9.2 (i), (ii): the thin parameters are real -/
+/-! ## Lemma 9.1 (i), (ii): the thin parameters are real -/
 
 /-- `⟪u,u⟫` is the real number `‖u‖²`. -/
 theorem star_dotProduct_self_eq_ofReal (u : X → ℂ) :
@@ -1001,9 +1002,9 @@ theorem thin_parameters_real {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X �
     · positivity
     · rw [hrepr, Complex.ofReal_div]
 
-/-! ## Lemma `measure-wi`: `‖wᵢ‖² = x₁⋯xᵢ ‖w₀‖²` -/
+/-! ## Lemma 9.2 (`measure-wi`): `‖wᵢ‖² = x₁⋯xᵢ ‖w₀‖²` -/
 
-/-- **Lemma `measure-wi`** (lecture 9).  The squared norms of the basis vectors `wᵢ`
+/-- **Lemma 9.2** (`measure-wi`).  The squared norms of the basis vectors `wᵢ`
 of a thin module grow by the factors `xᵢ`. -/
 theorem thin_measure_wi {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X → ℂ)}
     {r d : ℕ} {a xs : ℕ → ℂ}
@@ -1154,9 +1155,9 @@ theorem thin_orthogonality {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X →
       = if i = j then (∏ l ∈ Finset.Icc 1 i, xs l) * (star w₀ ⬝ᵥ w₀) else 0 := by
     by_cases hij : i = j
     · subst hij
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact thin_measure_wi hstable hirr hthin hend hdiam ha hx hw₀ hw₀ne i hi
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       exact star_dotProduct_subconstImage_zero (W := W) (W' := W) (by omega)
         (thinVec_mem (r := r) hstable hw₀ j) (thinVec_mem (r := r) hstable hw₀ i)
   have hsum_div : (∑ θ ∈ eigFinset (adj (𝕜 := ℂ) G),
@@ -1171,7 +1172,7 @@ theorem thin_orthogonality {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X →
     exact Finset.sum_congr rfl (fun θ _ => by ring)
   rw [hsum_div, ← hmain, hpair]
   by_cases hij : i = j
-  · rw [if_pos hij, if_pos hij, mul_div_cancel_right₀ _ hd0]
-  · rw [if_neg hij, if_neg hij, zero_div]
+  · rw [ite_eq_left hij, ite_eq_left hij, mul_div_cancel_right₀ _ hd0]
+  · rw [ite_eq_right hij, ite_eq_right hij, zero_div]
 
 end Terwilliger
