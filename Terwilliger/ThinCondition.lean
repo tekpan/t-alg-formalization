@@ -152,7 +152,7 @@ theorem span_singleton_le_rspan_thin {v : X → ℂ} {j n : ℕ} (h : j < n) :
 /-! ### The Claim of Lemma 37.1 -/
 
 /-- **Claim of Lemma 37.1.**  With `0 ≠ v ∈ E*₁V` satisfying `Lv = 0`, `Fv ∈ ⟨v⟩`,
-`FRv ∈ ⟨Rv⟩`, `LRv ∈ ⟨v⟩`, Corollary 30.3 (i), (iii) give by induction
+`FRv ∈ ⟨Rv⟩`, `LRv ∈ ⟨v⟩`, Corollary 30.1 (i), (iii) give by induction
 (a) `FR^iv ∈ ⟨R^iv⟩` for `i ≤ D-2`, (b) `LR^iv ∈ ⟨R^{i-1}v⟩` for `1 ≤ i ≤ D-2`. -/
 theorem claim_thin (hD : ∀ y, G.dist x y ≤ D)
     (hcor1 : ∀ j : ℕ, j + 3 ≤ D →
@@ -346,7 +346,7 @@ theorem finrank_subconstImage_one_eq_one_of_endpoint_one {W : Submodule ℂ (X �
 include Q in
 /-- **Lemma 37.1** (Lemma `1-thin-condition`).  `Γ` distance-regular of diameter `D ≥ 3`,
 `Q`-polynomial; `W` an irreducible `T`-module of endpoint `1` with `dim E*₂W = 1`.  Then
-`W` is thin.  Corollary 30.3 (i), (iii) are taken as the hypotheses `hcor1`, `hcor3`. -/
+`W` is thin.  Corollary 30.1 (i), (iii) are taken as the hypotheses `hcor1`, `hcor3`. -/
 theorem thin_of_dim_two_eq_one_of_relations
     (hcor1 : ∀ j : ℕ, j + 3 ≤ D →
       flat (𝕜 := ℂ) G x D * raising (𝕜 := ℂ) G x D ^ 2 * subconst (𝕜 := ℂ) G x j ∈
@@ -592,7 +592,7 @@ theorem thin_of_dim_two_eq_one_of_relations
   exact le_trans (Submodule.finrank_mono hle) (DRGData.qe_finrank_span_singleton_le_one _)
 
 include Q in
-/-- **Corollary 30.3 (i), (iii)** in the form used by Lemma 37.1, derived from the cubic
+/-- **Corollary 30.1 (i), (iii)** in the form used by Lemma 37.1, derived from the cubic
 relation (Theorem 29.1) for a `Q`-polynomial structure. -/
 theorem cor30_3 : (∀ j : ℕ, j + 3 ≤ D →
       flat (𝕜 := ℂ) G x D * raising (𝕜 := ℂ) G x D ^ 2 * subconst (𝕜 := ℂ) G x j ∈

@@ -5,10 +5,10 @@ A formalization of P. Terwilliger's *Lecture Note on Terwilliger Algebra*
 modulo Mathlib.
 
 The library builds against Lean `v4.36.0` and Mathlib `v4.36.0`.  It is about
-24000 lines.  **All forty chapters are represented**: every labelled definition of
-the notes is formalized, and every labelled result has a Lean statement.  **7
-statements are still `sorry`** (all in Chapters 33–40, each restated so that it is
-not refuted by a small example, with a docstring that names the missing input);
+29000 lines.  **All forty chapters are represented**: every labelled definition of
+the notes is formalized, and every labelled result has a Lean statement.  **3
+statements are still `sorry`** (Lemma 39.3, Lemma 39.4 and Theorem 40.1, each with a
+docstring that says where the proof stops);
 everything else is checked.  [COVERAGE.md](COVERAGE.md) records the status of each
 of the 133 labelled environments of the book; [ROADMAP.md](ROADMAP.md) says what is
 missing and in what order it should be filled in.
@@ -50,6 +50,15 @@ open Terwilliger
 | `Terwilliger/Schemes2.lean` | 20–27 | vanishing conditions, Krein parameters, Norton algebras, `Q`-polynomial schemes, representations, balanced conditions, classical parameters |
 | `Terwilliger/RFL.lean` | 30–31 | the raising, flat and lowering matrices `R, F, L` and the partial inverse of `R` |
 | `Terwilliger/LateChapters.lean` | 28–40 | the tridiagonal pair theorem, modules of endpoint one, generalized adjacency matrices, `Ψ`, `A⁺`/`A⁻`, the constants `zᵢ` |
+| `Terwilliger/QPolynomial.lean` | 22, 33 | the `Q`-polynomial structure `QPolyData` and Lemma 33.2 (ii) |
+| `Terwilliger/CubicRelation.lean` | 29 | Theorem 29.1, the cubic relation |
+| `Terwilliger/TridiagonalRelations.lean` | 30 | Theorem 30.1 (i), (iii), Lemma 30.1 for `e⁺ᵢ` and `g⁺ᵢ`, Corollary 30.1 (i), (iii) |
+| `Terwilliger/FirstSubconstituent.lean` | 33 | Lemma 33.4 |
+| `Terwilliger/EndpointOne.lean` | 34 | Lemma 34.2 |
+| `Terwilliger/DimFive.lean` | 35 | Theorem 35.1 (ii), `dim E*₁TE*₁ ≤ 5` |
+| `Terwilliger/ThinCondition.lean` | 37 | Lemma 37.1 |
+| `Terwilliger/Injection38.lean` | 38 | Lemma 38.1 (i), (ii) |
+| `Terwilliger/Lecture39.lean` | 39–40 | Lemma 39.3, Lemma 39.4, Theorem 40.1 (`sorry`) |
 
 ## The design
 
@@ -168,12 +177,12 @@ open Terwilliger
 | 11–16 | Distance-regularity, parameters of thin modules | **Lemma 12.1, Theorem 12.1, Lemma 14.1 (iii) and Lemma 16.1 proved**; Lemmas 11.1, 11.2, 14.2, 15.1, 16.2, Theorem 16.1 not formalized |
 | 17–19 | Association schemes | Definitions 17.1, 17.2 formalized; **`AᵢAⱼ = ∑ₕ p^h_{ij}Aₕ`, Lemma 19.1 and the Krein parameters proved** |
 | 20–27 | `Q`-polynomial schemes, Norton algebras, balanced conditions | **Lemmas 20.1–20.3, Corollary 20.1, Lemma 21.1 in part, Lemma 22.2 (i) ⇒ (ii), Lemma 23.1, Theorem 24.1 (ia) ⇒ (ic) and Lemma 27.1 (ii) (restated) proved** |
-| 28–32 | First eigenspace, tridiagonal pairs, `R, F, L`, endpoint `i` | **Lemma 28.1, Theorem 29.1, Theorem 30.1 (ii), Lemma 31.1 and Lemma 32.1 proved** (28.1, 29.1, 30.1 (ii) and 32.1 restated with explicit hypotheses) |
-| 33–35 | First subconstituent, endpoint one, `dim ≤ 5` | **Lemmas 33.2 (i), 33.3 and 34.1 (i) proved**; Lemma 33.4 (iii), Lemma 34.2 and Theorem 35.1 (ii) `sorry`; Lemma 33.4 (iv) is derived from (iii) |
-| 36–40 | Dual endpoint, generalized adjacency, `Ψ`, `A±`, `zᵢ` | Definitions 36.1, 37.1 formalized; **Lemma 38.1 (i) proved (restated)**; Lemma 37.1, Lemma 39.3, Lemma 39.4 and Theorem 40.1 `sorry` (Theorem 40.1 proved in the triangle-free and bipartite cases) |
+| 28–32 | First eigenspace, tridiagonal pairs, `R, F, L`, endpoint `i` | **Lemma 28.1, Theorem 29.1, Theorem 30.1, Lemma 30.1 for `e⁺ᵢ` and `g⁺ᵢ`, Corollary 30.1 (i), (iii), Lemma 31.1 and Lemma 32.1 proved** (29.1, 30.1 (i), (iii) and Corollary 30.1 with the `Q`-polynomial hypothesis; 28.1, 30.1 (ii) and 32.1 restated with explicit hypotheses) |
+| 33–35 | First subconstituent, endpoint one, `dim ≤ 5` | **Lemmas 33.2, 33.3, 33.4, 34.1 (i), 34.2 and Theorem 35.1 (ii) proved** (33.4, 34.2 and 35.1 (ii) with the `Q`-polynomial hypothesis) |
+| 36–40 | Dual endpoint, generalized adjacency, `Ψ`, `A±`, `zᵢ` | Definitions 36.1, 37.1 formalized; **Lemma 37.1 and Lemma 38.1 (i), (ii) proved** (with the `Q`-polynomial hypothesis); Lemma 39.3, Lemma 39.4 and Theorem 40.1 `sorry` (Theorem 40.1 proved in the triangle-free and bipartite cases) |
 
 A per-statement inventory is in [COVERAGE.md](COVERAGE.md); the plan for closing
-the 7 remaining `sorry`s is in [ROADMAP.md](ROADMAP.md).
+the 3 remaining `sorry`s is in [ROADMAP.md](ROADMAP.md).
 
 ## License
 

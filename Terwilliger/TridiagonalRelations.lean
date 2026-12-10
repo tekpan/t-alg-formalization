@@ -337,9 +337,9 @@ theorem rfl_relation_iii_transpose (β γ δ : ℂ)
     tridiag_norm
 
 
-/-! #### Lemma 30.2 consequences and Corollary 30.3 -/
+/-! #### Lemma 30.1 consequences and Corollary 30.1 -/
 
-/-- **Lemma 30.2** (numerator of `g⁺_i`): `c₃ = θ*_i - θ*_{i+1}` for `2 ≤ i`, `i + 1 ≤ D`. -/
+/-- **Lemma 30.1** (numerator of `g⁺_i`): `c₃ = θ*_i - θ*_{i+1}` for `2 ≤ i`, `i + 1 ≤ D`. -/
 theorem c3_eq (β : ℂ) (hβ : ∀ i : ℕ, i + 3 ≤ D → β * (Y.thetaNat (i + 1) - Y.thetaNat (i + 2))
       = Y.thetaNat i - Y.thetaNat (i + 1) + Y.thetaNat (i + 2) - Y.thetaNat (i + 3)) {i : ℕ} (hi : 2 ≤ i) (hiD : i + 1 ≤ D) :
     (Y.thetaNat i - Y.thetaNat (i - 2)) - (β + 1) * (Y.thetaNat i - Y.thetaNat (i - 1))
@@ -349,7 +349,7 @@ theorem c3_eq (β : ℂ) (hβ : ∀ i : ℕ, i + 3 ≤ D → β * (Y.thetaNat (i
     show i - 2 + 3 = i + 1 by omega] at h
   linear_combination h
 
-/-- **Lemma 30.2** (numerator of `e⁺_i`): `a₃ = θ*_i - θ*_{i+2}` for `1 ≤ i`, `i + 2 ≤ D`. -/
+/-- **Lemma 30.1** (numerator of `e⁺_i`): `a₃ = θ*_i - θ*_{i+2}` for `1 ≤ i`, `i + 2 ≤ D`. -/
 theorem a3_eq (β : ℂ) (hβ : ∀ i : ℕ, i + 3 ≤ D → β * (Y.thetaNat (i + 1) - Y.thetaNat (i + 2))
       = Y.thetaNat i - Y.thetaNat (i + 1) + Y.thetaNat (i + 2) - Y.thetaNat (i + 3)) {i : ℕ} (hi : 1 ≤ i) (hiD : i + 2 ≤ D) :
     (Y.thetaNat i - Y.thetaNat (i - 1)) - (β + 1) * (Y.thetaNat (i + 1) - Y.thetaNat i)
@@ -378,7 +378,7 @@ theorem a3_ne_zero (β : ℂ) (hβ : ∀ i : ℕ, i + 3 ≤ D → β * (Y.thetaN
   rw [a3_eq β hβ hi hiD]
   exact thetaNat_sub_ne_zero hθ (by omega) (by omega) hiD
 
-/-- **Corollary 30.3 (i)**, explicit form: for `j + 3 ≤ D`, with `c = θ*_{j+2} - θ*_j`,
+/-- **Corollary 30.1 (i)**, explicit form: for `j + 3 ≤ D`, with `c = θ*_{j+2} - θ*_j`,
 `c₁ = c - (β+1)(θ*_{j+1} - θ*_j)` and `e = θ*_{j+2} - θ*_{j+3} ≠ 0`,
 `F R² E*_j = e⁻¹ (-c RFR E*_j - c₁ R²F E*_j + γc R² E*_j)`. -/
 theorem flat_mul_raising_sq_eq (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G ^ 3 * Y.Astar - Y.Astar * adj (𝕜 := ℂ) G ^ 3
@@ -410,7 +410,7 @@ theorem flat_mul_raising_sq_eq (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G ^ 3 
     module
   rw [← h2, smul_smul, inv_mul_cancel₀ he, one_smul]
 
-/-- **Corollary 30.3 (i)** (notes' range `0 ≤ j ≤ D - 3`):
+/-- **Corollary 30.1 (i)** (notes' range `0 ≤ j ≤ D - 3`):
 `F R² E*_j ∈ Span(R F R E*_j, R² F E*_j, R² E*_j)`. -/
 theorem flat_mul_raising_sq_mem_span (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G ^ 3 * Y.Astar - Y.Astar * adj (𝕜 := ℂ) G ^ 3
       - (β + 1) • (adj (𝕜 := ℂ) G ^ 2 * Y.Astar * adj (𝕜 := ℂ) G
@@ -424,7 +424,7 @@ theorem flat_mul_raising_sq_mem_span (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) 
   rw [flat_mul_raising_sq_eq β γ δ hcub hβ hθ hj]
   tridiag_span
 
-/-- **Corollary 30.3 (iii)**, explicit form: for `j + 3 ≤ D`, with `c = θ*_{j+1} - θ*_j`,
+/-- **Corollary 30.1 (iii)**, explicit form: for `j + 3 ≤ D`, with `c = θ*_{j+1} - θ*_j`,
 `a₁ = c - (β+1)(θ*_j - θ*_{j-1})`, `a₂ = c - (β+1)(θ*_j - θ*_{j+1})` and
 `e = θ*_{j+1} - θ*_{j+3} ≠ 0`,
 `L R² E*_j = e⁻¹ (-a₁ R²L - a₂ RLR - c F²R + βc FRF - c RF² + γc FR + γc RF + δc R) E*_j`.
@@ -470,7 +470,7 @@ theorem lowering_mul_raising_sq_eq (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G 
     module
   rw [← h2, smul_smul, inv_mul_cancel₀ he, one_smul]
 
-/-- **Corollary 30.3 (iii)** (notes' range `0 ≤ j ≤ D - 3`):
+/-- **Corollary 30.1 (iii)** (notes' range `0 ≤ j ≤ D - 3`):
 `L R² E*_j ∈ Span(RLR E*_j, R²L E*_j, F²R E*_j, FRF E*_j, RF² E*_j, RF E*_j, FR E*_j, R E*_j)`. -/
 theorem lowering_mul_raising_sq_mem_span (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G ^ 3 * Y.Astar - Y.Astar * adj (𝕜 := ℂ) G ^ 3
       - (β + 1) • (adj (𝕜 := ℂ) G ^ 2 * Y.Astar * adj (𝕜 := ℂ) G

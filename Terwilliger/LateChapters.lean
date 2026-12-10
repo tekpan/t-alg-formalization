@@ -2084,7 +2084,8 @@ is enough, since `p(Ã)` is `E*₁`-sandwiched when `p(0) = 0`) bounds the dimen
 `J̃`, `E*₁` contribute at most one dimension each unless they are themselves polynomials in
 `Ã`.  Consequently `dim E*₁Span ≤ 5` follows from a degree-`5` annihilator of `Ã` together
 with `J̃, E*₁ ∈ ℂ[Ã]` (`e1starSpan_le_five_of_quartic_on_e1star`).  Neither input is formalised
-here; see the gap note on `dim_e1star_te1star_le_five` for what remains and why.
+here; the bound itself is proved with the `Q`-polynomial hypothesis as
+`QPolyData.finrank_e1TE1_le_five` (`Terwilliger/DimFive.lean`).
 
 Note that the notes' quartic route uses the `Q`-polynomial expression `E₁ = |X|⁻¹∑θ*_iA_i`
 (via Lemma 33.2 `eonemmstar`, Chapter 33); `DRGData` carries `θ*` as a bare function without
@@ -2285,57 +2286,12 @@ theorem e1starSpan_le_five_of_quartic_on_e1star (Y : DRGData G x D) {p : Polynom
   e1starSpan_le_five_of_quartic Y hp hdeg
     (aeval_tildeA_eq_zero_of_kills_e1star Y h0 hk) hJ hE
 
-/-- **Theorem 35.1 (ii).**  If `Γ` is thin with respect to `x` then `dim E*₁TE*₁ ≤ 5`,
-here in the equivalent compressed form `dim Span{Ãⁿ : n} ∪ {J̃, E*₁} ≤ 5`.
-
-NOT PROVED (partial progress).  What *is* proved here:
-
-* Claim 1, `E*₁ME*₁ = Span(J̃, E*₁, Ã)` — `subconst_one_boseMesner_span_eq`;
-* the linear algebra of the endgame — `pow_mem_span_of_aeval_eq_zero`,
-  `finrank_span_powers_le_of_aeval_eq_zero` (a nonzero polynomial of degree `d` annihilating
-  `Ã` bounds the span of the powers by `d`), `e1starSpan_eq_sup`
-  (`E*₁Span = ℂ[Ã] + ℂJ̃ + ℂE*₁`), `finrank_e1starSpan_le_of_annihilator` (bound
-  `deg p + 2`), `finrank_e1starSpan_le_of_annihilator_of_mem` (bound `deg p` once
-  `J̃, E*₁ ∈ ℂ[Ã]`), `aeval_tildeA_eq_sandwich` (a polynomial with zero constant term is
-  `E*₁`-sandwiched, so it is determined by its restriction to `E*₁V`) and
-  `aeval_tildeA_eq_zero_of_kills_e1star` / `e1starSpan_le_five_of_quartic_on_e1star`
-  (a degree-`5` polynomial with zero constant term that annihilates `Ã` **on `E*₁V`**,
-  together with `J̃, E*₁ ∈ ℂ[Ã]`, gives `≤ 5`).
-
-The two inputs that remain, and why each is out of reach of a bookkeeping proof:
-
-1. **the quartic of Theorem 35.1 (i).**  For a thin module `W` of endpoint `1` and
-   `0 ≠ v ∈ E*₁W` thinness forces `v⁺ᵢ = E*_iA_{i-1}v` and `v⁻ᵢ = E*_iA_{i+1}v` to be
-   linearly dependent (Lemma 34 `tv` (ii)), hence the Gram determinant
-   `Φᵢ(a₀(W)) = p⁺⁺(a₀(W))p⁻⁻(a₀(W)) - (p²_{i-1,i+1})²(a₀(W)+1)²` to vanish.  The
-   coefficients are entries of `E*₁A_{i-1}E*_iA_{i±1}E*₁`, i.e. three-point counts
-   `|Γ_{i-1}(y) ∩ Γ_i(x) ∩ Γ_{i-1}(z)|` with `∂(x,y) = ∂(x,z) = 1`, which are DRG
-   intersection numbers *only after* the product theorem `A_hA_j ∈ Span{A_0,…,A_D}`
-   (`boseMesner_eq_span_distMatrix` supplies the membership, but the `p^h_{ij}`-independence
-   of the entry counts has not been formalised).  This is the real content of the bound.
-2. **`J̃, E*₁ ∈ ℂ[Ã]`.**  `E*₁ ∈ ℂ[Ã]` holds iff `0 ∉ spec(Ã ∣ E*₁V)` and `J̃ ∈ ℂ[Ã]` iff the
-   Perron (= `a₁`-) eigenspace of the local graph at `x` is one-dimensional; numerically both
-   hold for all Johnson graphs `J(N,D)` (so the bound `5` is attained, e.g. by `J(7,3)`, whose
-   local graph is the rook graph `K_3 ⊠ K_4` with four distinct eigenvalues), but they are
-   not derivable from the present hypotheses.
-
-Numerical check (exact arithmetic over ℚ): for a DRG the restriction of `Ã` to `E*₁V` is
-the adjacency matrix `B` of the local graph at `x`, and `dim E*₁Span = 1 + dim(ℂ[B] + ℂJ_k)`
-(the `1` is the identity matrix `Ã⁰`, which is not `E*₁`-sandwiched); hence the goal `≤ 5` is
-*equivalent* to `B` having at most four distinct eigenvalues with `J_k ∈ ℂ[B]`.  For the
-Johnson graphs this holds with equality: `J(7,3)` has `dim E*₁Span = 5` while its local graph
-is the rook graph `K_3 ⊠ K_4`, whose eigenvalues are `6, 1, -2, -3`.
-
-Note: `DRGData` carries no `Q`-polynomial structure (`θ*` is a bare function), and
-lecture 35's quartic is derived through `E₁ = |X|⁻¹∑θ*_iA_i` and Lemma 33.2
-(`eonemmstar`, Chapter 33).  A completed proof of this statement therefore needs either the
-`Q`-polynomial hypotheses formalised in `DRGData`, or a `Q`-free derivation of the `≤ 4`
-eigenvalue bound for the local graph. -/
-theorem dim_e1star_te1star_le_five (hthin : ∀ W : Submodule ℂ (X → ℂ),
-    IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W → ThinModule G x W) :
-    Module.finrank ℂ (Submodule.span ℂ ((fun n : ℕ => (Y.tildeA) ^ n) '' Set.univ
-      ∪ ({Y.tildeJ, subconst (𝕜 := ℂ) G x 1} : Set (Matrix X X ℂ)))) ≤ 5 := by
-  sorry
+/-! **Theorem 35.1 (ii)** is proved, with the `Q`-polynomial hypothesis, as
+`QPolyData.finrank_e1TE1_le_five` (`dim E*₁T(x)E*₁ ≤ 5`) and
+`QPolyData.dim_e1star_te1star_le_five` in `Terwilliger/DimFive.lean`.  The earlier statement
+here took the powers `Ãⁿ` from `n = 0`, so its span contained the identity matrix `Ã⁰ = 1`,
+which is not in `E*₁T(x)E*₁`; the `QPolyData` version starts at `n = 1`.  The reduction lemmas
+above are no longer needed for the bound and are kept as they are. -/
 
 /-! ## Chapter 36: the dual endpoint -/
 
@@ -2370,112 +2326,26 @@ def IsGeneralizedAdjacencyFirstSubconst (Y : DRGData G x D) (B : Matrix X X ℂ)
     (∀ u v, B u v ≠ 0 → G.dist x u = 1 ∧ G.dist x v = 1) ∧
     B ∈ Algebra.adjoin ℂ ({Y.tildeA, Y.tildeJ} : Set (Matrix X X ℂ))
 
-/-- **Lemma 39.3** (`aplus-aminus`), restated.
+/-! **Lemma 39.3**, **Lemma 39.4** and **Theorem 40.1** are stated, with the `Q`-polynomial
+hypothesis, thinness at every vertex and Lemma 31.1's `R⁻¹`, as
+`QPolyData.aplus_aminus_generalized`, `QPolyData.tyx_eq_txy` and `QPolyData.zi_independent`
+in `Terwilliger/Lecture39.lean`, where each docstring says where the proof stops.  The earlier
+versions here lacked the `Q`-polynomial hypothesis, and the old Lemma 39.3 assumed
+`R⁻¹R = 1 - E*_D`, which fails as soon as `R` is not injective on `E*_{D-1}V`. -/
 
-A version whose conclusion applies the *global* Definition 37.1 to a matrix that lives on the
-first subconstituent is not what lecture 39 proves and is not provable:
-`E*₁(x)` is a subconstituent idempotent and does not lie in the Bose–Mesner algebra
-`Algebra.adjoin ℂ {A, J}` of a distance-regular graph of diameter `D ≥ 3`, so the third
-conjunct of that version fails.  The free parameters `Ψ` and `Rinv` must also be pinned down:
-`Ψ` is the specific constant `Ψ(x,y)` of lecture 39 and `Rinv` is the two-sided inverse of
-`R` with `Rinv ∈ T(x)` (Lemma 31.1), which is what the hypotheses below require (the
-`hRmem` conjunct).  Finally the statement carries the standing hypotheses (thin,
-`Q`-polynomial, `D ≥ 5`) of lectures 39–40.
-
-NOT PROVED — precise gap: the proof rests on Lemma 33.4 (`E*₁T(x)E*₁ = Span(J̃,E*₁,Ã,A⁺,A⁻)`,
-the statement `e1star_te1star_span`), on Lemma 38.2 (v)
-(`E*₁₂AE*₁₁δ⁺₁₁ = -Ψδ₁₂`, needs the Perron vector `δ` and the `δ^±_{ij}`, neither in the
-library) and on the identification `A⁺ŷ = δ⁺₁₁`; the support conditions then follow from
-`δ⁺₁₁ ∈ E*₁₁V`. -/
-theorem aplus_aminus_generalized (hthin : ∀ W : Submodule ℂ (X → ℂ),
-      IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W → ThinModule G x W)
-    (hD5 : 5 ≤ D) (Rinv : Matrix X X ℂ) (Ψ : ℂ)
-    (hR : Rinv * raising (𝕜 := ℂ) G x D = 1 - subconst (𝕜 := ℂ) G x D)
-    (hRmem : Rinv ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra) :
-    IsGeneralizedAdjacencyFirstSubconst Y
-        (Rinv * subconst (𝕜 := ℂ) G x 2 * distMatrix (𝕜 := ℂ) G 2
-          * subconst (𝕜 := ℂ) G x 1 - Ψ • subconst (𝕜 := ℂ) G x 1) ∧
-      IsGeneralizedAdjacencyFirstSubconst Y
-        (Y.tildeA * (Rinv * subconst (𝕜 := ℂ) G x 2 * distMatrix (𝕜 := ℂ) G 2
-            * subconst (𝕜 := ℂ) G x 1 - Ψ • subconst (𝕜 := ℂ) G x 1)
-          - (((aval G x 2 : ℂ) / (cval G x 2 : ℂ)) - Ψ) • subconst (𝕜 := ℂ) G x 1
-          + Ψ • (Y.tildeJ - Y.tildeA - subconst (𝕜 := ℂ) G x 1)) := by
-  sorry
-
-include Y in
-/-- **Lemma 39.4** (`tyx-equals-txy`).  If `∂(x,y) = 1` then `T(y)x̂ = T(x)ŷ`.
-
-The original printing of the notes reads `T(y)ŷ = T(x)ŷ`; the polished notes correct it to
-`T(y)x̂ = T(x)ŷ`, which is what the proof there establishes (`T(x)ŷ = M·Span(δ₀₁, δ₁₀, δ₁₁,
-δ⁺₁₁, δ⁻₁₁)`, an expression symmetric in `x` and `y`).  This statement follows the polished
-notes.  The misprinted form fails without further hypotheses already for the star `K_{1,2}`
-with `x` a leaf and `y` the centre: `T(x)ŷ = ℂ³` while `T(y)ŷ` is `2`-dimensional.
-
-Hypotheses: the `DRGData` bundle `Y` (connected, distance-regular, diameter exactly `D`),
-thinness at *every* vertex and `5 ≤ D`, which are the standing hypotheses of Lectures 39–40
-that the library can state; `DRGData` carries no `Q`-polynomial field.
-
-NOT PROVED — precise gap: the notes' proof is
-`T(x)ŷ = M(E*₀+E*₁)T(x)E*₁ŷ = M·Span(J̃,E*₁,Ã,A⁺,A⁻)ŷ`, symmetric in `x` and `y`; it needs
-Lemma 33.4 (iii) and Lemma 39.3 above, neither of which is proved in the library, plus the
-`M`-action bookkeeping (`T(x) = M(E*₀+E*₁) + M(E*₀+E*₁)T(x)E*₁`-type identities). -/
-theorem tyx_eq_txy {y : X} (hy : G.Adj x y)
-    (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
-      IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
-    (hD5 : 5 ≤ D) :
-    cyclicModule G y (Pi.single x 1) = cyclicModule G x (Pi.single y 1) := by
-  sorry
 
 /-! ## Chapter 40: the constants `zᵢ` -/
 
-include Y in
-/-- **Theorem 40.1**, restated.
-
-Thinness only at the fixed base vertex `x` is not enough, since the conclusion compares
-two *arbitrary* configurations `(x',y',z')`, `(x'',y'',z'')` which are not tied to `x` at all;
-thinness at one vertex cannot control the count at another.  The statement also needs the upper
-bound `i ≤ D` (the notes' `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` is only defined for `i ≤ D`)
-and the `Q`-polynomial hypothesis.  It is stated here with thinness at every vertex, `5 ≤ D`
-and `i ≤ D`.
-
-For a thin `Q`-polynomial distance-regular graph of diameter `D ≥ 5`, the number
-`zᵢ = #{w | w ∼ x, w ∼ y, ∂(z,w) = i-1}` is independent of `x, y, z` subject to
-`∂(x,y) = 1`, `∂(y,z) = i-1`, `∂(x,z) = i`.
-
-NOT PROVED — precise gap: the notes' proof identifies `zᵢ(x,y,z)` with the `(z,x)`-entry of
-`Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` (an entry-vs-cardinality computation), concludes that it
-is determined by the intersection numbers and by `Ψ(x,y)`, and then uses the independence of
-`Ψ` from the edge (Lemma 39.2: a case analysis on `∂(y,z) ∈ {1,2}` plus the existence of a
-vertex `w` with `∂(w,y) = ∂(w,z) = 2`).  Neither Lemma 38.2/39.2 nor the count-to-entry
-identification is in the library.
-
-Proved so far: `ziDelta_apply` below proves the entry-vs-count identification
-`(Δ)_{zx} = zᵢ(x,y,z)`; `zi_count_split` gives the level dichotomy `zᵢ = a₁ - #{∂(z,·)=i}`;
-`zi_independent_of_triangleFree`/`_of_bipartite` prove 40.4 in the triangle-free case;
-`ziDelta_entry_eq_entry` reduces the general case to constancy of the `(z,x)`-entry of `Δ`; and
-`e1star_te1star_entry_symm` (Lemma 33.4 (iv), from `e1star_te1star_span`) is the input Lemma 39.2
-uses.  The gap that remains is (a) `(Δ)_{zx}` determined by the intersection numbers and `Ψ(x,y)`
-plus (b) `Ψ` edge-independent (Lemma 39.2) — both need the `δ^±`/`A^±` machinery of lectures 38-39.
--/
-theorem zi_independent (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
-      IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
-    (hD5 : 5 ≤ D)
-    (i : ℕ) (hi : 2 ≤ i) (hiD : i ≤ D) (x' y' z' x'' y'' z'' : X)
-    (hx'y' : G.Adj x' y') (hy'z' : G.dist y' z' = i - 1) (hx'z' : G.dist x' z' = i)
-    (hx''y'' : G.Adj x'' y'') (hy''z'' : G.dist y'' z'' = i - 1) (hx''z'' : G.dist x'' z'' = i) :
-    (Finset.univ.filter fun w => G.Adj x' w ∧ G.Adj y' w ∧ G.dist z' w = i - 1).card =
-      (Finset.univ.filter fun w => G.Adj x'' w ∧ G.Adj y'' w ∧ G.dist z'' w = i - 1).card := by
-  sorry
 /-! ### Chapter 40, supporting calculus for `zi_independent`
 
-Lecture 40 proves 40.4 by identifying `zᵢ(x,y,z)` with the `(z,x)`-entry of the matrix
+Lecture 40 proves Theorem 40.1 by identifying `zᵢ(x,y,z)` with the `(z,x)`-entry of the matrix
 `Δ = E*_{i-1}(y)A_{i-1}E*_1(y)AE*_1(y)` (`ziDelta` below) and then reading off that this entry
 is determined by the intersection numbers together with `Ψ(x,y)`.  The first half — the
 entry-vs-count identification — is a purely combinatorial matrix-entry computation and is
 carried out here in full (`ziDelta_apply`).  The second half needs the `δ^±`/`Ψ` machinery of
-lectures 38–39 and is not available in this library yet; see the gap note on `zi_independent`.
+lectures 38–39 and is not available in this library yet; see the gap note on `QPolyData.zi_independent` (`Terwilliger/Lecture39.lean`).
 
-`zi_count_split` is the other half of the combinatorial picture: in the configuration of 40.4
+`zi_count_split` is the other half of the combinatorial picture: in the configuration of Theorem 40.1
 every common neighbour of `x` and `y` is at distance `i - 1` or `i` from `z`, so `zᵢ` is
 `a₁ = |{w ∼ x, w ∼ y}|` minus the common neighbours at distance `i`.  This shows exactly where
 the Q-polynomial hypothesis has to enter: the `2 × 3` table of the neighbours of `y` classified
@@ -2527,7 +2397,7 @@ theorem ziDelta_apply {G : SimpleGraph X} {x y z : X} {i : ℕ}
           rw [SimpleGraph.adj_comm, SimpleGraph.dist_eq_one_iff_adj]
         rw [hf]
 
-/-- **Chapter 40, the level dichotomy.**  In the configuration of 40.4 every common neighbour
+/-- **Chapter 40, the level dichotomy.**  In the configuration of Theorem 40.1 every common neighbour
 `w` of `x` and `y` satisfies `∂(z,w) ∈ {i-1, i}`. -/
 theorem zi_dist_dichotomy {G : SimpleGraph X} (hG : G.Connected) {x y z w : X} {i : ℕ}
     (hi : 2 ≤ i) (hxy : G.Adj x y) (hxw : G.Adj x w) (hyw : G.Adj y w)
@@ -2548,7 +2418,7 @@ theorem zi_dist_dichotomy {G : SimpleGraph X} (hG : G.Connected) {x y z w : X} {
   have h3 : G.dist z x ≤ G.dist z w + G.dist w x := hG.dist_triangle
   omega
 
-/-- **Chapter 40: `zᵢ` is `a₁` minus the distance-`i` count.**  In the configuration of 40.4
+/-- **Chapter 40: `zᵢ` is `a₁` minus the distance-`i` count.**  In the configuration of Theorem 40.1
 the common neighbours of `x` and `y` split into those at distance `i - 1` (the count `zᵢ`) and
 those at distance `i`.  The latter is the single parameter that distance-regularity alone leaves
 free. -/
@@ -2583,7 +2453,7 @@ theorem triangleFree_of_isBipartite {G : SimpleGraph X} (h : G.IsBipartite) :
   have key : ∀ p q r : Fin 2, p ≠ q → p ≠ r → q ≠ r → False := by decide
   exact fun a b c hab hac hbc => key (f a) (f b) (f c) (hf hab) (hf hac) (hf hbc)
 
-/-- In a triangle-free graph the count `zᵢ` of 40.4 vanishes. -/
+/-- In a triangle-free graph the count `zᵢ` of Theorem 40.1 vanishes. -/
 theorem zi_count_eq_zero_of_triangleFree {G : SimpleGraph X} {x y z : X} {i : ℕ}
     (hxy : G.Adj x y)
     (htri : ∀ a b c : X, G.Adj a b → G.Adj a c → G.Adj b c → False) :
@@ -2594,7 +2464,7 @@ theorem zi_count_eq_zero_of_triangleFree {G : SimpleGraph X} {x y z : X} {i : �
 
 /-- **Theorem 40.1 in the triangle-free case** — in particular for every bipartite
 distance-regular graph (hypercubes, incidence graphs, …).  Both counts vanish, so the conclusion
-of `zi_independent` holds; the remaining content of 40.4 is therefore concentrated in graphs that
+of `QPolyData.zi_independent` holds; the remaining content of Theorem 40.1 is therefore concentrated in graphs that
 contain triangles, where the Q-polynomial structure (through the kite numbers) is what forces the
 count to be constant. -/
 theorem zi_independent_of_triangleFree {G : SimpleGraph X}
@@ -2615,8 +2485,8 @@ theorem zi_independent_of_bipartite {G : SimpleGraph X} (hb : G.IsBipartite)
   zi_independent_of_triangleFree (triangleFree_of_isBipartite hb) i x' y' z' x'' y'' z''
     hx'y' hx''y''
 
-/-- **40.4 restated as a statement about `Δ`**: by `ziDelta_apply` the whole content of
-`zi_independent` is that the `(z,x)`-entry of `ziDelta G y i` does not depend on the
+/-- **Theorem 40.1 restated as a statement about `Δ`**: by `ziDelta_apply` the whole content of
+`QPolyData.zi_independent` is that the `(z,x)`-entry of `ziDelta G y i` does not depend on the
 configuration. -/
 theorem ziDelta_entry_eq_entry {G : SimpleGraph X} {x' y' z' x'' y'' z'' : X} {i : ℕ}
     (hx'y' : G.Adj x' y') (hy'z' : G.dist y' z' = i - 1)
@@ -7874,8 +7744,8 @@ conjunct of `IsGeneralizedAdjacencyFirstSubconst` for `A⁺`.
 
 The hypothesis `hblock` is the level-`2` case of Lemma 31.1 (ii)
 (`R⁻¹(E*_iV) ⊆ E*_{i-1}V`, i.e. `R⁻¹` lowers the `x`-level by exactly one).  It is
-**not** implied by the one-sided inverse identity `Rinv * R = 1 - E*_D` among the
-hypotheses of `aplus_aminus_generalized`, so it is an extra input. -/
+**not** implied by the one-sided inverse identity `Rinv * R = 1 - E*_D` that an earlier
+version of Lemma 39.3 assumed, so it is an extra input. -/
 theorem aplus_subconst_sandwich {G : SimpleGraph X} {x : X} {Rinv : Matrix X X ℂ} (Ψ : ℂ)
     (hblock : Rinv = subconst (𝕜 := ℂ) G x 1 * Rinv * subconst (𝕜 := ℂ) G x 2) :
     subconst (𝕜 := ℂ) G x 1
@@ -8429,7 +8299,7 @@ theorem subconst_two_mulVec_subconstij_one_two (G : SimpleGraph X) (x y : X) (w 
 
 set_option maxHeartbeats 400000 in
 /-- **Conjunct (ii) of Lemma 39.3 for `A⁺`, modulo two inputs missing from the hypotheses
-of `aplus_aminus_generalized`.**
+of the earlier version of Lemma 39.3.**
 
 With `y ∼ x`, `Ψ : ℂ`, `R⁻¹` satisfying the block structure of Lemma 31.1 (ii) (`hblock`)
 and the companion inverse identity `raising * Rinv = 1 - E*₀` (`hR'`), and with `R(y)`

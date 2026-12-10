@@ -27,6 +27,9 @@ import Terwilliger.EndpointOne
 import Terwilliger.CubicRelation
 import Terwilliger.TridiagonalRelations
 import Terwilliger.ThinCondition
+import Terwilliger.DimFive
+import Terwilliger.Injection38
+import Terwilliger.Lecture39
 
 /-!
 # Terwilliger Algebra
@@ -89,8 +92,12 @@ The library, in the order of the notes:
 * `Terwilliger.FirstSubconstituent` — Chapter 33: Lemma 33.4 (iii), (iv).
 * `Terwilliger.EndpointOne` — Chapter 34: Lemma 34.2 (`Tv` for an `Ã`-eigenvector `v`).
 * `Terwilliger.CubicRelation` — Chapter 29: Theorem 29.1, the cubic relation.
-* `Terwilliger.TridiagonalRelations` — Chapter 30: Theorem 30.1 (i), (iii), Lemma 30.2 and
-  Corollary 30.3 (i), (iii).
+* `Terwilliger.TridiagonalRelations` — Chapter 30: Theorem 30.1 (i), (iii), Lemma 30.1 and
+  Corollary 30.1 (i), (iii).
 * `Terwilliger.ThinCondition` — Chapter 37: Lemma 37.1.
+* `Terwilliger.DimFive` — Chapter 35: Theorem 35.1 (ii), `dim E*₁TE*₁ ≤ 5`.
+* `Terwilliger.Injection38` — Chapter 38: Lemma 38.1 (i), (ii).
+* `Terwilliger.Lecture39` — Chapters 39–40: Lemma 39.3, Lemma 39.4 and Theorem 40.1,
+  stated with the `Q`-polynomial hypothesis (`sorry`).
 -/
 

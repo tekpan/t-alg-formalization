@@ -2,38 +2,33 @@
 
 The lecture note has 40 chapters and 133 labelled environments.  Every chapter is
 represented in this library: all definitions are formalized and every labelled
-result has a Lean statement.  **7 statements are `sorry`**, all in
-`LateChapters.lean` (Chapters 33–40).  This file says where they are, what each
-one still needs, and what else in the notes is not yet formalized.  Numbers are
-those of the rendered notes, followed by the label in the source; see
+result has a Lean statement.  **3 statements are `sorry`**, all in
+`Lecture39.lean` (Lemma 39.3, Lemma 39.4 and Theorem 40.1).  This file says what
+each one still needs, and what else in the notes is not yet formalized.  Numbers
+are those of the rendered notes, followed by the label in the source; see
 [COVERAGE.md](COVERAGE.md).
 
-## The 7 remaining `sorry`s
+## The `Q`-polynomial hypothesis
 
-Each of them is restated so that it is not refuted by a small example, and its
-docstring names the missing input.  One structural point is shared by all of them:
-`DRGData` has no field saying that the ordering of the primitive idempotents is
-`Q`-polynomial, so where the notes assume it, the statements take the hypothesis
-`hθ : Function.Injective Y.thetaStar` (or an explicit `Q`-polynomial hypothesis)
-instead.
+From Chapter 33 on the notes assume that `Γ` is `Q`-polynomial.  `DRGData` carries
+the dual eigenvalues `θ*` as a bare function, so this is the separate structure
+`QPolyData Y` (`QPolynomial.lean`): the primitive idempotents in a `Q`-polynomial
+ordering, `|X|E₁ = ∑θ*ᵢAᵢ`, and the Krein condition
+`q^1_{ij} = 0` for `|i - j| > 1`.  Every result of Chapters 33–40 that the notes prove
+under this hypothesis is stated with `(Q : QPolyData Y)`.
+
+## The 3 remaining `sorry`s
+
+They are stated under the standing hypotheses of Lectures 38–40: `QPolyData`, thinness
+with respect to every vertex, and `5 ≤ D`.  Each docstring says where the proof stops.
 
 | Statement | Status |
 | --- | --- |
-| `e1star_te1star_span`, Lemma 33.4 (`e1starte1star`) (iii) | reduced to `e1star_te1star_span_of_adjoin`, and that in turn to a single right-`A`-closure input; Lemma 33.2 (`eonemmstar`) (i), which it needs, is proved, and the primitive idempotents it needs are in the library (`drg_idempotent_basis`) |
-| `module_of_endpoint_one`, Lemma 34.2 (`tv`) | the `Ã` identity, the `v⁻` lemmas and the `M`-half of Lemma 34.1 (`mvplusmstarvstar`) (v) are proved; what remains is a single `cyclicModule`-stability input |
-| `dim_e1star_te1star_le_five`, Theorem 35.1 (`dim5`) (ii) | Claim 1 of the proof (`E*₁ME*₁ = Span(J̃, E*₁, Ã)`), the `p^h_{ij}` calculus and the reduction to four structure coefficients are proved; the case split at the end of the proof remains |
-| `thin_of_dim_two_eq_one`, Lemma 37.1 (`1-thin-condition`) | restated with the `Q`-polynomial hypothesis and `dim E*₁W = 1` explicit; without them it is refuted by a 7-vertex example (`thin_of_dim_two_eq_one_draft_false`); the gap is Corollary 30.1 (`fr2lr2r2l`) (i), (iii) |
-| `aplus_aminus_generalized`, Lemma 39.3 (`aplus-aminus`) | restated around `IsGeneralizedAdjacencyFirstSubconst`; the generating set in the membership conjunct is `{Ã, J̃, E*₁}`, because `E*₁ ∉ adjoin{Ã, J̃}` (proved); the two-vertex `E*_{ij}` calculus, the `S₁(x)×S₁(x)` support of `A±` and the reduction of (ii) to two explicit inputs are proved |
-| `tyx_eq_txy`, Lemma 39.4 (`tyx-equals-txy`) | stated as in the polished notes, `T(y)x̂ = T(x)ŷ`, with thinness at every vertex and `5 ≤ D`; the proof needs Lemma 33.4 (iii), Theorem 35.1 (ii), Lemma 39.3 and Lemmas 39.1, 39.2 (`δ^±`, `Ψ`) |
-| `zi_independent`, Theorem 40.1 (`zi`) | proved for triangle-free (in particular bipartite) graphs; in general reduced to constancy of one entry of `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` (`ziDelta_apply`); the gap is Lemma 39.2 (`psi`) |
+| `QPolyData.aplus_aminus_generalized`, Lemma 39.3 (`aplus-aminus`) | `R⁻¹` is the partial inverse of Lemma 31.1 (it kills `ker L` and inverts `R` on `RLV`), and the conclusion is that some `Ψ` makes `A⁺` and `A⁻` zero-diagonal generalized adjacency matrices of `S₁(x)`.  The inputs it needs are proved: Lemma 33.4, Theorem 35.1 (ii) and Lemma 38.1 (i), (ii).  What is missing is the `δ⁺` calculus of Lectures 38–39: Lemma 38.2, Lemma 39.1 and Lemma 39.2 (constancy of `Ψ`), together with `R⁻¹δ₂₂` being a preimage of `δ₂₂` under `R` |
+| `QPolyData.tyx_eq_txy`, Lemma 39.4 (`tyx-equals-txy`) | the notes' proof uses the "Fact" `E*₁TE*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)`, which they state without proof; only `dim E*₁TE*₁ ≤ 5` is proved, in the notes and here.  The Fact says that `A⁺` and `A⁻` separate the at most four eigenvalues of `Ã` on `E*₁V ∩ 𝟙^⊥`, and no argument for it is given |
+| `QPolyData.zi_independent`, Theorem 40.1 (`zi`) | proved for triangle-free (in particular bipartite) graphs; in general reduced to constancy of one entry of `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` (`ziDelta_apply`).  The notes read that entry off Lemma 39.4, and mark Lemma 40.2's nonsingularity claim "not completed" |
 
-Two further theorems are proved from Lemma 33.4 (iii) and so inherit its `sorry`:
-`e1star_te1star_transpose` and `e1star_te1star_entry_symm` (Lemma 33.4 (iv)).  No other
-theorem depends on a `sorry` (checked with `Lean.collectAxioms` over all 1238 theorems
-of the library), and the library declares no axioms.
-
-A natural order is the order of the book: 33.4 (iii), then 34.2 and 35.1 (ii),
-then Corollary 30.1 (i), (iii) and 37.1, then 39.1–39.3, 39.4 and 40.1.
+No other theorem depends on a `sorry`, and the library declares no axioms.
 
 ## Results not yet formalized
 
