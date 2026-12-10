@@ -560,7 +560,7 @@ theorem up_nonvanishing
     have hle := hUk r hj
     rw [hbot] at hle
     exact hend.1 (le_bot_iff.1 hle)
-  have hUeq : U = W := hirr.2 U hUW (isStable_of_generators hAU hEU) hUne
+  have hUeq : U = W := hirr.2.2 U hUW (isStable_of_generators hAU hEU) hUne
   have hUKer : U ≤ LinearMap.ker (subconst (𝕜 := ℂ) G x (r + d)).mulVecLin := by
     rw [hU]
     refine Finset.sup_le (fun k hk v hv => ?_)
@@ -724,7 +724,7 @@ theorem thinSpan_eq_top
     (ha : HasThinA G x W r a) (hx : HasThinX G x W r xs) {D : ℕ} (hD : ∀ y, G.dist x y ≤ D)
     (hw₀ : w₀ ∈ subconstImage (𝕜 := ℂ) G x r W) (hw₀ne : w₀ ≠ 0) :
     thinSpan G x r d w₀ = W :=
-  hirr.2 _ (thinSpan_le (d := d) hstable hw₀)
+  hirr.2.2 _ (thinSpan_le (d := d) hstable hw₀)
     (thinSpan_stable hstable hend hdiam ha hx hD hw₀)
     (thinSpan_ne_bot (d := d) hstable hw₀ hw₀ne)
 

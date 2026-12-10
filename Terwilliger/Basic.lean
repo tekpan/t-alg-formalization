@@ -253,7 +253,7 @@ theorem isStable_sup {T : Subalgebra 𝕜 (Matrix X X 𝕜)} {W W' : Submodule �
 /-- An irreducible `T`-module: a nonzero `T`-stable subspace with no proper nonzero
 `T`-stable subspace (Definition 1.7). -/
 def IsIrreducible (T : Subalgebra 𝕜 (Matrix X X 𝕜)) (W : Submodule 𝕜 (X → 𝕜)) : Prop :=
-  W ≠ ⊥ ∧ ∀ U : Submodule 𝕜 (X → 𝕜), U ≤ W → IsStable T U → U ≠ ⊥ → U = W
+  IsStable T W ∧ W ≠ ⊥ ∧ ∀ U : Submodule 𝕜 (X → 𝕜), U ≤ W → IsStable T U → U ≠ ⊥ → U = W
 
 /-- The orthogonal complement of a subspace of the standard module, with respect
 to the Hermitian form `⟨w, v⟩ = ∑ w̄ᵢ vᵢ`. -/
@@ -470,7 +470,7 @@ theorem cr_exists_irreducible_submodule {T : Subalgebra 𝕜 (Matrix X X 𝕜)}
     · have hno : ∃ U : Submodule 𝕜 (X → 𝕜), U ≤ Z ∧ IsStable T U ∧ U ≠ ⊥ ∧ U ≠ Z := by
         by_contra hcon
         push Not at hcon
-        exact hirr ⟨hZne, fun U hU hUstab hUne => hcon U hU hUstab hUne⟩
+        exact hirr ⟨hZstab, hZne, fun U hU hUstab hUne => hcon U hU hUstab hUne⟩
       obtain ⟨U, hUZ, hUstab, hUne, hUZne⟩ := hno
       have hUlt : U < Z := lt_of_le_of_ne hUZ hUZne
       have hlt : Module.finrank 𝕜 ↥U < Module.finrank 𝕜 ↥Z :=
@@ -538,7 +538,7 @@ theorem cr_orth_decomp_aux {T : Subalgebra 𝕜 (Matrix X X 𝕜)} (hstar : ∀ 
         exact (Submodule.mem_inf.mp (hZW ▸ hU₀W hu)).2
       have hle2 : U₀ ≤ U₀ ⊓ orthCompl U₀ := fun u hu => Submodule.mem_inf.mpr ⟨hu, hle hu⟩
       rw [cr_inf_orthCompl_eq_bot] at hle2
-      exact hU₀irr.1 (le_bot_iff.mp hle2)
+      exact hU₀irr.2.1 (le_bot_iff.mp hle2)
     have hZfr : Module.finrank 𝕜 ↥Z ≤ n := by
       have := Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hZle hZne)
       omega

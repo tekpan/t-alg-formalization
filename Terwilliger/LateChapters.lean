@@ -284,7 +284,7 @@ theorem le_irredSpan_of_isStable :
         ∃ U : Submodule ℂ (X → ℂ), U ≤ Z ∧
           IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra U ∧ U ≠ ⊥ ∧ U ≠ Z := by
         by_contra h
-        refine hirr ⟨hbot, fun U hUZ hUstab hUne => ?_⟩
+        refine hirr ⟨hZ, hbot, fun U hUZ hUstab hUne => ?_⟩
         by_contra hUZne
         exact h ⟨U, hUZ, hUstab, hUne, hUZne⟩
       have hUfin : Module.finrank ℂ ↥U < Module.finrank ℂ ↥Z :=
@@ -318,7 +318,7 @@ theorem exists_isEndpoint_of_irreducible {G : SimpleGraph X} {x : X}
     {W : Submodule ℂ (X → ℂ)}
     (hW : IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W) :
     ∃ r : ℕ, IsEndpoint G x W r := by
-  obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW.1
+  obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW.2.1
   set D : ℕ := Finset.univ.sup (fun y : X => G.dist x y) with hDdef
   have hD : ∀ y, G.dist x y ≤ D := fun y => Finset.le_sup (Finset.mem_univ y)
   have hex : ∃ k, subconstImage (𝕜 := ℂ) G x k W ≠ ⊥ := by
@@ -1411,7 +1411,8 @@ set `d := d₀ + 1` and `i := d₀`, and pick `0 ≠ v ∈ E*_{r+d₀}(x)W`.  Th
 matrix `R⁻¹`.
 The notes' lemma assumes `W` thin with endpoint `r` and diameter `d`; the correct
 statement therefore carries `hthin : ThinModule` and `hdiam : IsDiameter`, plus
-`hstable` (`IsIrreducible` alone does not assert that `W` is a `T(x)`-module) and
+`hstable` (now redundant, since `IsIrreducible` includes stability; kept for
+compatibility) and
 a bound `hD : ∀ y, ∂(x,y) ≤ D` (otherwise `R` is not the sum over `i < D` and the
 claim `Rv = 0` at the endpoint `i = d` fails for trivial reasons; in the
 `DRGData` framing `hD` is `Y.diam`).
@@ -1489,13 +1490,9 @@ theorem iSup_endpointSpace : ⨆ i : ℕ, Y.endpointSpace i = ⊤ := by
 
 /-! ## Chapter 33: the algebra on the first subconstituent -/
 
-/-- **Lemma 33.4 (iii).**  `E*₁TE*₁ = Span(J̃, E*₁, Ã, Ã², …)`. -/
-theorem e1star_te1star_span :
-    (∀ a ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra,
-      subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1 ∈
-        Submodule.span ℂ ((fun n : ℕ => (Y.tildeA) ^ n) '' Set.univ
-          ∪ ({Y.tildeJ, subconst (𝕜 := ℂ) G x 1} : Set (Matrix X X ℂ)))) := by
-  sorry
+/-! **Lemma 33.4 (iii)** (`E*₁TE*₁ = Span(J̃, E*₁, Ã, Ã², …)`) is proved, with the
+`Q`-polynomial hypothesis, as `QPolyData.e1star_te1star_span` in
+`Terwilliger/FirstSubconstituent.lean`. -/
 
 
 /-! ### Lemma 33.3: the identities used in the proof of 33.4 (iii)
@@ -1785,17 +1782,10 @@ theorem e1star_te1star_span_of_adjoin {y : X} (hy : G.Adj x y)
   fun a ha => adjoin_tildeJ_tildeA_e1star_le_e1starSpan Y hy (h a ha)
 /-! ## Chapter 34: modules of endpoint one -/
 
-/-- **Lemma 34.2.**  For `0 ≠ v ∈ (E*₁V)_new` an eigenvector of `Ã`, the module
-`Tv` is irreducible, has `dim E*₁Tv = 1` and `dim E*_iTv ≤ 2` for
-`2 ≤ i ≤ D - 1`. -/
-theorem module_of_endpoint_one {v : X → ℂ} (hv : v ≠ 0)
-    (hvnew : v ∈ Y.newSubconst 1) (a : ℂ) (hva : Y.tildeA *ᵥ v = a • v) :
-    ∃ W : Submodule ℂ (X → ℂ),
-      IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W ∧ v ∈ W ∧
-      Module.finrank ℂ (subconstImage (𝕜 := ℂ) G x 1 W) = 1 ∧
-      ∀ i : ℕ, 2 ≤ i → i ≤ D - 1 →
-        Module.finrank ℂ (subconstImage (𝕜 := ℂ) G x i W) ≤ 2 := by
-  sorry
+/-! **Lemma 34.2** is proved, with the `Q`-polynomial hypothesis, as
+`QPolyData.cyclicModule_of_endpoint_one` in `Terwilliger/EndpointOne.lean`: for
+`0 ≠ v ∈ E*₁V` orthogonal to `1` and an eigenvector of `Ã`, `Tv` is irreducible, has
+`dim E*₁Tv = 1` and `dim E*_iTv ≤ 2` for `i ≥ 2`. -/
 
 /-! ## Chapter 35: `dim E*₁TE*₁ ≤ 5` -/
 
@@ -2362,31 +2352,10 @@ def IsGeneralizedAdjacency (G : SimpleGraph X) (B : Matrix X X ℂ) : Prop :=
   B ≠ 0 ∧ (∀ u v, B u v ≠ 0 → G.Adj u v ∨ u = v) ∧
     B ∈ Algebra.adjoin ℂ ({adj (𝕜 := ℂ) G, allOnes (𝕜 := ℂ)} : Set (Matrix X X ℂ))
 
-/-- **Lemma 37.1**, restated.  The context-free form (irreducible,
-endpoint `1`, `dim E*₂W = 1` ⇒ thin) is FALSE, machine-checked:
-`thin_of_dim_two_eq_one_draft_false` at the end of this file exhibits a `T(0)`-module
-on a 7-vertex graph, irreducible of endpoint `1` with `dim E*₁W = 2` and
-`dim E*₂W = 1`, that is not thin.  The lecture-37 statement
-(Lemma `1-thin-condition`) assumes `Γ`
-distance-regular of diameter `D ≥ 3` and `Q`-polynomial; its proof derives
-`dim E*₁W = 1` from Lemma `tv` (lecture 34) and runs the Chapter-30 induction
-(Corollary `fr2lr2r2l` (i), (iii)).  The restatement below takes the lecture's
-context — the `DRGData` record carries `3 ≤ D` (field `hD`), and
-`hθ : Function.Injective Y.thetaStar` is the `Q`-polynomial hypothesis, this file's
-standing idiom — and surfaces the one input the library cannot yet supply:
-`h1 : dim E*₁W = 1`, Lemma `tv`'s output, exactly what the counterexample violates.
-NOT PROVED — the remaining gap: the induction needs the transposed Chapter-30
-relations (Corollary `fr2lr2r2l` (i)/(iii): `g⁺R²F + RFR + g⁻FR² - γR² = 0` and the
-level calculus of `L`), which the library does not contain yet; the file carries
-Theorem 30.1 (ii) only. -/
-theorem thin_of_dim_two_eq_one (hθ : Function.Injective Y.thetaStar)
-    {W : Submodule ℂ (X → ℂ)}
-    (hW : IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
-    (hend : IsEndpoint G x W 1)
-    (h1 : Module.finrank ℂ (subconstImage (𝕜 := ℂ) G x 1 W) = 1)
-    (h2 : Module.finrank ℂ (subconstImage (𝕜 := ℂ) G x 2 W) = 1) :
-    ThinModule G x W := by
-  sorry
+/-! **Lemma 37.1** is proved, with the `Q`-polynomial hypothesis, as
+`QPolyData.thin_of_dim_two_eq_one` in `Terwilliger/ThinCondition.lean`.  The context-free
+form (no distance-regularity, no `Q`-polynomial structure) is false:
+`thin_of_dim_two_eq_one_draft_false` at the end of this file. -/
 
 
 /-! ## Chapter 39: `A⁺` and `A⁻` -/
@@ -2665,8 +2634,8 @@ proof is one line: "`Ã`, `J̃` are symmetric commuting matrices".  The shape in
 uses it is `Δ_{yz} = Δ_{zy}` for `Δ = ÃR⁻¹E*₂A₂E*₁ ∈ E*₁T(x)E*₁` and `y, z ∈ S₁(x)`, i.e. every
 element of `E*₁T(x)E*₁` has *symmetric entries*.  That follows from 33.4 (iii) — the spanning set
 `{J̃, E*₁, Ã, Ã², …}` consists of symmetric matrices, and symmetric matrices are closed under
-addition and under multiplication by arbitrary complex scalars — so it is proved here, modulo the
-statement `e1star_te1star_span` of (iii), which is not yet proved. -/
+addition and under multiplication by arbitrary complex scalars — so it is proved in `Terwilliger/FirstSubconstituent.lean` from
+`QPolyData.e1star_te1star_span`. -/
 
 /-- The all-ones matrix is symmetric. -/
 theorem allOnes_transpose : (allOnes (𝕜 := ℂ) : Matrix X X ℂ)ᵀ = allOnes := by
@@ -2696,28 +2665,8 @@ theorem transpose_eq_self_of_mem_span {S : Set (Matrix X X ℂ)} (hS : ∀ M ∈
   | add a b _ _ ha hb => rw [Matrix.transpose_add, ha, hb]
   | smul c a _ ha => rw [Matrix.transpose_smul, ha]
 
-/-- **Lemma 33.4 (iv)**, matrix form: every element of `E*₁T(x)E*₁` is a symmetric matrix.
-Its only input is Lemma 33.4 (iii) (`e1star_te1star_span`). -/
-theorem e1star_te1star_transpose (Y : DRGData G x D) {a : Matrix X X ℂ}
-    (ha : a ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra) :
-    (subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1)ᵀ
-      = subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1 := by
-  refine transpose_eq_self_of_mem_span ?_ (e1star_te1star_span Y a ha)
-  rintro M (hM | hM)
-  · obtain ⟨n, -, hn⟩ := hM
-    rw [← hn, Matrix.transpose_pow, tildeA_transpose]
-  · rcases hM with rfl | rfl
-    · exact tildeJ_transpose Y
-    · exact subconst_transpose G x 1
-
-/-- **Lemma 33.4 (iv)**, entry form — exactly the statement Lemma 39.2 uses
-(`Δ_{yz} = Δ_{zy}` for `Δ ∈ E*₁T(x)E*₁`). -/
-theorem e1star_te1star_entry_symm (Y : DRGData G x D) {a : Matrix X X ℂ}
-    (ha : a ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra) (y z : X) :
-    (subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1) y z
-      = (subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1) z y := by
-  rw [← Matrix.transpose_apply (subconst (𝕜 := ℂ) G x 1 * a * subconst (𝕜 := ℂ) G x 1) z y,
-    e1star_te1star_transpose Y ha]
+/-! **Lemma 33.4 (iv)** itself (`e1star_te1star_transpose`, `e1star_te1star_entry_symm`) is in
+`Terwilliger/FirstSubconstituent.lean`, using the lemmas above. -/
 
 
 
@@ -4935,7 +4884,7 @@ theorem qe_cyclicModule_le_of_isStable {v : X → ℂ} {S : Submodule ℂ (X →
 `Span{v⁺ᵢ, v⁻ᵢ}` is `T(x)`-stable — this is exactly what Lemma 34.2 (i) together with Lemma 34.1 (v)
 (`Tv = Mv + M*v*`, from Lemma 33.2) gives — then `v` lies in an irreducible module with
 `dim E*₁ = 1` and `dim E*ᵢ ≤ 2` for `2 ≤ i ≤ D - 1`, i.e. the conclusion of
-`module_of_endpoint_one`. -/
+Lemma 34.2 (`QPolyData.cyclicModule_of_endpoint_one`). -/
 theorem qe_module_of_endpoint_one_of_stable (Y : DRGData G x D) {v : X → ℂ}
     (hvne : v ≠ 0) (hvnew : v ∈ Y.newSubconst 1)
     (hstab : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra
@@ -7086,7 +7035,7 @@ theorem up_nonvanishing_of_level {G : SimpleGraph X} {x : X} {W : Submodule ℂ 
     have hle := hUk j le_rfl
     rw [hbot] at hle
     exact hj (le_bot_iff.1 hle)
-  have hUeq : U = W := hirr.2 U hUW (isStable_of_generators hAU hEU) hUne
+  have hUeq : U = W := hirr.2.2 U hUW (isStable_of_generators hAU hEU) hUne
   have hUKer : U ≤ LinearMap.ker (subconst (𝕜 := ℂ) G x m).mulVecLin := by
     rw [hU]
     refine Finset.sup_le (fun k hk v hv => ?_)
@@ -7394,7 +7343,7 @@ theorem e4_adj_pow_three_injective_aux {G : SimpleGraph X} {y : X} {D : ℕ}
             IsStable (subconstituentAlgebra (𝕜 := ℂ) G y).toSubalgebra U₁ ∧
             U₁ ≠ ⊥ ∧ U₁ ≠ U := by
         by_contra h
-        exact hirr ⟨hUne, fun U₁ h1 h2 h3 => by
+        exact hirr ⟨hst, hUne, fun U₁ h1 h2 h3 => by
           by_contra h4
           exact h ⟨U₁, h1, h2, h3, h4⟩⟩
       set U₂ : Submodule ℂ (X → ℂ) := U ⊓ orthCompl U₁ with hU₂def
@@ -9163,7 +9112,7 @@ lemma key_W1_37 (U : Submodule ℂ (Fin 7 → ℂ))
 
 lemma W37_irreducible :
     IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G37 0).toSubalgebra W37 := by
-  refine ⟨?_, ?_⟩
+  refine ⟨W37_isStable, ?_, ?_⟩
   · intro h
     have h1 : u37_1 ∈ W37 := u1_mem_W37
     rw [h] at h1

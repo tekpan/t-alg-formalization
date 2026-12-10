@@ -1204,7 +1204,7 @@ theorem hd2_modules_aux (D : ℕ) (x : Fin D → Bool) {W : Submodule ℂ ((Fin 
     have h0 : wseq D x w 0 = 0 := by simpa using hmem
     rw [wseq_zero] at h0
     exact hwne h0
-  have hW'eq : W' = W := hWirr.2 W' hW'le hW'stab hW'ne
+  have hW'eq : W' = W := hWirr.2.2 W' hW'le hW'stab hW'ne
   -- (8) expansion of any element of `W` in the orbit
   have hspan : ∀ v ∈ W, ∃ c : Fin (d + 1) → ℂ,
       v = ∑ j : Fin (d + 1), c j • wseq D x w (j : ℕ) := by
@@ -1342,10 +1342,10 @@ end HD2
 theorem in the notes (the module is determined up to isomorphism by `r`, with
 multiplicity `C(D,r) - C(D,r-1)`) is not formalized.
 
-The stability hypothesis is needed:
-`IsIrreducible` (`Basic.lean`, Definition 1.7) does not assert that the subspace is
-`T(x)`-invariant, and `span{x̂}` for `D ≥ 1` is a counterexample.  With stability, the
-lecture-5 `sl₂` argument shows `d + 2r = D` — in particular `2r ≤ D`, so no separate
+The stability hypothesis `hWstab` is redundant: `IsIrreducible` (`Basic.lean`,
+Definition 1.7) includes it (it is `hW.1`); it is kept as a separate argument for
+compatibility.  (Without stability in the definition, `span{x̂}` for `D ≥ 1` would be a
+counterexample.)  With stability, the lecture-5 `sl₂` argument shows `d + 2r = D` — in particular `2r ≤ D`, so no separate
 endpoint bound is needed — and that every `Eᵢ*W` is at most one-dimensional. -/
 theorem hd2_modules (D : ℕ) (x : Fin D → Bool) {W : Submodule ℂ ((Fin D → Bool) → ℂ)}
     (hWstab : IsStable (subconstituentAlgebra (𝕜 := ℂ) (hammingGraph D) x).toSubalgebra W)
@@ -1784,10 +1784,10 @@ theorem johnson_eigenvalues (D N : ℕ) (hD : 1 ≤ D) (hDN : 2 * D ≤ N) :
 
 /-- **(TH)**: every irreducible `T(x)`-module is thin.
 
-A `T(x)`-module is by definition stable under `T(x)`, so stability is part of the
-quantification: `IsIrreducible` (Definition 1.7) does not itself imply that a subspace
-is stable, and the variant quantifying over *all* subspaces having no proper nonzero
-stable subspace is false (`K₄` at a vertex satisfies (C) below, while `span{𝟙, e_y}` is
+A `T(x)`-module is by definition stable under `T(x)`.  `IsIrreducible` (Definition 1.7)
+already includes stability, so the explicit `IsStable` premise below is redundant (kept for
+compatibility); the variant quantifying over *all* subspaces having no proper nonzero
+stable subspace would be false (`K₄` at a vertex satisfies (C) below, while `span{𝟙, e_y}` is
 vacuously "irreducible" with a two-dimensional `E₁*`-image). -/
 def IsThinAt (G : SimpleGraph X) (x : X) : Prop :=
   ∀ W : Submodule ℂ (X → ℂ),
@@ -2215,7 +2215,7 @@ theorem subconstImage_le_of_isEstarStable {G : SimpleGraph X} {x : X} {i : ℕ}
     intro hbot
     rw [hbot] at hmem
     exact hu0 (by simpa using hmem)
-  have hS₀eq : S₀ = W := hWirr.2 S₀ hS₀le hS₀stab hS₀ne
+  have hS₀eq : S₀ = W := hWirr.2.2 S₀ hS₀le hS₀stab hS₀ne
   have hkey : ∀ z ∈ S₀, subconst (𝕜 := ℂ) G x i *ᵥ z ∈ U := by
     intro z hz
     rw [hS₀] at hz
@@ -2370,7 +2370,7 @@ theorem commutativeSubconstituent_of_thin {G : SimpleGraph X} {x : X}
               IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra U → U ≠ ⊥ →
               U = W) := by
             intro hconj
-            exact hirr ⟨hbot, hconj⟩
+            exact hirr ⟨hWstab, hbot, hconj⟩
           push Not at h2
           obtain ⟨U, hUW, hUstab, hUno, hUneW⟩ := h2
           have hUfr : Module.finrank ℂ ↥U < n := by
