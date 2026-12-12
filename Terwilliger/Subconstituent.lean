@@ -25,7 +25,7 @@ Original source repository: CC0-1.0.
 
 Chapter 4 of Terwilliger's notes begins with the observation that `A` moves the
 subconstituents by at most one step: `Eᵢ* A Eⱼ* = 0` whenever `|i - j| > 1`
-(Lemma 4.3 (i)).  This is the combinatorial heart of the endpoint theory.
+(Lemma 4.1 (i)).  This is the combinatorial heart of the endpoint theory.
 
 We also record that `M` commutes with `A` (trivially, since `M = ⟨A⟩`) and that
 `M*(x)` is commutative — the notes' observation following the definition of the
@@ -84,14 +84,14 @@ theorem subconst_mul_adj_mul_subconst_apply {G : SimpleGraph X} {x y z : X} {i j
   rw [mul_subconst_apply, subconst_mul_apply, adj_apply, mul_ite, mul_one, mul_zero]
   by_cases h : G.Adj y z <;> simp [h]
 
-/-- **Lemma 4.3 (i).** `Eᵢ*(x) A Eⱼ*(x) = 0` whenever `|i - j| > 1`. -/
+/-- **Lemma 4.1 (i).** `Eᵢ*(x) A Eⱼ*(x) = 0` whenever `|i - j| > 1`. -/
 theorem subconst_mul_adj_mul_subconst_eq_zero {G : SimpleGraph X} {x : X} {i j : ℕ}
     (h : j + 1 < i ∨ i + 1 < j) :
     subconst (𝕜 := 𝕜) G x i * adj (𝕜 := 𝕜) G * subconst (𝕜 := 𝕜) G x j = 0 := by
   ext y z
   rw [subconst_mul_adj_mul_subconst_apply, Matrix.zero_apply]
   by_cases hadj : G.Adj y z
-  · rw [if_pos hadj]
+  · rw [ite_eq_left hadj]
     by_cases h1 : G.dist x y = i
     · by_cases h2 : G.dist x z = j
       · exfalso

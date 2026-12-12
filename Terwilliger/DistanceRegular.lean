@@ -32,7 +32,7 @@ Chapters 11–13 of Terwilliger's notes.
   `bᵢ(x,y) = #{z | ∂(x,z) = i+1, y ∼ z}`
   of Definition 11.1.
 * `Terwilliger.IsDistanceRegularAt` says these depend only on `i = ∂(x,y)`.
-* `Terwilliger.ThinModule` is Definition 6.6 (i): `dim Eᵢ*W ≤ 1` for all `i`.
+* `Terwilliger.ThinModule` is Definition 6.1 (i): `dim Eᵢ*W ≤ 1` for all `i`.
 
 The main result of Chapter 12 is that, for a distance-regular graph, the trivial
 module `T(x)x̂` is thin and has the sphere sums as a basis.
@@ -42,6 +42,7 @@ set_option linter.unusedSectionVars false
 
 open scoped Classical
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 
@@ -107,7 +108,7 @@ theorem isStable_trivialModule (G : SimpleGraph X) (x : X) :
 
 /-! ## Thin modules and endpoints -/
 
-/-- **Definition 6.6 (i).** An irreducible `T(x)`-module `W` is thin if
+/-- **Definition 6.1 (i).** An irreducible `T(x)`-module `W` is thin if
 `dim Eᵢ*W ≤ 1` for every `i`. -/
 def ThinModule (G : SimpleGraph X) (x : X) (W : Submodule 𝕜 (X → 𝕜)) : Prop :=
   ∀ i : ℕ, Module.finrank 𝕜 (subconstImage (𝕜 := 𝕜) G x i W) ≤ 1
@@ -199,7 +200,7 @@ theorem sphereConst_bnum {G : SimpleGraph X} {x z : X} {j : ℕ} (hdr : IsDistan
   have hex : ∃ y, G.dist x y = j := ⟨z, hz⟩
   have hw : G.dist x (Classical.choose hex) = j := Classical.choose_spec hex
   unfold sphereConst
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   obtain ⟨-, -, hb⟩ := hdr j (Classical.choose ⟨z, hz⟩) z
     hw hz
   exact hb j
@@ -209,7 +210,7 @@ theorem sphereConst_anum {G : SimpleGraph X} {x z : X} {j : ℕ} (hdr : IsDistan
   have hex : ∃ y, G.dist x y = j := ⟨z, hz⟩
   have hw : G.dist x (Classical.choose hex) = j := Classical.choose_spec hex
   unfold sphereConst
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   obtain ⟨-, ha, -⟩ := hdr j (Classical.choose ⟨z, hz⟩) z
     hw hz
   exact ha j
@@ -219,7 +220,7 @@ theorem sphereConst_cnum {G : SimpleGraph X} {x z : X} {j : ℕ} (hdr : IsDistan
   have hex : ∃ y, G.dist x y = j := ⟨z, hz⟩
   have hw : G.dist x (Classical.choose hex) = j := Classical.choose_spec hex
   unfold sphereConst
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   obtain ⟨hc, -, -⟩ := hdr j (Classical.choose ⟨z, hz⟩) z
     hw hz
   exact hc j
@@ -240,26 +241,26 @@ theorem adj_mulVec_sphereSum {G : SimpleGraph X} {x : X} (hdr : IsDistanceRegula
   by_cases h1 : G.dist x z = i - 1
   · have h2 : ¬ G.dist x z = i := by omega
     have h3 : ¬ G.dist x z = i + 1 := by omega
-    rw [if_pos h1, if_neg h2, if_neg h3, filter_card_eq_bnum (x := x) (z := z) hi,
+    rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, filter_card_eq_bnum (x := x) (z := z) hi,
       sphereConst_bnum hdr h1]
     ring
   · by_cases h2 : G.dist x z = i
     · have h3 : ¬ G.dist x z = i + 1 := by omega
-      rw [if_neg h1, if_pos h2, if_neg h3, filter_card_eq_anum,
+      rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, filter_card_eq_anum,
         sphereConst_anum hdr h2]
       ring
     · by_cases h3 : G.dist x z = i + 1
-      · rw [if_neg h1, if_neg h2, if_pos h3, filter_card_eq_cnum,
+      · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, filter_card_eq_cnum,
           sphereConst_cnum hdr (j := i + 1) h3]
         ring
-      · rw [if_neg h1, if_neg h2, if_neg h3, filter_card_eq_zero h1 h2 h3]
+      · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, filter_card_eq_zero h1 h2 h3]
         simp
 
-/-! ## Lemma 1.2 (ii): regular graphs -/
+/-! ## Lemma 1.1 (ii): regular graphs -/
 
-/-- **Lemma 1.2 (ii).**  If `Γ` is connected and regular of valency `k`, the
+/-- **Lemma 1.1 (ii).**  If `Γ` is connected and regular of valency `k`, the
 spectral radius is exactly `k`: the all-ones vector is an eigenvector with
-eigenvalue `k`, so `k ≤ θ` by domination, while `θ ≤ k` by Lemma 1.2 (i). -/
+eigenvalue `k`, so `k ≤ θ` by domination, while `θ ≤ k` by Lemma 1.1 (i). -/
 theorem largest_eigenvalue_eq_valency {G : SimpleGraph X} (hG : G.Connected)
     (hcard : 2 ≤ Fintype.card X) {k : ℕ} (hreg : IsRegular G k) :
     ∃ θ : ℝ, θ = (k : ℝ) ∧ (∃ v : X → ℝ, v ≠ 0 ∧ adj (𝕜 := ℝ) G *ᵥ v = θ • v) ∧
@@ -318,7 +319,7 @@ theorem sphereSum_zero (G : SimpleGraph X) (hG : G.Connected) (x : X) :
       rcases (G.dist_eq_zero_iff_eq_or_not_reachable).mp hd with h' | h'
       · exact h h'
       · exact absurd (hG x z) h'
-    rw [sphereSum_apply, if_neg hd, Pi.single_eq_of_ne (Ne.symm h)]
+    rw [sphereSum_apply, ite_eq_right hd, Pi.single_eq_of_ne (Ne.symm h)]
 
 /-- `Eⱼ*(x)` acts on the sphere sums by the Kronecker delta. -/
 theorem subconst_mulVec_sphereSum (G : SimpleGraph X) (x : X) (i j : ℕ) :
@@ -328,20 +329,20 @@ theorem subconst_mulVec_sphereSum (G : SimpleGraph X) (x : X) (i j : ℕ) :
   rw [mulVec, dotProduct, Finset.sum_eq_single z]
   · simp only [subconst_apply, sphereSum_apply]
     by_cases hij : i = j
-    · rw [if_pos hij, ← hij]
+    · rw [ite_eq_left hij, ← hij]
       by_cases hd : G.dist x z = i <;> simp [hd]
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       by_cases hd : G.dist x z = i
       · have hd2 : ¬ G.dist x z = j := by
           intro h
           exact hij (by rw [← hd, ← h])
-        rw [if_pos hd, if_neg hd2]
+        rw [ite_eq_left hd, ite_eq_right hd2]
         simp
-      · rw [if_neg hd]
+      · rw [ite_eq_right hd]
         simp
   · intro b _ hb
     simp only [subconst_apply, sphereSum_apply]
-    rw [if_neg (Ne.symm hb)]
+    rw [ite_eq_right (Ne.symm hb)]
     simp
   · intro h
     exact absurd (Finset.mem_univ z) h
@@ -386,9 +387,9 @@ theorem subconst_map_sphereSpan_le (G : SimpleGraph X) (x : X) (j : ℕ) :
       ∈ Submodule.span 𝕜 ({sphereSum (𝕜 := 𝕜) G x j} : Set (X → 𝕜)) := by
     rw [subconst_mulVec_sphereSum (𝕜 := 𝕜)]
     by_cases h : i = j
-    · rw [if_pos h, ← h]
+    · rw [ite_eq_left h, ← h]
       exact Submodule.subset_span rfl
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact Submodule.zero_mem _
   exact h1
 
@@ -522,10 +523,10 @@ theorem linearIndependent_sphereSum (G : SimpleGraph X) (x : X) (s : Finset ℕ)
     rfl
   rw [Finset.sum_apply] at h1
   rw [Finset.sum_eq_single i] at h1
-  · rw [Pi.smul_apply, smul_eq_mul, sphereSum_apply, if_pos hdy] at h1
+  · rw [Pi.smul_apply, smul_eq_mul, sphereSum_apply, ite_eq_left hdy] at h1
     simpa using h1
   · intro j _ hj
-    rw [Pi.smul_apply, smul_eq_mul, sphereSum_apply, if_neg]
+    rw [Pi.smul_apply, smul_eq_mul, sphereSum_apply, ite_eq_right]
     · simp
     · intro h
       rw [hdy] at h
@@ -701,9 +702,9 @@ theorem exists_smul_of_finrank_le_one {p : Submodule ℝ (X → ℝ)}
 theorem subconst_mulVec_apply (G : SimpleGraph X) (x : X) (i : ℕ) (u : X → ℝ) (z : X) :
     (subconst (𝕜 := ℝ) G x i *ᵥ u) z = (if G.dist x z = i then 1 else 0) * u z := by
   rw [mulVec, dotProduct, Finset.sum_eq_single z]
-  · rw [subconst_apply, if_pos rfl]
+  · rw [subconst_apply, ite_eq_left rfl]
   · intro b _ hb
-    rw [subconst_apply, if_neg (Ne.symm hb), zero_mul]
+    rw [subconst_apply, ite_eq_right (Ne.symm hb), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ z) h
 
@@ -711,7 +712,7 @@ theorem subconst_mulVec_apply (G : SimpleGraph X) (x : X) (i : ℕ) (u : X → �
 theorem exists_adj {G : SimpleGraph X} (hG : G.Connected) (hcard : 2 ≤ Fintype.card X)
     (w : X) : ∃ y, G.Adj w y := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hclosed : ∀ z ∈ ({w} : Set X), ∀ v : X, G.Adj z v → v ∈ ({w} : Set X) := by
     intro z hz v hzv
     rw [Set.mem_singleton_iff] at hz ⊢
@@ -753,8 +754,8 @@ theorem perron_const_on_neighbors {G : SimpleGraph X} (hG : G.Connected)
     rw [mulVec, dotProduct, Finset.sum_eq_single w]
     · rw [hŵdef, Pi.single_eq_same, adj_apply, mul_one]
       by_cases h : G.Adj w v
-      · rw [if_pos h, if_pos h.symm]
-      · rw [if_neg h, if_neg (fun hh => h hh.symm)]
+      · rw [ite_eq_left h, ite_eq_left h.symm]
+      · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.symm)]
     · intro b _ hb
       rw [hŵdef, Pi.single_eq_of_ne hb, mul_zero]
     · intro h
@@ -765,8 +766,8 @@ theorem perron_const_on_neighbors {G : SimpleGraph X} (hG : G.Connected)
     funext v
     rw [subconst_mulVec_apply]
     by_cases hv : G.dist w v = 1
-    · rw [if_pos hv, one_mul]
-    · rw [if_neg hv, zero_mul, hAval v, if_neg]
+    · rw [ite_eq_left hv, one_mul]
+    · rw [ite_eq_right hv, zero_mul, hAval v, ite_eq_right]
       intro hcon
       exact hv (SimpleGraph.dist_eq_one_iff_adj.mpr hcon)
   have hAmem : adj (𝕜 := ℝ) G *ᵥ ŵ ∈ W :=
@@ -780,19 +781,19 @@ theorem perron_const_on_neighbors {G : SimpleGraph X} (hG : G.Connected)
     obtain ⟨v, hv⟩ := exists_adj hG hcard w
     intro h0
     have h1 := congrFun h0 v
-    rw [hAval v, if_pos hv, Pi.zero_apply] at h1
+    rw [hAval v, ite_eq_left hv, Pi.zero_apply] at h1
     exact one_ne_zero h1
   obtain ⟨c, hc⟩ := exists_smul_of_finrank_le_one hfr hAmem hPmem hAne
   have hsub : ∀ v : X, G.Adj w v → (subconst (𝕜 := ℝ) G w 1 *ᵥ δ) v = δ v := by
     intro v hv
-    rw [subconst_mulVec_apply, if_pos (SimpleGraph.dist_eq_one_iff_adj.mpr hv), one_mul]
+    rw [subconst_mulVec_apply, ite_eq_left (SimpleGraph.dist_eq_one_iff_adj.mpr hv), one_mul]
   have hy' : δ y = c := by
     have h1 := congrFun hc y
-    rw [hsub y hy, Pi.smul_apply, hAval y, if_pos hy, smul_eq_mul, mul_one] at h1
+    rw [hsub y hy, Pi.smul_apply, hAval y, ite_eq_left hy, smul_eq_mul, mul_one] at h1
     exact h1
   have hz' : δ z = c := by
     have h1 := congrFun hc z
-    rw [hsub z hz, Pi.smul_apply, hAval z, if_pos hz, smul_eq_mul, mul_one] at h1
+    rw [hsub z hz, Pi.smul_apply, hAval z, ite_eq_left hz, smul_eq_mul, mul_one] at h1
     exact h1
   rw [hy', hz']
 
@@ -858,9 +859,9 @@ theorem subconst_mulVec_perron {G : SimpleGraph X} (hG : G.Connected) {δ : X �
       (subconst (𝕜 := ℝ) G x i *ᵥ δ) z = (if G.dist x z = i then 1 else 0) * δ z := by
     intro z
     rw [mulVec, dotProduct, Finset.sum_eq_single z]
-    · simp only [subconst_apply, if_true]
+    · simp only [subconst_apply, ite_true]
     · intro b _ hb
-      rw [subconst_apply, if_neg (Ne.symm hb), zero_mul]
+      rw [subconst_apply, ite_eq_right (Ne.symm hb), zero_mul]
     · intro h
       exact absurd (Finset.mem_univ z) h
   by_cases hne : (sphere G x i).Nonempty
@@ -870,16 +871,16 @@ theorem subconst_mulVec_perron {G : SimpleGraph X} (hG : G.Connected) {δ : X �
     funext z
     rw [key z, Pi.smul_apply, smul_eq_mul, sphereSum_apply]
     by_cases hz : G.dist x z = i
-    · rw [if_pos hz, one_mul, mul_one]
+    · rw [ite_eq_left hz, one_mul, mul_one]
       exact perron_const_on_sphere hG hconst x z y₀ (by rw [hz, hy₀])
-    · rw [if_neg hz, mul_zero, zero_mul]
+    · rw [ite_eq_right hz, mul_zero, zero_mul]
   · refine ⟨0, ?_⟩
     funext z
     rw [key z, Pi.smul_apply, smul_eq_mul, sphereSum_apply]
     have hz : ¬ G.dist x z = i := by
       intro h
       exact hne ⟨z, by simpa using h⟩
-    rw [if_neg hz, mul_zero, zero_mul]
+    rw [ite_eq_right hz, mul_zero, zero_mul]
 
 /-! ## Lemma 12.1, (i) ⇒ (ii), stage 2: the sphere sums lie in the trivial module
 
@@ -913,7 +914,7 @@ theorem sphereSum_mem_trivialModule_perron {G : SimpleGraph X} {x : X} {θ : ℝ
     have hdy : G.dist x y₀ = i := (mem_sphere_iff G x y₀ i).mp hy₀
     obtain ⟨c, hc⟩ := hsub
     have hkey : (subconst (𝕜 := ℝ) G x i *ᵥ δ) y₀ = δ y₀ := by
-      rw [hmul y₀, if_pos hdy, one_mul]
+      rw [hmul y₀, ite_eq_left hdy, one_mul]
     have hcR : (c • sphereSum (𝕜 := ℝ) G x i) y₀ = c := by
       simp [sphereSum_apply, hdy]
     have hcv : c = δ y₀ := by
@@ -967,11 +968,11 @@ theorem mulVec_sum_subconst (G : SimpleGraph X) (x : X) (w : X → ℝ) (D : ℕ
     intro i
     rw [subconst_mulVec_apply]
     by_cases h : G.dist x z = i
-    · rw [if_pos h, if_pos h, one_mul]
-    · rw [if_neg h, if_neg h, zero_mul]
+    · rw [ite_eq_left h, ite_eq_left h, one_mul]
+    · rw [ite_eq_right h, ite_eq_right h, zero_mul]
   simp only [hterm]
   rw [Finset.sum_ite_eq]
-  rw [if_pos (Finset.mem_range.mpr (by have := hD z; omega))]
+  rw [ite_eq_left (Finset.mem_range.mpr (by have := hD z; omega))]
 
 /-- **Lemma 12.1, (i) ⇒ (ii), spanning half.**  If the trivial `T(x)`-module is
 thin and `Eᵢ*(x)δ` is a multiple of the `i`-th sphere sum for every `i`, then the
@@ -1003,7 +1004,7 @@ theorem trivialModule_le_sphereSpan_perron {G : SimpleGraph X} {x : X} {θ : ℝ
     have he_ne : subconst (𝕜 := ℝ) G x i *ᵥ δ ≠ 0 := by
       intro h0
       have h1 := congrFun h0 y₀
-      rw [subconst_mulVec_apply, Pi.zero_apply, if_pos hdy₀, one_mul] at h1
+      rw [subconst_mulVec_apply, Pi.zero_apply, ite_eq_left hdy₀, one_mul] at h1
       exact (hδpos y₀).ne' h1
     -- thinness: the line through `Eᵢ*(x)δ` is all of `Eᵢ*(x)T(x)x̂`
     have hline : ∃ a : ℝ,
@@ -1033,7 +1034,7 @@ theorem trivialModule_le_sphereSpan_perron {G : SimpleGraph X} {x : X} {θ : ℝ
       funext z
       rw [subconst_mulVec_apply, Pi.zero_apply]
       have hzi : ¬ G.dist x z = i := fun h => hne ⟨z, (mem_sphere_iff G x z i).mpr h⟩
-      rw [if_neg hzi, zero_mul]
+      rw [ite_eq_right hzi, zero_mul]
     rw [hz]
     exact Submodule.zero_mem _
 

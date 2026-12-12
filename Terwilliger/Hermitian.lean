@@ -166,7 +166,7 @@ theorem star_dotProduct_subconstImage_zero {G : SimpleGraph X} {x : X} {i j : �
   obtain ⟨s, -, rfl⟩ := mem_matImage.mp hu
   obtain ⟨t, -, rfl⟩ := mem_matImage.mp hv
   rw [star_mulVec_dotProduct, star_subconst, Matrix.mulVec_mulVec, subconst_mul_subconst,
-    if_neg (Ne.symm hij), Matrix.zero_mulVec]
+    ite_eq_right (Ne.symm hij), Matrix.zero_mulVec]
   simp
 
 /-- Entry formula for `Eᵢ*(x) A Eⱼ*(x)`. -/
@@ -176,15 +176,15 @@ theorem subconst_mul_adj_mul_subconst_apply' (G : SimpleGraph X) (x : X) (i j : 
         * (if G.dist x z = j then 1 else 0) := by
   rw [Matrix.mul_apply, Finset.sum_eq_single z]
   · rw [Matrix.mul_apply, Finset.sum_eq_single y]
-    · rw [subconst_apply, if_pos rfl, adj_apply, subconst_apply, if_pos rfl]
+    · rw [subconst_apply, ite_eq_left rfl, adj_apply, subconst_apply, ite_eq_left rfl]
     · intro b _ hb
-      rw [subconst_apply, if_neg (Ne.symm hb), zero_mul]
+      rw [subconst_apply, ite_eq_right (Ne.symm hb), zero_mul]
     · intro h; exact absurd (Finset.mem_univ y) h
   · intro b _ hb
-    rw [subconst_apply, if_neg hb, mul_zero]
+    rw [subconst_apply, ite_eq_right hb, mul_zero]
   · intro h; exact absurd (Finset.mem_univ z) h
 
-/-- **Lemma 4.3 (i)**, the one-step band lemma.  (This is
+/-- **Lemma 4.1 (i)**, the one-step band lemma.  (This is
 `Terwilliger.subconst_mul_adj_mul_subconst_eq_zero` of `Subconstituent.lean`,
 re-proved here so that this file only depends on `Terwilliger.Basic`.) -/
 theorem subconst_mul_adj_mul_subconst_eq_zero' {G : SimpleGraph X} {x : X} {i j : ℕ}
@@ -212,7 +212,7 @@ theorem sum_subconst_mul {G : SimpleGraph X} {x : X} {D : ℕ}
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => (mul_assoc P (subconst (𝕜 := ℂ) G x k) Q).symm
 
-/-- **Lemma 4.3 (i), iterated.**  `Aᵐ` moves the `j`-th subconstituent to within
+/-- **Lemma 4.1 (i), iterated.**  `Aᵐ` moves the `j`-th subconstituent to within
 distance `m` of the `i`-th one: `Eᵢ*(x) Aᵐ Eⱼ*(x) = 0` whenever `|i - j| > m`. -/
 theorem subconst_mul_adj_pow_mul_subconst_eq_zero {G : SimpleGraph X} {x : X} {i j m : ℕ}
     (hij : j + m < i ∨ i + m < j) :
@@ -220,7 +220,7 @@ theorem subconst_mul_adj_pow_mul_subconst_eq_zero {G : SimpleGraph X} {x : X} {i
   induction m generalizing i j with
   | zero =>
     have hij' : i ≠ j := by omega
-    rw [pow_zero, mul_one, subconst_mul_subconst, if_neg hij']
+    rw [pow_zero, mul_one, subconst_mul_subconst, ite_eq_right hij']
   | succ m ih =>
     set D : ℕ := Finset.univ.sup (fun z : X => G.dist x z) with hDdef
     have hD : ∀ y, G.dist x y ≤ D := fun y => Finset.le_sup (Finset.mem_univ y)

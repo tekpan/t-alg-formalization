@@ -22,66 +22,53 @@ Original source repository: CC0-1.0.
 -/
 
 /-!
-# Lemma 12.2 (ii), (iii): the eigenvalue identities for two thin modules
+# Theorem 12.1 (ii), (iii): the eigenvalue identities for two thin modules
 
-Section E of the Lemma 12.2 campaign.  Let `Γ = (X, E)` be a finite simple graph
-with adjacency matrix `A = adj G`, let `W` be a thin irreducible `T(x)`-module and
-`W'` a thin irreducible `T(y)`-module, pick `0 ≠ w ∈ W`, `0 ≠ w' ∈ W'`, and let
-`E_θ = spectralProj A θ` be the spectral projection of `A` for the eigenvalue `θ`.
-Assume the two projection formulas of Lemma 12.2 (i):
+Theorem 12.1 (`two-thin-modules`) of the notes, parts (ii) and (iii).  Let
+`Γ = (X, E)` be a finite simple graph with adjacency matrix `A = adj G`, let `W` be a
+thin irreducible `T(x)`-module and `W'` a thin irreducible `T(y)`-module, pick
+`0 ≠ w ∈ W`, `0 ≠ w' ∈ W'`, and let `E_θ = spectralProj A θ` be the spectral
+projection of `A` for the eigenvalue `θ`.  Assume the two projection formulas of
+Theorem 12.1 (i):
 
 `proj_W w' = (‖w'‖/‖w‖) • p'(A) w`,   `proj_{W'} w = (‖w‖/‖w'‖) • p(A) w'`.
 
-Then, writing `S = ⟨E_θ w, E_θ w'⟩`:
+Then, writing `S = star (E_θ w) ⬝ᵥ (E_θ w')`:
 
-* `S = (‖w'‖/‖w‖) p'(θ) ‖E_θ w‖² = (‖w‖/‖w'‖) conj(p(θ)) ‖E_θ w'‖²`
-  (Lemma 12.2 (ii)), and
+* `S = m(θ) p'(θ) ‖w‖‖w'‖ = m'(θ) conj(p(θ)) ‖w‖‖w'‖`
+  (Theorem 12.1 (ii)), and
 * `p(θ) p'(θ)` is real and lies in `[0,1]` at every eigenvalue at which both
-  spectral measures are nonzero (Lemma 12.2 (iii)).
+  spectral measures are nonzero (Theorem 12.1 (iii)).
 
-## Deviations from the campaign notes §4E
+## Relation to the statement in the notes
 
-The notes' version of (ii) is **false**: its two right-hand sides are missing the
-normalising factor `‖w‖‖w'‖`, and the conjugate in the first conjunct is on the
-wrong factor.  With the notes' own convention `⟨u,v⟩ = star u ⬝ᵥ v`
-(conjugate-linear in the *first* slot) one computes
+* **Inner-product convention.**  The notes use `⟨u, v⟩ = uᵀ v̄`, linear in the
+  *first* slot (Lecture 1).  This library pairs vectors as `star u ⬝ᵥ v`, which is
+  the complex conjugate `⟨v, u⟩` of the notes' pairing.  Theorem 12.1 (ii) of the
+  notes reads `⟨E_i w, E_i w'⟩ / (‖w‖‖w'‖) = m(θᵢ) conj(p'(θᵢ)) = m'(θᵢ) p(θᵢ)`;
+  taking complex conjugates gives exactly the two conjuncts of `two_thin_modules_ii`
+  below.  So the Lean statement *is* the notes' (ii), written in the other
+  convention; no correction of the notes is involved.
+* **Membership hypotheses.**  The notes pick `w ∈ E*_r(x)W` and `w' ∈ E*_{r'}(y)W'`.
+  Only `w ∈ W` and `w' ∈ W'` are used here (they are what makes `E_θ w ∈ W`
+  available), so the Lean statement is slightly more general.  (The original
+  printing had `w' ∈ E*_{r'}(x)W'`; the polished notes have `E*_{r'}(y)W'`.)
+* **Side condition in (iii).**  `two_thin_modules_iii` assumes that both spectral
+  measures `m(θ)`, `m'(θ)` are nonzero at `θ`.  The notes state (iii) for all
+  eigenvalues, but their proof divides by `m(θᵢ) m'(θᵢ)`; at an eigenvalue where one
+  measure vanishes the polynomial values are not controlled by the argument.
 
-`⟨E_θ w, p'(A) w⟩ = ⟨star(p'(A)) E_θ w, w⟩ = ⟨conj(p'(θ)) E_θ w, w⟩ = p'(θ) ‖E_θ w‖²`,
-
-because `⟨c • v, w⟩ = conj c * ⟨v, w⟩`.  Similarly, moving `p(A)` onto the other
-side of the pairing produces a conjugate on `p(θ)`.  Concretely, for `G = K₂`
-with vertices `a ∼ b`, `x = a`, `y = b`, `W = W' = ℂ²` (thin, irreducible,
-`r = r' = 0`, `d = d' = 1`), `w = 2 e_a`, `w' = e_b`, `θ = 1`, `p = p' = X`:
-`E_1 = (A+1)/2`, so `E_1 w = e_a + e_b`, `E_1 w' = (e_a + e_b)/2`, and the left
-side of (ii) is `1`; the notes' right-hand side gives `(‖E_1 w‖²/‖w‖²)·conj(p'(1)) = (2/4)·1 = 1/2`.
-
-The corrected statements below differ from §4E by (a) the factor
-`((vnorm w * vnorm w' : ℝ) : ℂ)` on each right-hand side, (b) the conjugate in
-each equality placed where the pairing puts it — the first conjunct carries
-`p'.eval θ`, the second `star (p.eval θ)` — and (c) the two missing membership
-hypotheses `w ∈ W`, `w' ∈ W'`, without which `E_θ w ∈ W` (and hence the use of
-`hprojW`) is not available; the notes' `hstable`/`hstable'` are otherwise unused,
-which is the tell-tale sign that they were meant to be there.  Conclusion (iii)
-is unchanged and is proved here byte-exactly as stated in §4E.
-
-## What this file consumes from the other sections
+## What this file consumes from the other files
 
 `Basic`: `star_adj`, `boseMesner_le_subconstituentAlgebra`,
 `subconst_mem_subconstituentAlgebra`, `mem_matImage`, `IsStable`.
-`Hermitian` (A): `star_mulVec_dotProduct`, `star_dotProduct_symm`,
+`Hermitian`: `star_mulVec_dotProduct`, `star_dotProduct_symm`,
 `star_dotProduct_self_real`, `star_dotProduct_self_re`,
 `star_dotProduct_self_eq_zero`, `vnorm_eq_zero`, `abs_star_dotProduct_le_vnorm`.
-`Spectral` (B): `isEigenvalue_iff_mem_eigFinset`, `spectralProj_mul_self`,
+`Spectral`: `isEigenvalue_iff_mem_eigFinset`, `spectralProj_mul_self`,
 `star_spectralProj`, `aeval_mul_spectralProj`, and — load-bearing —
 `spectralProj_mem_span : spectralProj A θ ∈ Algebra.adjoin ℂ ({A} : Set _)`,
 which is what makes `E_θ w ∈ W` available.
-
-Nothing else.  In particular this file never unfolds `spectralProj`, so section B
-is free to define it however it likes as long as the lemmas above hold; and it
-uses no part of `Thin.lean`, which it imports only to sit in the right place in
-the build chain.  Verified: built against section A's and section B's *real*
-files, `#print axioms lemma12_2_ii` and `lemma12_2_iii` return only
-`[propext, Classical.choice, Quot.sound]`.
 -/
 
 set_option linter.unusedSectionVars false
@@ -98,28 +85,28 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-! ## Auxiliary lemmas -/
 
 /-- `Eᵢ*(x)` keeps the `i`-th subconstituent and kills everything else. -/
-theorem l122_subconst_apply (G : SimpleGraph X) (x : X) (i : ℕ) (u : X → ℂ) (z : X) :
+theorem twoThin_subconst_apply (G : SimpleGraph X) (x : X) (i : ℕ) (u : X → ℂ) (z : X) :
     (subconst (𝕜 := ℂ) G x i *ᵥ u) z = if G.dist x z = i then u z else 0 := by
   rw [mulVec, dotProduct, Finset.sum_eq_single z]
-  · rw [subconst_apply, if_pos rfl]
+  · rw [subconst_apply, ite_eq_left rfl]
     by_cases h : G.dist x z = i <;> simp [h]
   · intro b _ hb
-    rw [subconst_apply, if_neg (Ne.symm hb), zero_mul]
+    rw [subconst_apply, ite_eq_right (Ne.symm hb), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ z) h
 
-theorem l122_vnorm_ne_zero_of_ne {u : X → ℂ} (h : u ≠ 0) : vnorm u ≠ 0 :=
+theorem twoThin_vnorm_ne_zero_of_ne {u : X → ℂ} (h : u ≠ 0) : vnorm u ≠ 0 :=
   fun h0 => h (vnorm_eq_zero.mp h0)
 
 /-- A polynomial in `A` lies in the subconstituent algebra `T(x)`. -/
-theorem l122_aeval_mem {G : SimpleGraph X} (x : X) (q : Polynomial ℂ) :
+theorem twoThin_aeval_mem {G : SimpleGraph X} (x : X) (q : Polynomial ℂ) :
     (Polynomial.aeval (adj (𝕜 := ℂ) G)) q ∈ (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra := by
   rw [Polynomial.aeval_eq_sum_range]
   refine Subalgebra.sum_mem _ fun i _ => ?_
   exact Subalgebra.smul_mem _ (Subalgebra.pow_mem _ (adj_mem_subconstituentAlgebra G x) i) _
 
 /-- The `A`-action of a sum of scalar multiples of polynomials. -/
-theorem l122_aeval_sum_apply (G : SimpleGraph X) (c : ℕ → ℂ) (p : ℕ → Polynomial ℂ)
+theorem twoThin_aeval_sum_apply (G : SimpleGraph X) (c : ℕ → ℂ) (p : ℕ → Polynomial ℂ)
     (s : Finset ℕ) (w : X → ℂ) :
     ((Polynomial.aeval (adj (𝕜 := ℂ) G)) (∑ j ∈ s, Polynomial.C (c j) * p j)) *ᵥ w
       = ∑ j ∈ s, c j • (((Polynomial.aeval (adj (𝕜 := ℂ) G)) (p j)) *ᵥ w) := by
@@ -144,12 +131,12 @@ noncomputable def l122poly (a xs : ℕ → ℂ) (G : SimpleGraph X) (x : X) (r :
 noncomputable def l122proj (G : SimpleGraph X) (x : X) (r : ℕ) (w w' : X → ℂ) (d : ℕ) : X → ℂ :=
   ∑ j ∈ Finset.range (d + 1), l122coef G x r w w' j • thinVec G x r w j
 
-/-! ## Lemma 12.2 (i), one direction -/
+/-! ## Theorem 12.1 (i), one direction -/
 
-/-- **Lemma 12.2 (i), one direction.**  The projection of `w'` onto `W` is
+/-- **Theorem 12.1 (i), one direction.**  The projection of `w'` onto `W` is
 `p'(A)(‖w'‖/‖w‖)w`; moreover `r ≤ Δ + r'` (otherwise `W` and `W'` would be
 orthogonal, contradicting the hypothesis). -/
-theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
+theorem twoThin_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {r r' d d' : ℕ} {a a' xs xs' : ℕ → ℂ}
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
     (hirr : IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -183,14 +170,14 @@ theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
     intro j z hz
     by_contra hd
     refine hz ?_
-    rw [thinVec, l122_subconst_apply]
+    rw [thinVec, twoThin_subconst_apply]
     simp [hd]
   have hsupp' : ∀ z : X, w' z ≠ 0 → G.dist y z = r' := by
     intro z hz
     obtain ⟨t, -, ht⟩ := mem_matImage.mp hw'
     by_contra hd
     refine hz ?_
-    rw [← ht, l122_subconst_apply]
+    rw [← ht, twoThin_subconst_apply]
     simp [hd]
   -- `thinVec` lands in `W`
   have hsubW : ∀ i : ℕ, subconstImage (𝕜 := ℂ) G x i W ≤ W := by
@@ -265,7 +252,7 @@ theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
         (w₀ := w') hstable' hirr' hthin' hend' hdiam' ha' hx' hw' hw'ne i hi').symm
     have hmemM : (star ((Polynomial.aeval (adj (𝕜 := ℂ) G)) (thinPoly a' xs' i))) *ᵥ u ∈ W :=
       hstable _ (StarMemClass.star_mem (s := subconstituentAlgebra (𝕜 := ℂ) G x)
-        (l122_aeval_mem x (thinPoly a' xs' i))) u huW
+        (twoThin_aeval_mem x (thinPoly a' xs' i))) u huW
     rw [dotProduct_smul, smul_eq_mul, hithin, star_mulVec_dotProduct, hcon _ hmemM, mul_zero]
   have hprojne : l122proj G x r w w' d ≠ 0 := by
     intro h0
@@ -277,7 +264,7 @@ theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
   -- the polynomial computes the projection
   have hPeval : ((Polynomial.aeval (adj (𝕜 := ℂ) G)) (l122poly a xs G x r w w' d)) *ᵥ w
       = l122proj G x r w w' d := by
-    rw [l122poly, l122_aeval_sum_apply, l122proj]
+    rw [l122poly, twoThin_aeval_sum_apply, l122proj]
     refine Finset.sum_congr rfl fun j hj => ?_
     rw [thinPoly_aeval (G := G) (x := x) (W := W) (r := r) (d := d) (a := a) (xs := xs)
       (w₀ := w) hstable hirr hthin hend hdiam ha hx hw hwne j (by
@@ -343,13 +330,13 @@ theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
   -- the scalar `(‖w'‖/‖w‖)·(‖w‖/‖w'‖)` is `1`
   have hscal : ((vnorm w' / vnorm w : ℝ) : ℂ) * ((vnorm w / vnorm w' : ℝ) : ℂ) = 1 := by
     rw [← Complex.ofReal_mul, ← Complex.ofReal_one, Complex.ofReal_inj]
-    have h1 : vnorm w ≠ 0 := l122_vnorm_ne_zero_of_ne hwne
-    have h2 : vnorm w' ≠ 0 := l122_vnorm_ne_zero_of_ne hw'ne
+    have h1 : vnorm w ≠ 0 := twoThin_vnorm_ne_zero_of_ne hwne
+    have h2 : vnorm w' ≠ 0 := twoThin_vnorm_ne_zero_of_ne hw'ne
     field_simp
   refine ⟨hrle, ((vnorm w / vnorm w' : ℝ) : ℂ) • l122poly a xs G x r w w' d, ?_, ?_, ?_, ?_, ?_⟩
   · refine smul_ne_zero ?_ hPne
     rw [Complex.ofReal_ne_zero]
-    exact div_ne_zero (l122_vnorm_ne_zero_of_ne hwne) (l122_vnorm_ne_zero_of_ne hw'ne)
+    exact div_ne_zero (twoThin_vnorm_ne_zero_of_ne hwne) (twoThin_vnorm_ne_zero_of_ne hw'ne)
   · exact le_trans (Polynomial.natDegree_smul_le _ _) hPdeg
   · have h := Polynomial.natDegree_smul_le ((vnorm w / vnorm w' : ℝ) : ℂ)
       (l122poly a xs G x r w w' d)
@@ -369,13 +356,13 @@ theorem l122_aux {G : SimpleGraph X} (hG : G.Connected) {x y : X}
     rw [hp'eval, smul_smul, hscal, one_smul]
     exact hprojW
 
-/-! ## Lemma 12.2 (i) -/
+/-! ## Theorem 12.1 (i) -/
 
-/-- **Lemma 12.2 (i).**  If the thin irreducible `T(y)`-module `W'` is not
+/-- **Theorem 12.1 (i).**  If the thin irreducible `T(y)`-module `W'` is not
 orthogonal to the thin irreducible `T(x)`-module `W`, then the orthogonal
 projection of `w'` onto `W` is `p'(A) (‖w'‖/‖w‖) w` for a nonzero polynomial
 `p'` of degree `≤ min(d, Δ - r + r')`, and symmetrically. -/
-theorem lemma12_2_i {G : SimpleGraph X} (hG : G.Connected) {x y : X}
+theorem two_thin_modules_i {G : SimpleGraph X} (hG : G.Connected) {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {r r' d d' : ℕ} {a a' xs xs' : ℕ → ℂ}
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
     (hirr : IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -408,12 +395,12 @@ theorem lemma12_2_i {G : SimpleGraph X} (hG : G.Connected) {x y : X}
     obtain ⟨u, huW, v, hvW', huv⟩ := hnotorth
     exact ⟨v, hvW', u, huW, fun h => huv (by rw [star_dotProduct, h, star_zero])⟩
   obtain ⟨-, p', hp'ne, hp'deg, hp'sharp, hp'orth, hp'mem⟩ :=
-    l122_aux (G := G) (x := x) (y := y) (W := W) (W' := W') (r := r) (r' := r') (d := d)
+    twoThin_aux (G := G) (x := x) (y := y) (W := W) (W' := W') (r := r) (r' := r') (d := d)
       (d' := d') (a := a) (a' := a') (xs := xs) (xs' := xs') (w := w) (w' := w')
       hG hstable hirr hthin hend hdiam ha hx hstable' hirr' hthin' hend' hdiam' ha' hx'
       hw hwne hw' hw'ne hnotorth
   obtain ⟨-, p, hpne, hpdeg, hpsharp, hporth, hpmem⟩ :=
-    l122_aux (G := G) (x := y) (y := x) (W := W') (W' := W) (r := r') (r' := r) (d := d')
+    twoThin_aux (G := G) (x := y) (y := x) (W := W') (W' := W) (r := r') (r' := r) (d := d')
       (d' := d) (a := a') (a' := a) (xs := xs') (xs' := xs) (w := w') (w' := w)
       hG hstable' hirr' hthin' hend' hdiam' ha' hx' hstable hirr hthin hend hdiam ha hx
       hw' hw'ne hw hwne hnotorth'
@@ -449,8 +436,8 @@ theorem vnorm_ne_zero {u : X → ℂ} (hu : u ≠ 0) : vnorm u ≠ 0 :=
   fun h => hu (vnorm_eq_zero.mp h)
 
 /-- A subconstituent image of a stable module is contained in that module.  This is
-the step that turns Lemma 12.2 (i)'s hypothesis `w ∈ E*_r(x) W` into the membership
-`w ∈ W` used by `lemma12_2_ii`. -/
+the step that turns Theorem 12.1 (i)'s hypothesis `w ∈ E*_r(x) W` into the membership
+`w ∈ W` used by `two_thin_modules_ii`. -/
 theorem subconstImage_le_of_isStable {G : SimpleGraph X} {x : X} {W : Submodule ℂ (X → ℂ)}
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W) (i : ℕ) :
     subconstImage (𝕜 := ℂ) G x i W ≤ W := by
@@ -521,7 +508,7 @@ theorem star_aeval_mul_spectralProj {A : Matrix X X ℂ} (hA : star A = A) {θ :
     (star ((Polynomial.aeval (R := ℂ) A) q)) rfl
   rw [h2, h1]
 
-/-- **The characteristic computation of Lemma 12.2 (ii).**  For a self-adjoint `A`,
+/-- **The characteristic computation of Theorem 12.1 (ii).**  For a self-adjoint `A`,
 an eigenvalue `θ` with spectral projection `E = spectralProj A θ`, and any
 polynomial `q`, the pairing `⟨E w, q(A) v⟩` is `q(θ) ⟨E w, E v⟩`. -/
 theorem star_dotProduct_spectralProj_aeval {A : Matrix X X ℂ} (hA : star A = A) {θ : ℂ}
@@ -547,12 +534,12 @@ theorem star_dotProduct_spectralProj_aeval {A : Matrix X X ℂ} (hA : star A = A
   rw [star_mulVec_dotProduct (a := (Polynomial.aeval (R := ℂ) A) q), h1, star_smul, star_star,
     smul_dotProduct, ← hidem, smul_eq_mul]
 
-/-! ## The eigenvalue identities of Lemma 12.2 (ii) -/
+/-! ## The eigenvalue identities of Theorem 12.1 (ii) -/
 
-/-- The raw form of Lemma 12.2 (ii): the pairing `⟨E_θ w, E_θ w'⟩` in terms of the
+/-- The raw form of Theorem 12.1 (ii): the pairing `⟨E_θ w, E_θ w'⟩` in terms of the
 projection-normalised polynomial values.  Both right-hand sides carry the ratios of
 the norms explicitly. -/
-theorem lemma12_2_ii_raw {G : SimpleGraph X} {x y : X}
+theorem two_thin_modules_ii_raw {G : SimpleGraph X} {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {w w' : X → ℂ} {p p' : Polynomial ℂ}
     (hwne : w ≠ 0) (hw'ne : w' ≠ 0) (hw : w ∈ W) (hw' : w' ∈ W')
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -634,16 +621,16 @@ theorem lemma12_2_ii_raw {G : SimpleGraph X} {x y : X}
       rw [Complex.star_def, Complex.conj_ofReal]]
     ring
 
-/-- **Lemma 12.2 (ii)** (corrected form; see the module docstring).
+/-- **Theorem 12.1 (ii)** (`two-thin-modules` (ii)), in the `star u ⬝ᵥ v` convention;
+see the module docstring.
 
 For every eigenvalue `θ` of `Γ`,
 `⟨E_θ w, E_θ w'⟩ = m(θ) p'(θ) ‖w‖‖w'‖ = m'(θ) conj(p(θ)) ‖w‖‖w'‖`,
 where `m(θ) = ‖E_θ w‖²/‖w‖²` is the spectral measure of `w` and `m'(θ)` that of `w'`.
 
-Thus the only difference from the notes' §4E statement is (a) the factor
-`((vnorm w * vnorm w' : ℝ) : ℂ)`, without which the identity is false, and (b) the
-membership hypotheses `w ∈ W`, `w' ∈ W'`. -/
-theorem lemma12_2_ii {G : SimpleGraph X} {x y : X}
+This is the complex conjugate of the notes' display (the notes' pairing is
+`⟨u, v⟩ = uᵀ v̄`), multiplied through by `‖w‖‖w'‖`. -/
+theorem two_thin_modules_ii {G : SimpleGraph X} {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {w w' : X → ℂ} {p p' : Polynomial ℂ}
     (hwne : w ≠ 0) (hw'ne : w' ≠ 0) (hw : w ∈ W) (hw' : w' ∈ W')
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -668,7 +655,7 @@ theorem lemma12_2_ii {G : SimpleGraph X} {x y : X}
             / (star w' ⬝ᵥ w')) * (star (p.eval θ))
           * ((vnorm w * vnorm w' : ℝ) : ℂ) := by
   intro θ hθ
-  have hraw := lemma12_2_ii_raw hwne hw'ne hw hw' hstable hstable' hprojW hprojW' hθ
+  have hraw := two_thin_modules_ii_raw hwne hw'ne hw hw' hstable hstable' hprojW hprojW' hθ
   have hN : star w ⬝ᵥ w = ((vnorm w * vnorm w : ℝ) : ℂ) :=
     star_dotProduct_self_eq_ofReal_vnorm w
   have hN' : star w' ⬝ᵥ w' = ((vnorm w' * vnorm w' : ℝ) : ℂ) :=
@@ -693,10 +680,10 @@ theorem lemma12_2_ii {G : SimpleGraph X} {x y : X}
   · rw [hraw.2, hc']
     field_simp
 
-/-- **Lemma 12.2 (iii).**  For every eigenvalue `θ` of `Γ` at which both spectral
+/-- **Theorem 12.1 (iii).**  For every eigenvalue `θ` of `Γ` at which both spectral
 measures are nonzero, `p(θ) p'(θ)` is a real number in `[0,1]`.  (The side
-condition is necessary: the notes' own argument divides by `m(θ) m'(θ)`.) -/
-theorem lemma12_2_iii {G : SimpleGraph X} {x y : X}
+condition is what the notes' own argument uses: it divides by `m(θ) m'(θ)`.) -/
+theorem two_thin_modules_iii {G : SimpleGraph X} {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {w w' : X → ℂ} {p p' : Polynomial ℂ}
     (hwne : w ≠ 0) (hw'ne : w' ≠ 0) (hw : w ∈ W) (hw' : w' ∈ W')
     (hstable : IsStable (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W)
@@ -715,7 +702,7 @@ theorem lemma12_2_iii {G : SimpleGraph X} {x y : X}
       ∃ t : ℝ, (p.eval θ) * (p'.eval θ) = (t : ℂ) ∧ 0 ≤ t ∧ t ≤ 1 := by
   intro θ hθ hM hM'
   obtain ⟨hraw1, hraw2⟩ :=
-    lemma12_2_ii_raw hwne hw'ne hw hw' hstable hstable' hprojW hprojW' hθ
+    two_thin_modules_ii_raw hwne hw'ne hw hw' hstable hstable' hprojW hprojW' hθ
   set u := spectralProj (adj (𝕜 := ℂ) G) θ *ᵥ w with hu
   set u' := spectralProj (adj (𝕜 := ℂ) G) θ *ᵥ w' with hu'
   set S := star u ⬝ᵥ u' with hS

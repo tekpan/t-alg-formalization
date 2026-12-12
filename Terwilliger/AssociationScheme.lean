@@ -226,7 +226,7 @@ theorem exists_isIdemBasis : ∀ (n : ℕ), ∀ (A : Submodule ℂ (Matrix X X �
       -- (1) a non-scalar self-adjoint element of `A`
       have hns : ∃ a ∈ A, ∀ c : ℂ, a ≠ c • e := by
         by_contra hcon
-        push_neg at hcon
+        push Not at hcon
         have hle : A ≤ Submodule.span ℂ ({e} : Set (Matrix X X ℂ)) := by
           intro a ha
           obtain ⟨c, hc⟩ := hcon a ha
@@ -266,7 +266,7 @@ theorem exists_isIdemBasis : ∀ (n : ℕ), ∀ (A : Submodule ℂ (Matrix X X �
                     rw [h2, hsum]
               _ = c1 • e + Complex.I • (c • e) := by rw [hc1, hc]
               _ = (c1 + Complex.I * c) • e := by rw [add_smul, smul_smul]
-        · push_neg at h1
+        · push Not at h1
           refine ⟨(2 : ℂ)⁻¹ • (a + star a), ?_, ?_, h1⟩
           · exact Submodule.smul_mem _ _ (Submodule.add_mem A haA hstara)
           · rw [star_smul_matrix, star_add, star_star]
@@ -286,7 +286,7 @@ theorem exists_isIdemBasis : ∀ (n : ℕ), ∀ (A : Submodule ℂ (Matrix X X �
         have hcard : 1 < S.card := by
           rw [Finset.one_lt_card]
           by_contra hcon
-          push_neg at hcon
+          push Not at hcon
           have hzero : ∀ θ ∈ eigFinset h, θ ∉ S → θ • (spectralProj h θ * e) = 0 := by
             intro θ hθ hθS
             have h0 : spectralProj h θ * e = 0 := by
@@ -470,10 +470,10 @@ theorem exists_isIdemBasis : ∀ (n : ℕ), ∀ (A : Submodule ℂ (Matrix X X �
         refine ⟨fun E => if E ∈ s₁ then c₁ E else c₂ E, ?_⟩
         rw [Finset.sum_union hdisjF]
         have h1 : ∑ E ∈ s₁, (if E ∈ s₁ then c₁ E else c₂ E) • E = ∑ E ∈ s₁, c₁ E • E :=
-          Finset.sum_congr rfl fun E hE => by rw [if_pos hE]
+          Finset.sum_congr rfl fun E hE => by rw [ite_eq_left hE]
         have h2 : ∑ E ∈ s₂, (if E ∈ s₁ then c₁ E else c₂ E) • E = ∑ E ∈ s₂, c₂ E • E :=
           Finset.sum_congr rfl fun E hE => by
-            rw [if_neg (Finset.disjoint_left.mp hdisjF.symm hE)]
+            rw [ite_eq_right (Finset.disjoint_left.mp hdisjF.symm hE)]
         rw [h1, h2, ← hc₁, ← hc₂]
         have h3 : a * P + a * (e - P) = a := by
           rw [Matrix.mul_sub, hident a ha]
@@ -586,9 +586,9 @@ theorem assocMatrix_mul (i j : Fin (D + 1)) :
   simp only [Matrix.sum_apply, Matrix.smul_apply]
   obtain ⟨h₀, hh₀, huniq⟩ := Y.rel_total x y
   rw [Finset.sum_eq_single h₀]
-  · rw [assocMatrix_apply, if_pos hh₀, smul_eq_mul, mul_one, Y.p_spec h₀ i j x y hh₀]
+  · rw [assocMatrix_apply, ite_eq_left hh₀, smul_eq_mul, mul_one, Y.p_spec h₀ i j x y hh₀]
   · intro h _ hne
-    rw [assocMatrix_apply, if_neg (fun hh => hne (huniq h hh)), smul_zero]
+    rw [assocMatrix_apply, ite_eq_right (fun hh => hne (huniq h hh)), smul_zero]
   · intro h; exact absurd (Finset.mem_univ h₀) h
 
 /-- The association matrix of `R₀` is the identity. -/
@@ -636,9 +636,9 @@ theorem exists_star_assocMatrix (i : Fin (D + 1)) :
   rw [Matrix.star_apply, Y.assocMatrix_apply, Y.assocMatrix_apply]
   have hxy : Y.rel i y x ↔ Y.rel j x y := hj y x
   by_cases h : Y.rel j x y
-  · rw [if_pos (hxy.mpr h), if_pos h]
+  · rw [ite_eq_left (hxy.mpr h), ite_eq_left h]
     simp
-  · rw [if_neg (fun hh => h (hxy.mp hh)), if_neg h]
+  · rw [ite_eq_right (fun hh => h (hxy.mp hh)), ite_eq_right h]
     simp
 
 /-- The Bose–Mesner algebra is closed under `star`. -/
@@ -694,9 +694,9 @@ theorem allOnesMat_eq_sum_assocMatrix :
   rw [h1]
   obtain ⟨i, hi, huniq⟩ := Y.rel_total x y
   rw [Finset.sum_eq_single i]
-  · rw [Y.assocMatrix_apply, if_pos hi]
+  · rw [Y.assocMatrix_apply, ite_eq_left hi]
   · intro j _ hj
-    rw [Y.assocMatrix_apply, if_neg (fun hh => hj (huniq j hh))]
+    rw [Y.assocMatrix_apply, ite_eq_right (fun hh => hj (huniq j hh))]
   · intro h; exact absurd (Finset.mem_univ i) h
 
 /-- The all-ones matrix lies in the Bose–Mesner algebra. -/
@@ -715,9 +715,9 @@ theorem linearIndependent_assocMatrix (hnd : ∀ i, ∃ x y, Y.rel i x y) :
   rw [Matrix.sum_apply] at h1
   simp only [Matrix.smul_apply, Y.assocMatrix_apply, smul_eq_mul] at h1
   rw [Finset.sum_eq_single i] at h1
-  · rwa [if_pos hxy, mul_one] at h1
+  · rwa [ite_eq_left hxy, mul_one] at h1
   · intro j _ hji
-    rw [if_neg (fun hh => hji ((Y.rel_total x y).unique hh hxy)), mul_zero]
+    rw [ite_eq_right (fun hh => hji ((Y.rel_total x y).unique hh hxy)), mul_zero]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
 
@@ -912,8 +912,8 @@ theorem exists_primitive_idempotents (hY : 0 < D + 1) (hnd : ∀ i, ∃ x y, Y.r
     have h1 : ∑ k, c k • F k = ∑ k, (if c k = 1 then F k else 0) := by
       refine Finset.sum_congr rfl fun k _ => ?_
       rcases hc01 k with h0 | h1
-      · rw [h0, zero_smul, if_neg zero_ne_one]
-      · rw [h1, one_smul, if_pos rfl]
+      · rw [h0, zero_smul, ite_eq_right zero_ne_one]
+      · rw [h1, one_smul, ite_eq_left rfl]
     rw [h1, ← Finset.sum_filter]
   have hfilter_le : (Finset.univ.filter fun k => c k = 1).card ≤ 1 := by
     rw [Finset.card_le_one]
@@ -940,8 +940,8 @@ theorem exists_primitive_idempotents (hY : 0 < D + 1) (hnd : ∀ i, ∃ x y, Y.r
   refine ⟨fun k => F (Equiv.swap 0 k₀ k), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i j
     by_cases hij : i = j
-    · subst hij; rw [if_pos rfl, hFidem]
-    · rw [if_neg hij, hForth (Equiv.swap 0 k₀ i) (Equiv.swap 0 k₀ j)
+    · subst hij; rw [ite_eq_left rfl, hFidem]
+    · rw [ite_eq_right hij, hForth (Equiv.swap 0 k₀ i) (Equiv.swap 0 k₀ j)
         (fun h => hij ((Equiv.swap 0 k₀).injective h))]
   · have h1 : ∑ i : Fin (D + 1), F (Equiv.swap 0 k₀ i) = ∑ i : Fin (D + 1), F i :=
       Equiv.sum_comp (Equiv.swap 0 k₀) F
@@ -963,10 +963,11 @@ theorem exists_primitive_idempotents (hY : 0 < D + 1) (hnd : ∀ i, ∃ x y, Y.r
     exact hFk
   · intro i; exact hFstar _
 
-/-! ## The Krein parameters (W-g, proved; merged from the repo's version)
+/-! ## The Krein parameters
 
-The `exists_krein_parameters` below is the wave-2 W-g theorem with the fix-2
-hypotheses (`hspan`/`hherm`), already proved — kept from the committed library.
+The theorem `exists_krein_parameters` below is stated with the hypotheses
+`hspan`/`hherm` (the `Eᵢ` span the Bose–Mesner algebra and are Hermitian); its
+docstring explains why each is needed.
 -/
 
 /-- The entrywise product of Hermitian matrices is Hermitian. -/
@@ -982,10 +983,10 @@ theorem hadamard_assocMatrix (i j : Fin (D + 1)) :
     Y.assocMatrix i ⊙ Y.assocMatrix j = if i = j then Y.assocMatrix i else 0 := by
   by_cases hij : i = j
   · subst hij
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     ext x y
     by_cases h : Y.rel i x y <;> simp [Matrix.hadamard_apply, assocMatrix_apply, h]
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     ext x y
     obtain ⟨k, _, huniq⟩ := Y.rel_total x y
     by_cases h1 : Y.rel i x y
@@ -1008,8 +1009,8 @@ theorem hadamard_mem_boseMesnerSubmodule {a b : Matrix X X ℂ}
           obtain ⟨j, rfl⟩ := hy
           rw [Y.hadamard_assocMatrix]
           by_cases h : i = j
-          · rw [if_pos h]; exact Submodule.subset_span ⟨i, rfl⟩
-          · rw [if_neg h]; exact Submodule.zero_mem _
+          · rw [ite_eq_left h]; exact Submodule.subset_span ⟨i, rfl⟩
+          · rw [ite_eq_right h]; exact Submodule.zero_mem _
       | zero => rw [Matrix.hadamard_zero]; exact Submodule.zero_mem _
       | add u v _ _ hu hv => rw [Matrix.hadamard_add]; exact Submodule.add_mem _ hu hv
       | smul c u _ hu => rw [Matrix.hadamard_smul]; exact Submodule.smul_mem _ c hu
@@ -1044,7 +1045,7 @@ theorem coeff_eq_of_sum_smul_eq {E : Fin (D + 1) → Matrix X X ℂ}
     have hsingle : ∑ i, (c i - d i) • (if k = i then E k else 0) = (c k - d k) • E k := by
       have h0 := Finset.sum_eq_single (s := Finset.univ)
         (f := fun i => (c i - d i) • (if k = i then E k else 0)) k
-        (fun b _ hb => by rw [if_neg (Ne.symm hb), smul_zero])
+        (fun b _ hb => by rw [ite_eq_right (Ne.symm hb), smul_zero])
         (fun hk => absurd (Finset.mem_univ k) hk)
       simp only at h0
       exact h0
@@ -1059,8 +1060,8 @@ products are `Eᵢ ⊙ Eⱼ = |X|⁻¹ ∑ₕ q^h_{ij} Eₕ` with *real* coeffic
 The hypothesis `hspan` (the `Eᵢ` span the Bose–Mesner algebra) is necessary:
 `hidem` + `hsum` + `hbasis` alone do not force `Eᵢ ⊙ Eⱼ` into the span of the
 `Eᵢ` — a family of orthogonal idempotents summing to `1` can span a proper
-subspace of `M` (the Klein four-group and the `C₄` scheme are counterexamples;
-the audit is in the wave-1 notes).  The hypothesis `hherm` is what makes the
+subspace of `M` (the Klein four-group and the `C₄` scheme are counterexamples).
+The hypothesis `hherm` is what makes the
 coefficients *real*: the expansion of the Hermitian matrix `Eᵢ ⊙ Eⱼ` in the
 `⊙`-orthogonal family `E` has real coefficients. -/
 theorem exists_krein_parameters (E : Fin (D + 1) → Matrix X X ℂ)
@@ -1103,16 +1104,16 @@ theorem exists_krein_parameters (E : Fin (D + 1) → Matrix X X ℂ)
     have hF_real : ∀ h, star (F i j h) = F i j h := by
       intro h
       by_cases hE : E h = 0
-      · rw [hF_apply i j h, if_pos hE, star_zero]
-      · rw [hF_apply i j h, if_neg hE]
+      · rw [hF_apply i j h, ite_eq_left hE, star_zero]
+      · rw [hF_apply i j h, ite_eq_right hE]
         exact (hreal i j h).resolve_left hE
     have hF_sum : (fun x y => E i x y * E j x y) = ∑ h, F i j h • E h := by
       rw [hc i j]
       refine Finset.sum_congr rfl fun h _ => ?_
       rw [hF_apply i j h]
       by_cases hE : E h = 0
-      · rw [if_pos hE, hE, smul_zero, zero_smul]
-      · rw [if_neg hE]
+      · rw [ite_eq_left hE, hE, smul_zero, zero_smul]
+      · rw [ite_eq_right hE]
     rw [hF_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun h _ => ?_
     have hq : (1 / (Fintype.card X : ℂ)) *

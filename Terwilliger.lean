@@ -6,6 +6,8 @@ Authors: Yushan Pan
 
 import Mathlib
 import Terwilliger.Basic
+import Terwilliger.Hermitian
+import Terwilliger.Spectral
 import Terwilliger.Subconstituent
 import Terwilliger.PerronFrobenius
 import Terwilliger.CollatzWielandt
@@ -13,11 +15,21 @@ import Terwilliger.Cayley
 import Terwilliger.Hamming
 import Terwilliger.DistanceRegular
 import Terwilliger.Thin
+import Terwilliger.TwoThin
 import Terwilliger.DistanceMatrix
 import Terwilliger.AssociationScheme
 import Terwilliger.Schemes2
 import Terwilliger.RFL
 import Terwilliger.LateChapters
+import Terwilliger.QPolynomial
+import Terwilliger.FirstSubconstituent
+import Terwilliger.EndpointOne
+import Terwilliger.CubicRelation
+import Terwilliger.TridiagonalRelations
+import Terwilliger.ThinCondition
+import Terwilliger.DimFive
+import Terwilliger.Injection38
+import Terwilliger.Lecture39
 
 /-!
 # Terwilliger Algebra
@@ -44,7 +56,10 @@ The library, in the order of the notes:
 
 * `Terwilliger.Basic` — Chapter 1: the adjacency matrix, the subconstituent
   projections `Eᵢ*(x)`, the algebras `M`, `M*(x)`, `T(x)`, `T`-modules,
-  irreducibility, and Lemma 1.8 (i)/(ii).
+  irreducibility, and Lemma 1.2 (i)–(iii).
+* `Terwilliger.Hermitian` — the Hermitian pairing `star u ⬝ᵥ v`, Cauchy–Schwarz,
+  and orthogonal decompositions.
+* `Terwilliger.Spectral` — the spectral projections of a self-adjoint matrix.
 * `Terwilliger.PerronFrobenius` — Chapter 2: reducible/bipartite matrices, the
   Perron–Frobenius theorem.
 * `Terwilliger.CollatzWielandt` — Chapter 2: the variational half of
@@ -58,6 +73,7 @@ The library, in the order of the notes:
   `(TH) ⇔ (C) ⇐ (S) ⇐ (G)`.
 * `Terwilliger.Thin` — Chapters 9–10: the parameters `aᵢ(W)`, `xᵢ(W)` of a thin
   module, the basis `wᵢ = Eᵢ* Aⁱ w₀`, and the orthogonality relations.
+* `Terwilliger.TwoThin` — Chapter 12: Theorem 12.1 on two thin modules.
 * `Terwilliger.DistanceRegular` — Chapters 11–13: intersection numbers,
   distance-regularity, the trivial module, and Lemma 12.1.
 * `Terwilliger.DistanceMatrix` — Chapter 16: the distance matrices `Aᵢ`.
@@ -71,5 +87,17 @@ The library, in the order of the notes:
 * `Terwilliger.LateChapters` — Chapters 28–40: the tridiagonal pair theorem, the
   modules of endpoint one, generalized adjacency matrices, `Ψ`, `A⁺`/`A⁻` and the
   constants `zᵢ`.
+* `Terwilliger.QPolynomial` — the `Q`-polynomial structure `QPolyData` (primitive
+  idempotents in a `Q`-polynomial ordering, with the Krein band condition).
+* `Terwilliger.FirstSubconstituent` — Chapter 33: Lemma 33.4 (iii), (iv).
+* `Terwilliger.EndpointOne` — Chapter 34: Lemma 34.2 (`Tv` for an `Ã`-eigenvector `v`).
+* `Terwilliger.CubicRelation` — Chapter 29: Theorem 29.1, the cubic relation.
+* `Terwilliger.TridiagonalRelations` — Chapter 30: Theorem 30.1 (i), (iii), Lemma 30.1 and
+  Corollary 30.1 (i), (iii).
+* `Terwilliger.ThinCondition` — Chapter 37: Lemma 37.1.
+* `Terwilliger.DimFive` — Chapter 35: Theorem 35.1 (ii), `dim E*₁TE*₁ ≤ 5`.
+* `Terwilliger.Injection38` — Chapter 38: Lemma 38.1 (i), (ii).
+* `Terwilliger.Lecture39` — Chapters 39–40: Lemma 39.3, Lemma 39.4 and Theorem 40.1,
+  stated with the `Q`-polynomial hypothesis (`sorry`).
 -/
 

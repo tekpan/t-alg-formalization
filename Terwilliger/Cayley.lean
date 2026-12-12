@@ -27,7 +27,7 @@ The Cayley graph `Γ(G, Δ)` of a finite group `G` and a symmetric generating se
 `Δ ∌ 1` (Definition 3.4), its automorphism group, and characters.
 
 The concrete results proved here are: left multiplication is an automorphism
-(Theorem 3.5 (i)), `G` acts regularly on the vertex set, and the characters of an
+(Theorem 3.1 (i)), `G` acts regularly on the vertex set, and the characters of an
 abelian group give eigenvectors of the adjacency matrix (Theorem 4.1).
 -/
 
@@ -62,7 +62,7 @@ theorem cayley_adj {Δ : Set G} (h1 : (1 : G) ∉ Δ) (hsym : ∀ g ∈ Δ, g⁻
     rintro rfl
     exact h1 (by simpa using h)
 
-/-- **Theorem 3.5 (i).** Left multiplication by `g` is an automorphism of
+/-- **Theorem 3.1 (i).** Left multiplication by `g` is an automorphism of
 `Γ(G, Δ)`. -/
 theorem cayley_left_mul_adj {Δ : Set G} (h1 : (1 : G) ∉ Δ)
     (hsym : ∀ g ∈ Δ, g⁻¹ ∈ Δ) (g u v : G) :
@@ -83,7 +83,7 @@ theorem cayley_stabilizer_trivial (x : G) {g : G} (h : g * x = x) : g = 1 := by
   simpa using this
 
 /-- The map `g ↦ (x ↦ g x)` from `G` to the permutation group of the vertex set
-is injective (Theorem 3.5 (i)). -/
+is injective (Theorem 3.1 (i)). -/
 theorem cayley_leftRegular_injective (g₁ g₂ : G)
     (h : (fun x : G => g₁ * x) = fun x : G => g₂ * x) : g₁ = g₂ := by
   have := congrFun h 1
@@ -94,7 +94,7 @@ theorem cayley_leftRegular_injective (g₁ g₂ : G)
 /-- The vector `θ̂` attached to a character: `x ↦ θ(x⁻¹)`. -/
 def charVec (θ : G →* ℂˣ) : G → ℂ := fun x => ((θ x⁻¹ : ℂˣ) : ℂ)
 
-/-- **Lemma 3.7.** For a finite abelian group the character group is isomorphic
+/-- **Lemma 3.1.** For a finite abelian group the character group is isomorphic
 to `G`.
 
 This is `CommGroup.monoidHom_mulEquiv_of_hasEnoughRootsOfUnity` with `M = ℂ`:
@@ -108,13 +108,13 @@ theorem charactergroup_isIso {G : Type*} [CommGroup G] [Fintype G] :
   obtain ⟨e⟩ := CommGroup.monoidHom_mulEquiv_of_hasEnoughRootsOfUnity G ℂ
   exact ⟨e.symm⟩
 
-/-- Consequence of Lemma 3.7: the character group has the same cardinality
+/-- Consequence of Lemma 3.1: the character group has the same cardinality
 as `G` (the notes' count `|Ĝ| = |G|`). -/
 theorem card_charactergroup {G : Type*} [CommGroup G] [Fintype G] :
     Nat.card (G →* ℂˣ) = Nat.card G :=
   CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G ℂ
 
-/-- Consequence of Lemma 3.7: characters separate points of a finite abelian
+/-- Consequence of Lemma 3.1: characters separate points of a finite abelian
 group (the notes' `∩_θ ker θ = 1`). -/
 theorem exists_charactergroup_apply_ne_one {G : Type*} [CommGroup G] [Fintype G]
     {a : G} (ha : a ≠ 1) : ∃ φ : G →* ℂˣ, φ a ≠ 1 :=
@@ -172,9 +172,9 @@ theorem cayley_charVec_eigen_general {G : Type*} [CommGroup G] [Fintype G] [Deci
       = if h⁻¹ * g ∈ Δ.erase 1 then charVec θ g else 0 := by
     intro g
     by_cases hg : h⁻¹ * g ∈ Δ.erase 1
-    · rw [adj_apply, if_pos ((cayley_adj_finset_erase hsym h g).mpr hg), if_pos hg, one_mul]
-    · rw [adj_apply, if_neg (fun hc => hg ((cayley_adj_finset_erase hsym h g).mp hc)),
-        if_neg hg, zero_mul]
+    · rw [adj_apply, ite_eq_left ((cayley_adj_finset_erase hsym h g).mpr hg), ite_eq_left hg, one_mul]
+    · rw [adj_apply, ite_eq_right (fun hc => hg ((cayley_adj_finset_erase hsym h g).mp hc)),
+        ite_eq_right hg, zero_mul]
   have reindex : ∀ f : G → ℂ, (∑ g, f g) = ∑ k, f (h * k) := by
     intro f
     exact (Equiv.sum_comp (Equiv.mulLeft h) f).symm
@@ -256,7 +256,7 @@ theorem cayley_charVec_eigen_false_without_h1 {G : Type*} [CommGroup G] [Fintype
           have := congrArg (fun x => v * x) hvu
           simpa using this
         exact hne huv
-    rw [if_neg hnot]
+    rw [ite_eq_right hnot]
     simp
   rw [hgraph, zero_mulVec] at hcon
   have hone : (∑ g ∈ ({(1 : G)} : Finset G), ((θ g : ℂˣ) : ℂ)) = 1 := by simp
