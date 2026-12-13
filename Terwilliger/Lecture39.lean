@@ -7,6 +7,7 @@ Authors: Yushan Pan
 import Mathlib
 import Terwilliger.DimFive
 import Terwilliger.Injection38
+import Terwilliger.Notes.TwoVertex38
 
 /-!
 # Lectures 39 and 40 with the `Q`-polynomial hypothesis
@@ -52,20 +53,18 @@ def aminus (Y : DRGData G x D) (Rinv : Matrix X X ℂ) (Ψ : ℂ) : Matrix X X �
 include Q in
 /-- **Lemma 39.3** (`aplus-aminus`).  With `R⁻¹` the partial inverse of Lemma 31.1 (it kills
 `ker L` and inverts `R` on `RLV`; `existsUnique_raising_inverse`), there is a constant `Ψ`
-(the notes' `Ψ(x,y)`, shown in Lemma 39.2 not to depend on the edge `xy`) such that `A⁺` and
-`A⁻` have zero diagonal and are generalized adjacency matrices of the first subconstituent.
-The zero diagonal pins `Ψ` down.
+(the notes' `Ψ(x,y)`, shown in Lemma 39.2 not to depend on the edge `xy`,
+`QPolyData.psiXY_eq_psiXY`) such that `A⁺` and `A⁻` have zero diagonal and are generalized
+adjacency matrices of the first subconstituent.  The zero diagonal pins `Ψ` down.
 
-Restated from the earlier `DRGData.aplus_aminus_generalized`, which took thinness only at `x`,
-no `Q`-polynomial structure, a free `Ψ`, and an `R⁻¹` with `R⁻¹R = 1 - E*_D`; that identity is
-not the notes' `R⁻¹`, and it cannot hold when `R` fails to be injective on `E*_{D-1}V`.
-
-NOT PROVED.  The mathematics is complete in the notes once Lemma 38.1 (ii) is known, and that
-is now `exists_far_neighbour`.  What is missing is the formal `δ⁺` calculus of lectures 38–39:
-that `R⁻¹δ₂₂ ∈ E*₁V` is a preimage of `δ₂₂ = E*₂A₂E*₁ŷ` under `R` (thin modules of endpoint
-`≤ 1`), Lemma 38.2 (i)–(v) (`Ψ(x,y) = Ψ(y,x)` via `e11_to_e22_injective`), Lemma 39.1
-(`δ⁻₁₁`), and Lemma 39.2 (constancy of `Ψ(x,·)`: the case `∂(y,z) = 2` from
-`e1star_te1star_entry_symm`, the case `y ∼ z` through `exists_far_neighbour`). -/
+Restated with the corrected relativization `DRGData.IsGenAdjFirstSubconst'` of Definition 37.1
+(support in `S₁(x) × S₁(x)` on the diagonal and the edges, membership in
+`E*₁T(x)E*₁ = Span(E*₁, J̃, Ã, Ã², …)`, no `B ≠ O`).  The earlier conclusion
+`DRGData.IsGeneralizedAdjacencyFirstSubconst` asked for `B ≠ O` and `B ∈ Algebra.adjoin ℂ {Ã, J̃}`
+(whose unit is `I`, not `E*₁`); it is false when `a₁ = 0`, e.g. for the `5`-cube
+(`DRGData.lemma39_3_old_false`).  The proof is `QPolyData.aplusMat_aminusMat_generalized`
+(`Terwilliger/Notes/TwoVertex38.lean`), after identifying `Rinv` with `raisingInv` by the
+uniqueness in Lemma 31.1 (`eq_raisingInv`). -/
 theorem aplus_aminus_generalized
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
@@ -75,10 +74,11 @@ theorem aplus_aminus_generalized
       = lowering (𝕜 := ℂ) G x D *ᵥ v) :
     ∃ Ψ : ℂ,
       (∀ u, aplus (G := G) (x := x) Rinv Ψ u u = 0) ∧
-      DRGData.IsGeneralizedAdjacencyFirstSubconst Y (aplus (G := G) (x := x) Rinv Ψ) ∧
+      Y.IsGenAdjFirstSubconst' (aplus (G := G) (x := x) Rinv Ψ) ∧
       (∀ u, aminus Y Rinv Ψ u u = 0) ∧
-      DRGData.IsGeneralizedAdjacencyFirstSubconst Y (aminus Y Rinv Ψ) := by
-  sorry
+      Y.IsGenAdjFirstSubconst' (aminus Y Rinv Ψ) := by
+  obtain rfl := eq_raisingInv hRinv₁ hRinv₂
+  exact Q.aplusMat_aminusMat_generalized hD5 hthin
 
 include Q in
 /-- **Lemma 39.4** (`tyx-equals-txy`).  If `∂(x,y) = 1` then `T(y)x̂ = T(x)ŷ`.

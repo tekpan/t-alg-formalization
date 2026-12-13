@@ -30,6 +30,20 @@ import Terwilliger.ThinCondition
 import Terwilliger.DimFive
 import Terwilliger.Injection38
 import Terwilliger.Lecture39
+import Terwilliger.Notes.Ch01to04
+import Terwilliger.Notes.Ch05to08
+import Terwilliger.Notes.Ch09to10
+import Terwilliger.Notes.Examples01to07
+import Terwilliger.Notes.Ch11to13
+import Terwilliger.Notes.Ch14to15
+import Terwilliger.Notes.Endpoint1
+import Terwilliger.Notes.Schemes17to23
+import Terwilliger.Notes.Balanced24to28
+import Terwilliger.Notes.Tridiagonal29to30
+import Terwilliger.Notes.Lectures31to32
+import Terwilliger.Notes.Lectures33to37
+import Terwilliger.Notes.Conjecture36
+import Terwilliger.Notes.TwoVertex38
 
 /-!
 # Terwilliger Algebra
@@ -100,4 +114,3 @@ The library, in the order of the notes:
 * `Terwilliger.Lecture39` — Chapters 39–40: Lemma 39.3, Lemma 39.4 and Theorem 40.1,
   stated with the `Q`-polynomial hypothesis (`sorry`).
 -/
-
