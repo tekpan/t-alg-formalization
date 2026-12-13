@@ -443,7 +443,7 @@ intersection numbers independent of the base vertex, `hbi`) and of diameter `D`,
 thin with respect to `x`.  For `v ∈ E*_tV` and `1 ≤ i ≤ D - 2t`,
 `R⁻¹Rⁱv = R^{i-1}v`.  (The notes' `0 ≤ t < D/2` is implied by `1 ≤ i ≤ D - 2t`.)
 The proof follows the notes: reduce to `v` in an irreducible module `W` of endpoint
-`r ≤ t`, and use `D ≤ 2r + d` (Lemma 13.2 (iii), `basic_data_diam_bound`). -/
+`r ≤ t`, and use `D ≤ 2r + d` (Lemma 14.1 (iii), `basic_data_diam_bound`). -/
 theorem raisingInv_raising_pow (hG : G.Connected) (hdr : IsDistanceRegular G)
     (hbi : IntersectionNumbersIndependent G) (hD1 : 1 ≤ D)
     (hDall : ∀ a b : X, G.dist a b ≤ D) (hDex : ∃ a b : X, G.dist a b = D)

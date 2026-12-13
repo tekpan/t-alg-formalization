@@ -34,9 +34,9 @@ This file completes the formalization of Lectures 31–37 of the notes (items no
   `DRGData.IsGenAdjFirstSubconst'` (`QPolyData.lemma37_2`), and the failure of the notes'
   `B ≠ O` requirement (`QPolyData.lemma37_2_old_false`).
 
-Not formalized here: the direction "`M*v* ⊆ Mv ⇒ Tv` thin" of Lemma 34.3 (i) (the notes'
-argument needs the dual form of Lemma `thin-module-structure`, which the notes themselves
-mark as not yet written down) and Lemma 34.3 (iv).
+The direction "`M*v* ⊆ Mv ⇒ Tv` thin" of Lemma 34.3 (i) and Lemma 34.3 (iv) are proved in
+`Terwilliger/Notes/FinalGaps.lean` (`QPolyData.lemma34_3_i_converse`, `QPolyData.lemma34_3_iv`),
+after the dual form of Lemma `thin-module-structure` is formalized there.
 -/
 
 set_option linter.unusedSectionVars false
@@ -1557,9 +1557,9 @@ then every `n ∈ M*` satisfies `n v* ∈ Mv = {m v | m ∈ M}`.
 The proof is the notes' one: a thin irreducible module is `Mw₀` for `0 ≠ w₀ ∈ E*_rW`
 (Lemma `thin-module-structure`, `exists_aeval_of_mem`), applied with `w₀ = v`.
 
-The converse "`M*v* ⊆ Mv ⇒ Tv` thin" is not formalised: the notes' own argument (HS memo)
-relies on the dual version of Lemma `thin-module-structure` and of Corollary
-`thin-is-dualthin`, which the notes flag as not yet written down. -/
+The converse "`M*v* ⊆ Mv ⇒ Tv` thin" is `QPolyData.lemma34_3_i_converse` in
+`Terwilliger/Notes/FinalGaps.lean`, which first formalizes the dual versions of Lemma
+`thin-module-structure` and Corollary `thin-is-dualthin` that the notes leave to the reader. -/
 theorem lemma34_3_i {v : X → ℂ} {η : ℂ} (hv0 : v ≠ 0)
     (hv1 : subconst (𝕜 := ℂ) G x 1 *ᵥ v = v) (horth : ∑ z, v z = 0)
     (hA : Y.tildeA *ᵥ v = η • v) (hthin : ThinModule G x (cyclicModule G x v))

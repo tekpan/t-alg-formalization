@@ -874,7 +874,8 @@ edges inside `S₁(x)` forces `B = 0`).  Since the `5`-cube `Q₅` is thin, `Q`-
 diameter `5`, and has `a₁ = 0` (Brouwer–Cohen–Neumaier, *Distance-Regular Graphs*, §9.2;
 Terwilliger, *The subconstituent algebra of an association scheme* I, §6), the earlier
 statement of Lemma 39.3 (zero diagonal and `IsGeneralizedAdjacencyFirstSubconst` for `A⁺`) is
-false for `Q₅`; the `QPolyData` of `Q₅` itself is not constructed in the library. -/
+false for `Q₅`; a `QPolyData` for `Q₅` is constructed in `Terwilliger/Notes/HammingQPoly.lean`
+(`HammingQPoly.hammingQPolyData`). -/
 theorem not_isGeneralizedAdjacencyFirstSubconst_of_tildeA_eq_zero (Y : DRGData G x D)
     (hA : Y.tildeA = 0) {B : Matrix X X ℂ} (hdiag : ∀ u, B u u = 0) :
     ¬ Y.IsGeneralizedAdjacencyFirstSubconst B := by

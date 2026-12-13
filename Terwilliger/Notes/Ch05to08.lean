@@ -422,7 +422,8 @@ theorem hd_spectralProj_dualAdj_spectralProj {θ ψ : ℂ} (hne : (θ - ψ) ^ 2 
 Differences: `Eᵢ` is `spectralProj A (D - 2i)`; that the `D - 2i` (`0 ≤ i ≤ D`) are exactly the
 eigenvalues (the homework before Theorem 6.1) is not needed, since `spectralProj` vanishes at
 non-eigenvalues, and the statement holds for all `i, j : ℕ`.  The proof is the notes' one,
-via equation (6.1) (`hd_eq61`); part (i) of the theorem (the dual basis) is not formalized. -/
+via equation (6.1) (`hd_eq61`); part (i) of the theorem (the dual basis) is `hd2_modules2_dual_basis` in
+`Terwilliger/Notes/Ch09to10.lean`. -/
 theorem hd2_modules2 (i j : ℕ) (hij : i ≠ j + 1 ∧ j ≠ i + 1) :
     spectralProj (adj (𝕜 := ℂ) (hammingGraph D)) ((D : ℂ) - 2 * i) * HD2.hdAst D x *
       spectralProj (adj (𝕜 := ℂ) (hammingGraph D)) ((D : ℂ) - 2 * j) = 0 := by

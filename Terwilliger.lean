@@ -50,6 +50,8 @@ import Terwilliger.Notes.TwoVertex38
 import Terwilliger.Notes.Lecture40Local
 import Terwilliger.Notes.Fact39
 import Terwilliger.Notes.Lecture40
+import Terwilliger.Notes.HammingQPoly
+import Terwilliger.Notes.FinalGaps
 
 /-!
 # Terwilliger Algebra
@@ -69,8 +71,11 @@ Original source repository: CC0-1.0.
 
 A Lean 4 formalization of P. Terwilliger's *Lecture Note on Terwilliger Algebra*
 (edited by H. Suzuki, <https://icu-hsuzuki.github.io/t-algebra/>), modulo
-Mathlib.  All forty chapters are represented; see `COVERAGE.md` for the status of
-each labelled statement and `ROADMAP.md` for what remains.
+Mathlib.  All forty chapters are represented, and nothing is `sorry`; see
+`COVERAGE.md` for the status of each labelled statement and `ROADMAP.md` for what
+remains.  Where a statement of the notes is false, the corrected statement is proved,
+and a theorem whose name ends in `_false` gives the counterexample (for Corollary 30.1 (iv)
+at `j = 1` the counterexample is argued in a docstring only).
 
 The library, in the order of the notes:
 
@@ -117,6 +122,43 @@ The library, in the order of the notes:
 * `Terwilliger.ThinCondition` — Chapter 37: Lemma 37.1.
 * `Terwilliger.DimFive` — Chapter 35: Theorem 35.1 (ii), `dim E*₁TE*₁ ≤ 5`.
 * `Terwilliger.Injection38` — Chapter 38: Lemma 38.1 (i), (ii).
-* `Terwilliger.Lecture39` — Chapters 39–40: Lemma 39.3, Lemma 39.4 and Theorem 40.1,
-  stated with the `Q`-polynomial hypothesis (`sorry`).
+* `Terwilliger.Lecture39` — Chapters 39–40: Lemma 39.3 (with the corrected predicate
+  `IsGenAdjFirstSubconst'`), Lemma 39.4 and Theorem 40.1, stated with the
+  `Q`-polynomial hypothesis and proved from the files below.
+
+The directory `Terwilliger.Notes` completes the coverage, chapter by chapter:
+
+* `Terwilliger.Notes.Ch01to04` — Chapters 1–4: Definition 1.6, Lemma 1.1 without
+  connectivity, Theorem 2.1 with the notes' hypotheses, Sabidussi's theorem,
+  Theorem 4.1, Lemma 4.1.
+* `Terwilliger.Notes.Examples01to07` — the worked examples of Chapters 1–7.
+* `Terwilliger.Notes.Ch05to08` — Chapters 5–8: isomorphism of `T`-modules,
+  `Q`-polynomiality of `H(D,2)`, Theorem 7.1 over `ℂ`, Lemma 8.1.
+* `Terwilliger.Notes.Ch09to10` — Chapters 5–10: Theorems 5.1, 6.1, dual thin modules,
+  Lemma 9.1, Corollary 9.1, Lemmas 10.1, 10.2, Corollary 10.1.
+* `Terwilliger.Notes.Ch11to13` — Chapters 11–13: Lemmas 11.1, 11.2, 13.1, Theorem 13.1.
+* `Terwilliger.Notes.Ch14to15` — Chapters 12–15: Proposition 13.1, Lemmas 14.1, 14.2, 15.1.
+* `Terwilliger.Notes.Endpoint1` — Chapter 16: Theorem 16.1, Lemma 16.2.
+* `Terwilliger.Notes.Schemes17to23` — Chapters 17–23: example schemes, Lemma 18.1,
+  `SchemeData.ofScheme`, Lemmas 20.4, 22.1.
+* `Terwilliger.Notes.SchemesExtra` — Theorem 29.1 for every `D`, Lemma 21.2,
+  Proposition 13.1 (ii), (iii).
+* `Terwilliger.Notes.Balanced24to28` — Chapters 24–28: Theorem 24.1 (ia) ⇒ (ib),
+  Lemma 26.1, Lemma 27.1 (i), Lemma 28.1 for every `Q`-polynomial graph.
+* `Terwilliger.Notes.Balanced25to27` — Chapters 22–26: Lemma 22.2, Theorem 23.1, the
+  converse of Theorem 24.1, Corollary 26.1.
+* `Terwilliger.Notes.Tridiagonal29to30` — Chapters 26–30: `SchemeData.toQPolyData`,
+  Theorem 30.1 (ii), Lemma 30.1, Corollary 30.1 (ii), (iv).
+* `Terwilliger.Notes.Lectures31to32`, `Terwilliger.Notes.Lectures33to37`,
+  `Terwilliger.Notes.Lectures31to37Extra` — Chapters 31–37: the unique `R⁻¹`,
+  Lemmas 31.1–34.3, Theorem 35.1 (i), Lemma 37.2 (corrected).
+* `Terwilliger.Notes.Conjecture36` — Conjecture 36.1 as a `Prop`.
+* `Terwilliger.Notes.TwoVertex38` — Chapters 38–39: `Ψ`, Lemmas 38.2, 39.1, 39.2, 39.3.
+* `Terwilliger.Notes.Fact39` — the Fact of Lecture 39 and Lemma 39.4.
+* `Terwilliger.Notes.Lecture40Local` — the Terwilliger polynomial and Lemma 40.1.
+* `Terwilliger.Notes.Lecture40` — Lemmas 40.2, 40.3 and Theorem 40.1.
+* `Terwilliger.Notes.HammingQPoly` — `H(D,2)` satisfies the hypotheses of
+  Chapters 33–40.
+* `Terwilliger.Notes.FinalGaps` — Theorem 12.1 (iii) counterexample, Theorem 27.1 in
+  part, Lemma 34.3, the dual lemmas of Lecture 36.
 -/

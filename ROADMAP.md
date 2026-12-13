@@ -2,11 +2,14 @@
 
 The lecture note has 40 chapters and 133 labelled environments.  Every chapter is
 represented in this library: all definitions are formalized and every labelled
-result has a Lean statement.  **3 statements are `sorry`**, all in
-`Lecture39.lean` (Lemma 39.3, Lemma 39.4 and Theorem 40.1).  This file says what
-each one still needs, and what else in the notes is not yet formalized.  Numbers
-are those of the rendered notes, followed by the label in the source; see
-[COVERAGE.md](COVERAGE.md).
+result has a Lean statement.  **There is no `sorry`**, and the library declares no
+axioms: every declaration depends only on `propext`, `Classical.choice` and
+`Quot.sound`.  Where a statement of the notes is false, the library has a
+machine-checked counterexample (except for Corollary 30.1 (iv) at `j = 1`, see below)
+and proves a corrected statement; where a statement
+is only partly formalized, the reason is given below.  Numbers are those of the
+rendered notes, followed by the label in the source; see [COVERAGE.md](COVERAGE.md)
+for the status of every chapter.
 
 ## The `Q`-polynomial hypothesis
 
@@ -17,35 +20,43 @@ ordering, `|X|E₁ = ∑θ*ᵢAᵢ`, and the Krein condition
 `q^1_{ij} = 0` for `|i - j| > 1`.  Every result of Chapters 33–40 that the notes prove
 under this hypothesis is stated with `(Q : QPolyData Y)`.
 
-## The 3 remaining `sorry`s
+Two facts make these hypotheses harmless.  The hypothesis
+`hbi : IntersectionNumbersIndependent G` carried by `DRGData` follows from
+distance-regularity for regular graphs (Theorem 13.1,
+`intersectionNumbersIndependent_of_regular`).  And the hypotheses of Lectures 33–40
+are satisfiable: `Notes/HammingQPoly.lean` builds `QPolyData` for the hypercube
+`H(D,2)`, `D ≥ 3` (`hammingQPolyData`), shows it is thin, and applies Lemma 39.3,
+Lemma 39.4 and Theorem 40.1 to the 5-cube (`hamming5_hypotheses`).
 
-They are stated under the standing hypotheses of Lectures 38–40: `QPolyData`, thinness
-with respect to every vertex, and `5 ≤ D`.  Each docstring says where the proof stops.
+## What remains
 
-| Statement | Status |
-| --- | --- |
-| `QPolyData.aplus_aminus_generalized`, Lemma 39.3 (`aplus-aminus`) | `R⁻¹` is the partial inverse of Lemma 31.1 (it kills `ker L` and inverts `R` on `RLV`), and the conclusion is that some `Ψ` makes `A⁺` and `A⁻` zero-diagonal generalized adjacency matrices of `S₁(x)`.  The inputs it needs are proved: Lemma 33.4, Theorem 35.1 (ii) and Lemma 38.1 (i), (ii).  What is missing is the `δ⁺` calculus of Lectures 38–39: Lemma 38.2, Lemma 39.1 and Lemma 39.2 (constancy of `Ψ`), together with `R⁻¹δ₂₂` being a preimage of `δ₂₂` under `R` |
-| `QPolyData.tyx_eq_txy`, Lemma 39.4 (`tyx-equals-txy`) | the notes' proof uses the "Fact" `E*₁TE*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)`, which they state without proof; only `dim E*₁TE*₁ ≤ 5` is proved, in the notes and here.  The Fact says that `A⁺` and `A⁻` separate the at most four eigenvalues of `Ã` on `E*₁V ∩ 𝟙^⊥`, and no argument for it is given |
-| `QPolyData.zi_independent`, Theorem 40.1 (`zi`) | proved for triangle-free (in particular bipartite) graphs; in general reduced to constancy of one entry of `Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)` (`ziDelta_apply`).  The notes read that entry off Lemma 39.4, and mark Lemma 40.2's nonsingularity claim "not completed" |
+None of the items below is a `sorry`: each is either absent or stated in a weaker
+form, as recorded in [COVERAGE.md](COVERAGE.md).
 
-No other theorem depends on a `sorry`, and the library declares no axioms.
-
-## Results not yet formalized
-
-These have no Lean statement beyond what [COVERAGE.md](COVERAGE.md) records.
-
-* Chapter 3: Theorem 3.1 (`cayley-graph`) (ii).
-* Chapters 5–8: Theorem 5.1 (`hd2-modules`) beyond diameter and thinness,
-  Theorem 6.1 (`hd2-modules2`), Definition 6.2 (`q-polynomial-graph`),
-  Lemma 8.1 (`property-g`).
-* Chapters 11–16: Lemmas 11.1, 11.2, Lemma 13.1, Proposition 13.1,
-  Lemma 14.1 (`basic-data`) (i), (ii), Lemma 14.2 (`thin-endpoint1`),
-  Definition 15.1, Lemma 15.1, Theorem 16.1 (`endpoint1`), Lemma 16.2 (`aixigi`).
-  Theorem 16.1 needs algebraic integers (`IsIntegral` in Mathlib).
-* Chapters 17–27: Lemma 18.1 (`dr-scheme`), the converse half of Theorem 24.1
-  (`balanced`), which the notes prove in Lecture 25, Corollary 26.1 and
-  Lemma 26.1, Theorem 27.1 (`p-and-q`).
-* Chapter 36: the conjectures following Definition 36.1 (`dual-endpoint`).
+* **Theorem 27.1 (`p-and-q`)**: the equations (cibi1) in (i) ⇒ (ii), and (iii) ⇒ (i);
+  so Lemma 27.1 (iii) is proved only up to its last step (`lemma27_1_iii` gives
+  condition (ii) of Theorem 27.1).  The notes cite Theorem 2.1 of P. Terwilliger,
+  *A new inequality for distance-regular graphs*, Discrete Math. 137 (1995)
+  319–332, without proof; only its abstract was available, and the result cannot be
+  derived from the notes.  Needed: that paper's argument.
+* **Lecture 36**: the counts of thin irreducible modules by `(r, r*)` ("by dual
+  argument"), and the open Problem.  The dual lemmas are proved (`BandSystem`,
+  `Notes/FinalGaps.lean`), so the counts are the next step.
+* **Chapters 19–23 for commutative, non-symmetric schemes.**  `SchemeData` is
+  symmetric.  The schemes used from Chapter 22 on are symmetric, so nothing later
+  depends on this.
+* **Lemma 12.1** over `ℂ` and without `|X| ≥ 2`, and the Note after it (a 7-vertex
+  example).
+* **Corollary 30.1 (iv) for `j = 1`** is false; the 7-cycle counterexample is in a
+  docstring only, because it needs the irrational dual eigenvalues of `C₇`.
+* **Example 23.1**: axiom R3 for general `D` (done for `D = 3`).
+* **Lemma 34.3 (iv)**: the description of `ℓ` as a degree of a minimal polynomial.
+* **Definition 32.1**: orthogonality of the decomposition `V = ∑ Vᵢ`.
+* **Theorem 40.1**: an explicit formula for `zᵢ` in the intersection numbers and `Ψ`
+  (independence of `x, y, z` is proved).
+* **The Note after Theorem 35.1** (`Φᵢ` up to scalars; roots for classical
+  parameters).
+* **Conjectures** 28.1 and 36.1–36.3 are stated as `Prop`s, by design.
 
 ## Notes on the formalization choices
 
@@ -68,3 +79,8 @@ These have no Lean statement beyond what [COVERAGE.md](COVERAGE.md) records.
   hypotheses explicit: the primitive idempotents, the eigenvalues `θᵢ`, the dual
   eigenvalues `θ*ᵢ` and the Krein parameters are fields of the structure.  These
   are exactly the running assumptions of the second half of the book.
+  `SchemeData.ofScheme` builds the structure from an association scheme, and
+  `SchemeData.toQPolyData` passes from a `Q`-polynomial scheme to `QPolyData`.
+* Where a statement of the notes is false, the counterexample is a theorem whose
+  name ends in `_false` (for example `pf_iv_false`, `two_thin_modules_iii_false`,
+  `lemma37_2_old_false`, `lemma39_3_old_false`), next to the corrected statement.
