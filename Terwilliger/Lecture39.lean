@@ -8,18 +8,21 @@ import Mathlib
 import Terwilliger.DimFive
 import Terwilliger.Injection38
 import Terwilliger.Notes.TwoVertex38
+import Terwilliger.Notes.Lecture40
 
 /-!
 # Lectures 39 and 40 with the `Q`-polynomial hypothesis
 
-Lemma 39.3, Lemma 39.4 and Theorem 40.1, restated under the standing hypotheses of
+Lemma 39.3, Lemma 39.4 and Theorem 40.1, stated under the standing hypotheses of
 lectures 38–40: `Γ` is `Q`-polynomial (`QPolyData`), thin with respect to every vertex, and
-`D ≥ 5`.  They are still open in the library; each docstring says where the proof stops.
+`D ≥ 5`.  All three are proved; the proofs are in `Terwilliger/Notes/TwoVertex38.lean`
+(Lemmas 38.2–39.3), `Terwilliger/Notes/Fact39.lean` (the Fact and Lemma 39.4) and
+`Terwilliger/Notes/Lecture40.lean` (Lemmas 40.2, 40.3 and Theorem 40.1).
 
-What is now available for them: Lemma 33.4 (`QPolyData.e1star_te1star_span`,
-`e1star_te1star_entry_symm`), Theorem 35.1 (ii) (`QPolyData.finrank_e1TE1_le_five`), Lemma
-38.1 (i) and (ii) (`QPolyData.e11_to_e22_injective`, `QPolyData.exists_far_neighbour`) and
-Lemma 31.1 (`existsUnique_raising_inverse`).
+Lemma 39.3 is restated: the notes' version (and the earlier Lean version) asks for nonzero
+matrices in `adjoin{Ã, J̃}`, which fails whenever `a₁ = 0` (`DRGData.lemma39_3_old_false`); here
+`A⁺, A⁻` are shown to lie in `E*₁T(x)E*₁` with the support of a generalized adjacency matrix of
+`Γ(x)` (`DRGData.IsGenAdjFirstSubconst'`).
 -/
 
 set_option linter.unusedSectionVars false
@@ -86,40 +89,45 @@ include Q in
 Restated from `DRGData.tyx_eq_txy` by adding the `Q`-polynomial hypothesis, which the notes
 assume throughout lecture 39.
 
-NOT PROVED.  The notes' proof writes `T(x)ŷ = Mx̂ + M·E*₁T(x)E*₁ŷ` (thinness) and then uses
-the "Fact" `E*₁T(x)E*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)`, which the notes state without proof (only
-`dim E*₁T(x)E*₁ ≤ 5`, `finrank_e1TE1_le_five`, is proved there and here).  The Fact is a real
-gap: it says that `A⁺` and `A⁻` (together with `J̃, E*₁, Ã`) separate the at most four
-eigenvalues of `Ã` on `E*₁V ∩ 𝟙^⊥`, and neither the notes nor the library give a reason. -/
+The proof is `QPolyData.cyclicModule_single_eq` (`Terwilliger/Notes/Fact39.lean`), which follows
+the notes: `E*₁T(x)ŷ = E*₁T(x)E*₁ŷ` by thinness, and every element of `E*₁T(x)E*₁` is a
+combination of `J̃, E*₁, Ã, A⁺, A⁻` (the "Fact", `QPolyData.e1TE1_eq_span_aplus_aminus`), whose
+actions on `ŷ` are computed from `T(y)x̂`.  The notes state the Fact without proof; it is proved
+there from the Theorem 16.1 relation for `A⁺` on the eigenvectors of `Ã` and an interpolation
+argument (`exists_fact_interp`). -/
 theorem tyx_eq_txy {y : X} (hy : G.Adj x y)
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
     (hD5 : 5 ≤ D) :
-    cyclicModule G y (Pi.single x 1) = cyclicModule G x (Pi.single y 1) := by
-  sorry
+    cyclicModule G y (Pi.single x 1) = cyclicModule G x (Pi.single y 1) :=
+  Q.cyclicModule_single_eq hD5 hthin hy
 
 include Q in
 /-- **Theorem 40.1** (`zi`).  For `2 ≤ i ≤ D`, the number
 `zᵢ = #{w | w ∼ x, w ∼ y, ∂(z,w) = i-1}` does not depend on `x, y, z` subject to
 `∂(x,y) = 1`, `∂(y,z) = i-1`, `∂(x,z) = i`.
 
-Restated from `DRGData.zi_independent` by adding the `Q`-polynomial hypothesis.
+Restated from `DRGData.zi_independent` by adding the `Q`-polynomial hypothesis.  The hypothesis
+`i ≤ D` is not used.
 
-NOT PROVED.  `DRGData.ziDelta_apply` identifies `zᵢ(x,y,z)` with the `(z,x)`-entry of
-`Δ = E*_{i-1}(y)A_{i-1}E*₁(y)AE*₁(y)`, and `zi_independent_of_triangleFree` covers the
-triangle-free case.  The notes then read this entry off `T(y)x̂ = T(x)ŷ` (Lemma 39.4, open, see
-above) and the constants of lecture 39, and Lemma 40.2's nonsingularity claim is marked "not
-completed" in the notes. -/
+The proof is `QPolyData.ziCount_independent` (`Terwilliger/Notes/Lecture40.lean`).  It does not
+go through Lemma 40.2 (ii) (base-vertex independence of the local eigenvalues `m̃_j`), on which
+the notes' proof rests.  Independence of `z` is Lemma 40.3 (i) at base `y`
+(`QPolyData.ziCount_eq_of_adj`, via `DRGData.ziDelta_apply`).  The sum of `zᵢ(x,y,z)` over `z`
+is a diagonal entry of elements of `E*₁(y)T(y)E*₁(y)` and of `E*₁(x)T(x)E*₁(x)`, which are
+constant on the first subconstituent by the Fact.  Connectivity and a triangle then make it
+constant on edges (`exists_edge_const`); the triangle-free case is
+`zi_independent_of_triangleFree`. -/
 theorem zi_independent
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
     (hD5 : 5 ≤ D)
-    (i : ℕ) (hi : 2 ≤ i) (hiD : i ≤ D) (x' y' z' x'' y'' z'' : X)
+    (i : ℕ) (hi : 2 ≤ i) (_hiD : i ≤ D) (x' y' z' x'' y'' z'' : X)
     (hx'y' : G.Adj x' y') (hy'z' : G.dist y' z' = i - 1) (hx'z' : G.dist x' z' = i)
     (hx''y'' : G.Adj x'' y'') (hy''z'' : G.dist y'' z'' = i - 1) (hx''z'' : G.dist x'' z'' = i) :
     (Finset.univ.filter fun w => G.Adj x' w ∧ G.Adj y' w ∧ G.dist z' w = i - 1).card =
-      (Finset.univ.filter fun w => G.Adj x'' w ∧ G.Adj y'' w ∧ G.dist z'' w = i - 1).card := by
-  sorry
+      (Finset.univ.filter fun w => G.Adj x'' w ∧ G.Adj y'' w ∧ G.dist z'' w = i - 1).card :=
+  Q.ziCount_independent hD5 hthin hi hx'y' hy'z' hx'z' hx''y'' hy''z'' hx''z''
 
 end QPolyData
 

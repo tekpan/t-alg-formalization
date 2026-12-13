@@ -39,11 +39,17 @@ import Terwilliger.Notes.Ch14to15
 import Terwilliger.Notes.Endpoint1
 import Terwilliger.Notes.Schemes17to23
 import Terwilliger.Notes.Balanced24to28
+import Terwilliger.Notes.Balanced25to27
 import Terwilliger.Notes.Tridiagonal29to30
+import Terwilliger.Notes.SchemesExtra
 import Terwilliger.Notes.Lectures31to32
 import Terwilliger.Notes.Lectures33to37
+import Terwilliger.Notes.Lectures31to37Extra
 import Terwilliger.Notes.Conjecture36
 import Terwilliger.Notes.TwoVertex38
+import Terwilliger.Notes.Lecture40Local
+import Terwilliger.Notes.Fact39
+import Terwilliger.Notes.Lecture40
 
 /-!
 # Terwilliger Algebra
