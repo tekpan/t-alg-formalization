@@ -791,9 +791,11 @@ and concludes `dim E₁V ≤ 1 + k₁ + k₂`.  The corrected statements are
 `Terwilliger.eigenspace_one_dim` (`1 + k₁ + k₂`, for the idempotent `E` given the
 balanced identity of Theorem 24.1) and `Terwilliger.eigenspace_one_dim_scheme`
 (the same in the `SchemeData` idiom, with `kᵢ = Y.kval i`), proved at the end of
-this file; the induction is lecture 28's, and the only input left open is
-Theorem 24.1 (`balanced`), which is the statement
-`Terwilliger.BalancedVectors`. -/
+this file; the induction is lecture 28's, and its only input is the instance
+`h = 3`, `(i,j) = (1,2)` of Theorem 24.1 (`balanced`), the statement
+`Terwilliger.BalancedVectors`.  That instance is derived from `Q`-polynomiality in
+`Terwilliger/Notes/Balanced24to28.lean`, which also states Lemma 28.1 for every
+`Q`-polynomial distance-regular graph without the `BalancedVectors` hypothesis. -/
 
 /-! ## Chapter 29: the tridiagonal pair theorem -/
 
@@ -3525,13 +3527,22 @@ def rho (E : Matrix X X ℂ) (y : X) : X → ℂ := E *ᵥ Pi.single y 1
 
 theorem rho_def (E : Matrix X X ℂ) (y : X) : rho E y = E *ᵥ Pi.single y 1 := rfl
 
-/-- **Theorem 24.1 (ic) + (ii), vector form.**  For every `w, y` at distance `h`
-(`1 ≤ h ≤ D`) the alternating sum of the `ρ(z)` over the two `Δ`-configurations is
-a nonzero multiple of `ρ(w) - ρ(y)`.  This is the "balanced" display used in the
-proof of Lemma 28.1 (lecture 24, Claim 4, with the coefficient `r^h_{12} ≠ 0` of
-part (ii)). -/
-def BalancedVectors (G : SimpleGraph X) (D : ℕ) (E : Matrix X X ℂ) : Prop :=
-  ∀ (w y : X) (h : ℕ), 1 ≤ h → h ≤ D → G.dist w y = h →
+/-- **Theorem 24.1 (ic) + (ii), vector form, at distance `3`.**  For every `w, y` at
+distance `3` the alternating sum of the `ρ(z)` over the two `Δ`-configurations is a
+*nonzero* multiple of `ρ(w) - ρ(y)`.  This is exactly the instance of the "balanced"
+display used in the proof of Lemma 28.1 (lecture 24, Claim 4, with `(i,j) = (1,2)`,
+`h = 3` and the coefficient `r^3_{12} = c₃(θ*₁ - θ*₂)/(θ*₀ - θ*₃) ≠ 0` of part (ii)).
+
+NOTE: an earlier version of this predicate asked for a nonzero coefficient at *every*
+distance `1 ≤ h ≤ D`.  For `h ≥ 4` both sums are empty (a vertex adjacent to `w` and at
+distance `2` from `y` forces `∂(w,y) ≤ 3`), so that version forced `ρ(w) = ρ(y)`
+whenever `∂(w,y) ≥ 4`, which contradicts the nondegeneracy of `ρ` for a `Q`-polynomial
+ordering: it was unsatisfiable for every `Q`-polynomial distance-regular graph of
+diameter `≥ 4` (and likewise at `h = 2` when `a₂ = 0`).  Only `h = 3` is used, and the
+present form is derived from `Q`-polynomiality in `Terwilliger/Notes/Balanced24to28.lean`
+(`SchemeData.balancedVectors_of_qPolynomial`). -/
+def BalancedVectors (G : SimpleGraph X) (E : Matrix X X ℂ) : Prop :=
+  ∀ w y : X, G.dist w y = 3 →
     ∃ r : ℂ, r ≠ 0 ∧
       (∑ z ∈ Finset.univ.filter (fun z => G.dist w z = 1 ∧ G.dist y z = 2), rho E z)
           - (∑ z ∈ Finset.univ.filter (fun z => G.dist w z = 2 ∧ G.dist y z = 1), rho E z)
@@ -3579,7 +3590,7 @@ theorem rho_mem_nearSpan {G : SimpleGraph X} {x : X} (E : Matrix X X ℂ) {y : X
 `y` at distance `≤ n` from `x`. -/
 theorem rho_mem_span_of_dist_le {G : SimpleGraph X} {x : X} {D : ℕ} (hconn : G.Connected)
     (hD : 3 ≤ D) (hdiam : ∀ y, G.dist x y ≤ D) (E : Matrix X X ℂ)
-    (hbal : BalancedVectors G D E) :
+    (hbal : BalancedVectors G E) :
     ∀ (n : ℕ) (y : X), G.dist x y ≤ n → rho E y ∈ nearSpan G x E := by
   intro n
   induction n with
@@ -3596,10 +3607,9 @@ theorem rho_mem_span_of_dist_le {G : SimpleGraph X} {x : X} {D : ℕ} (hconn : G
     have hsmall' : 2 < G.dist x y := not_le.mp hsmall
     set h : ℕ := G.dist x y with hh
     have h3 : 3 ≤ h := by omega
-    have hD' : h ≤ D := by rw [hh]; exact hdiam y
     obtain ⟨x', hx'1, hx'2⟩ := exists_dist_split hconn (u := x) (v := y) (k := 3)
       (show G.dist x y = h from hh.symm) (by omega)
-    obtain ⟨r, hr0, hr⟩ := hbal x' y 3 (by norm_num) hD hx'2
+    obtain ⟨r, hr0, hr⟩ := hbal x' y hx'2
     have hr' : r⁻¹ • ((∑ z ∈ Finset.univ.filter (fun z => G.dist x' z = 1 ∧ G.dist y z = 2),
           rho E z) - (∑ z ∈ Finset.univ.filter (fun z => G.dist x' z = 2 ∧ G.dist y z = 1),
             rho E z)) = rho E x' - rho E y := by
@@ -3640,7 +3650,7 @@ theorem nearSpan_le_range (G : SimpleGraph X) (x : X) (E : Matrix X X ℂ) :
 two. -/
 theorem range_le_nearSpan {G : SimpleGraph X} {x : X} {D : ℕ} (hconn : G.Connected)
     (hD : 3 ≤ D) (hdiam : ∀ y, G.dist x y ≤ D) (E : Matrix X X ℂ)
-    (hbal : BalancedVectors G D E) : LinearMap.range E.mulVecLin ≤ nearSpan G x E := by
+    (hbal : BalancedVectors G E) : LinearMap.range E.mulVecLin ≤ nearSpan G x E := by
   rintro v ⟨w, rfl⟩
   rw [Matrix.mulVecLin_apply]
   have hw : w = ∑ z, w z • Pi.single z (1 : ℂ) := by
@@ -3664,7 +3674,7 @@ identity is the input that makes `E₁` the *first* idempotent of a `Q`-polynomi
 ordering.  Lecture 28, Lemma `EV`.) -/
 theorem eigenspace_one_dim {G : SimpleGraph X} {x : X} {D : ℕ} (hconn : G.Connected)
     (hD : 3 ≤ D) (hdiam : ∀ y, G.dist x y ≤ D) (E : Matrix X X ℂ)
-    (hbal : BalancedVectors G D E) :
+    (hbal : BalancedVectors G E) :
     Module.finrank ℂ (LinearMap.range E.mulVecLin) ≤
       1 + (sphere G x 1).card + (sphere G x 2).card := by
   have hEq : LinearMap.range E.mulVecLin = nearSpan G x E :=
@@ -3708,7 +3718,7 @@ theorem eigenspace_one_dim_scheme {G : SimpleGraph X} {x : X} {D : ℕ} (Y : Sch
     (hconn : G.Connected) (hD : 3 ≤ D)
     (hrel : ∀ (i : Fin (D + 1)) (u v : X), Y.scheme.rel i u v ↔ G.dist u v = (i : ℕ))
     (hdiam : ∀ y, G.dist x y ≤ D)
-    (hbal : BalancedVectors G D (Y.E 1)) :
+    (hbal : BalancedVectors G (Y.E 1)) :
     Module.finrank ℂ (LinearMap.range (Y.E 1).mulVecLin) ≤ 1 + Y.kval 1 + Y.kval 2 := by
   have hmain := eigenspace_one_dim hconn hD hdiam (Y.E 1) hbal
   have h1 : (sphere G x 1).card = Y.kval 1 := by
@@ -3758,7 +3768,7 @@ theorem sphere_two_card_le_sum_valency {G : SimpleGraph X} {x : X} (hconn : G.Co
 identity as hypothesis, `dim E₁V ≤ 1 + k(x) + ∑_{y ∼ x} k(y)`. -/
 theorem eigenspace_one_dim_draft_shape {G : SimpleGraph X} {x : X} {D : ℕ}
     (hconn : G.Connected) (hD : 3 ≤ D) (hdiam : ∀ y, G.dist x y ≤ D)
-    (E : Matrix X X ℂ) (hbal : BalancedVectors G D E) :
+    (E : Matrix X X ℂ) (hbal : BalancedVectors G E) :
     Module.finrank ℂ (LinearMap.range E.mulVecLin) ≤
       1 + valency G x + (∑ y ∈ sphere G x 1, valency G y) := by
   have h := eigenspace_one_dim hconn hD hdiam E hbal
