@@ -8,10 +8,14 @@ The library builds against Lean `v4.36.0` and Mathlib `v4.36.0`.  It is about
 56500 lines.  **All forty chapters are represented**: every labelled definition of
 the notes is formalized, and every labelled result has a Lean statement.  **There
 is no `sorry`**, and no axiom beyond `propext`, `Classical.choice` and
-`Quot.sound`.  Where the notes state something false, the library proves a
-counterexample (a theorem whose name ends in `_false`; the one exception, Corollary
-30.1 (iv) at `j = 1`, is argued in a docstring) and the corrected statement.
-[COVERAGE.md](COVERAGE.md) records the status of each of the 133 labelled
+`Quot.sound`.  The statements the library had refuted (Theorem 2.1 (iv), Theorem 12.1
+(iii), Corollary 30.1 (iv) at `j = 1`, and Definition 37.1 with Lemmas 37.2 and 39.3) were
+corrected in the notes at commit 8638e9c of their source, and the library now proves
+them as the notes state them; the counterexamples that motivated the corrections are kept
+where they document the notes' new Notes or conditions
+(`two_thin_modules_iii_condition_needed`, `lemma37_2_with_nonzero_false`,
+`lemma39_3_with_nonzero_false`).
+[COVERAGE.md](COVERAGE.md) records the status of each of the 134 labelled
 environments of the book; [ROADMAP.md](ROADMAP.md) lists what is still not
 formalized, and why.
 
@@ -20,7 +24,10 @@ environment separately within a chapter (so Lemma 12.1 and Theorem 12.1 are
 different results).  Each citation also gives the environment's label in the
 source, for example "Theorem 12.1 (`two-thin-modules`)".  Statements were checked
 against the polished source of the notes, branch `revision-2026-11` of
-<https://github.com/tekpan/t-algebra-HS>.
+<https://github.com/tekpan/t-algebra-HS>, at commit 8638e9c.  That commit adds Lemma
+`five-span` to lecture 40; once the book is rebuilt it is Lemma 40.2 and `tilde-mi`, `h`
+become Lemmas 40.3, 40.4.  The library keeps the numbers of the rendered book (40.2 =
+`tilde-mi`, 40.3 = `h`).
 
 ```
 lake exe cache get   # optional: download prebuilt Mathlib
@@ -60,19 +67,19 @@ open Terwilliger
 | `Terwilliger/DimFive.lean` | 35 | Theorem 35.1 (ii), `dim E*₁TE*₁ ≤ 5` |
 | `Terwilliger/ThinCondition.lean` | 37 | Lemma 37.1 |
 | `Terwilliger/Injection38.lean` | 38 | Lemma 38.1 (i), (ii) |
-| `Terwilliger/Lecture39.lean` | 39–40 | Lemma 39.3 (corrected), Lemma 39.4, Theorem 40.1, as stated in the notes' setting (proofs in `Notes/`) |
+| `Terwilliger/Lecture39.lean` | 39–40 | Lemma 39.3, Lemma 39.4, Theorem 40.1, as stated in the notes' setting (proofs in `Notes/`) |
 
 The directory `Terwilliger/Notes/` completes the coverage of the notes, chapter by
 chapter:
 
 | File | Chapters | Content |
 | --- | --- | --- |
-| `Notes/Ch01to04.lean` | 1–4 | Definition 1.6 as generated algebra, Lemma 1.1 without connectivity, Theorem 2.1 with the notes' hypotheses and `pf_iv_false`, Sabidussi's theorem (Theorem 3.1 (ii)), Theorem 4.1 (ii) "precisely", Lemma 4.1 in full |
+| `Notes/Ch01to04.lean` | 1–4 | Definition 1.6 as generated algebra, Lemma 1.1 without connectivity, Theorem 2.1 (i)–(iv) with the notes' hypotheses (irreducible means `n ≥ 2`), `not_isIrreducibleMatrix_fin_one`, Sabidussi's theorem (Theorem 3.1 (ii)), Theorem 4.1 (ii) "precisely", Lemma 4.1 in full |
 | `Notes/Examples01to07.lean` | 1–7 | the worked examples: Examples 1.1, 1.2, 3.1–3.4, 4.1, 4.2 (`H(D,2)` as a Cayley graph), 7.1 |
 | `Notes/Ch05to08.lean` | 5–8 | isomorphism of `T`-modules (Definition 5.1), Definition 6.2 and `Q`-polynomiality of `H(D,2)`, `J(D,N)`, Theorem 7.1 over `ℂ`, Lemma 8.1 |
 | `Notes/Ch09to10.lean` | 4–10 | the spectrum of `H(D,2)`, Theorems 5.1 and 6.1 in full, dual thin modules, Definition 9.1 unconditionally, Lemma 9.1, Corollary 9.1, Lemmas 10.1, 10.2, Corollary 10.1 |
 | `Notes/Ch11to13.lean` | 11–13 | Lemmas 11.1, 11.2, Example 11.1, Lemma 13.1, Theorem 13.1 (so `hbi` holds for regular graphs), the `P₃` counterexample to the library's `hbi` without regularity |
-| `Notes/Ch14to15.lean` | 12–15 | Theorem 12.1 (iii) with one nonzero measure, Proposition 13.1, Definition 14.1, Lemmas 14.1, 14.2, 15.1 |
+| `Notes/Ch14to15.lean` | 12–15 | Theorem 12.1 (iii) as in the notes (one nonzero measure), Proposition 13.1, Definition 14.1, Lemmas 14.1, 14.2, 15.1 |
 | `Notes/Endpoint1.lean` | 11, 16 | Theorem 16.1 (endpoint-1 thin modules, algebraic integers), Examples 16.1, 16.2, Lemma 16.2 |
 | `Notes/Schemes17to23.lean` | 17–23 | Examples 17.1–17.3, Lemma 18.1, the constructor `SchemeData.ofScheme`, Lemmas 20.2, 20.4, 22.1, Lemma 23.1 (iv), Example 23.1 |
 | `Notes/SchemesExtra.lean` | 13, 16, 19, 21, 29 | Theorem 29.1 for every `D` in the abstract setting, Lemma 21.2, Proposition 13.1 (ii), (iii), the Note after Theorem 16.1 |
@@ -81,14 +88,14 @@ chapter:
 | `Notes/Tridiagonal29to30.lean` | 26–30 | `SchemeData.toQPolyData`, Theorem 29.1 in a `Q`-polynomial scheme, Theorem 30.1 (ii), Lemma 30.1, Corollary 30.1 (ii), (iv), Conjecture 28.1 |
 | `Notes/Lectures31to32.lean` | 31–32 | the unique `R⁻¹` (Lemma 31.1) and Lemma 32.1 for it |
 | `Notes/Lectures33to37.lean` | 32–37 | Lemmas 32.2, 33.2–33.4, 34.1, 34.2 as equalities, Definition 36.1 and Conjectures 36.2, 36.3, Example 37.1 |
-| `Notes/Lectures31to37Extra.lean` | 31–37 | Lemmas 31.1 (iii), 32.2, 32.3, 33.1, 34.1, 34.3 (i)–(iii), Theorem 35.1 (i), Lemma 37.2 corrected and `lemma37_2_old_false` |
+| `Notes/Lectures31to37Extra.lean` | 31–37 | Lemmas 31.1 (iii), 32.2, 32.3, 33.1, 34.1, 34.3 (i)–(iii), Theorem 35.1 (i) and its Claim 5, Lemma 37.2 and `lemma37_2_with_nonzero_false` |
 | `Notes/Conjecture36.lean` | 36 | Conjecture 36.1 as a `Prop` |
-| `Notes/TwoVertex38.lean` | 38–39 | `δᵢⱼ`, `δ⁺`, `Ψ`, Lemmas 38.2, 39.1, 39.2, the corrected predicate `IsGenAdjFirstSubconst'`, Lemma 39.3 and `lemma39_3_old_false` |
+| `Notes/TwoVertex38.lean` | 38–39 | `δᵢⱼ`, `δ⁺`, `Ψ`, Lemmas 38.2, 39.1, 39.2, Definition 37.1 for `Γ₁` (`IsGenAdjFirstSubconst'`, `isGenAdjFirstSubconst'_iff`), Lemma 39.3 and `lemma39_3_with_nonzero_false` |
 | `Notes/Fact39.lean` | 39 | the Fact `E*₁TE*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)` and Lemma 39.4 |
 | `Notes/Lecture40Local.lean` | 35, 40 | explicit coefficients of Claim 3 of Theorem 35.1, the base-vertex-independent Terwilliger polynomial, Lemma 40.1 |
-| `Notes/Lecture40.lean` | 40 | Lemmas 40.2, 40.3 and Theorem 40.1 |
+| `Notes/Lecture40.lean` | 40 | Lemma `five-span`, Lemmas 40.2, 40.3 and Theorem 40.1 |
 | `Notes/HammingQPoly.lean` | 33–40 | `H(D,2)` as a `QPolyData` (`D ≥ 3`): the hypotheses of Lectures 33–40 are satisfiable |
-| `Notes/FinalGaps.lean` | 12, 27, 34, 36 | `two_thin_modules_iii_false`, Theorem 27.1 in part ((ii) ⇒ (iii), checks for `i = 1, 2`), Lemma 27.1 (iii) in part, Lemma 34.3 (i) converse and (iv), the dual lemmas of Lecture 36 (`BandSystem`) |
+| `Notes/FinalGaps.lean` | 12, 27, 34, 36 | the Note after Theorem 12.1 (`two_thin_modules_iii_condition_needed`), Theorem 27.1 in part ((ii) ⇒ (iii), checks for `i = 1, 2`), Lemma 27.1 (iii) in part, Lemma 34.3 (i) converse and (iv), the dual lemmas of Lecture 36 (`BandSystem`) |
 
 ## The design
 
@@ -126,7 +133,8 @@ chapter:
 * `symmetric_implies_commutative`: the implication `(S) ⇒ (C)` of **Theorem 7.1**.
 * `distMatrix_zero`, `distMatrix_one`, `sum_distMatrix`, `distMatrix_transpose`.
 * `assocMatrix_mul`: **Definition 17.2 (iv')**, `AᵢAⱼ = ∑ₕ p^h_{ij}Aₕ`.
-* `perron_frobenius`: **the Perron–Frobenius theorem** (Theorem 2.1 (i), (ii)),
+* `perron_frobenius`: **the Perron–Frobenius theorem** (Theorem 2.1 (i), (ii); irreducible
+  matrices have `n ≥ 2` and are nonzero, `IsIrreducibleMatrix.ne_zero`),
   proved by Collatz–Wielandt — `quad C v = v ⬝ᵥ (C *ᵥ v)` is maximised over the
   nonnegative unit sphere (`isCompact_K`, `exists_maximizer`), the first-order
   condition (`first_order_general`) forces a maximiser to be strictly positive
@@ -192,22 +200,23 @@ chapter:
   Lean's pairing `star u ⬝ᵥ v` is the complex conjugate of the notes' `⟨u, v⟩`,
   so the statement is the conjugate of the notes' display, multiplied through by
   `‖w‖‖w'‖`), `two_thin_modules_iii` (`p(θ)p'(θ) ∈ [0,1]` at eigenvalues where
-  both measures are nonzero, which is where the notes' proof divides by
-  `m(θ)m'(θ)`; when both vanish the notes' claim is false, `two_thin_modules_iii_false`).
+  both measures are nonzero; `two_thin_modules_iii_of_or` is the notes' (iii), for
+  eigenvalues where at least one measure is nonzero; when both vanish the claim fails, the
+  Note after the theorem, `two_thin_modules_iii_condition_needed`).
 
 ## Chapter status
 
 | Ch. | Topic | Status |
 | --- | --- | --- |
-| 1–4 | Subconstituent algebra, Perron–Frobenius, Cayley graphs, examples | **all labelled results proved**; Theorem 2.1 (iv) is false for the 1×1 zero matrix (`pf_iv_false`) and proved with `C ≠ 0` |
+| 1–4 | Subconstituent algebra, Perron–Frobenius, Cayley graphs, examples | **all labelled results proved**; Theorem 2.1 (iv) as corrected in the notes at 8638e9c (irreducible means `n ≥ 2`), with no `C ≠ 0` hypothesis |
 | 5–8 | `H(D,2)`, `J(D,N)`, thin graphs | **all labelled results proved**, Theorem 7.1 over `ℂ` as in the notes |
 | 9–10 | Thin `T`-modules | **all labelled results proved** |
-| 11–16 | Distance-regularity, parameters of thin modules | **all labelled results proved**; Theorem 12.1 (iii) is false when both measures vanish (`two_thin_modules_iii_false`) and proved otherwise; Lemma 12.1 over `ℝ` with `\|X\| ≥ 2` |
+| 11–16 | Distance-regularity, parameters of thin modules | **all labelled results proved**; Theorem 12.1 (iii) as corrected in the notes at 8638e9c (one measure nonzero), with the cube Note machine-checked; Lemma 12.1 over `ℝ` with `\|X\| ≥ 2` |
 | 17–23 | Association schemes, Norton algebras, `Q`-polynomial schemes, representations | **all labelled results proved, for symmetric schemes** (the notes allow commutative ones in 19–23) |
 | 24–28 | Balanced conditions, representation diagrams, classical parameters, first eigenspace | **Theorem 24.1 in full** (the converse without the notes' unproved `θ*₁ ≠ θ*₂`), Corollary 26.1, Lemma 26.1, Lemma 28.1 for every `Q`-polynomial graph; **Theorem 27.1 and Lemma 27.1 (iii) in part** (the cited Terwilliger 1995 argument is missing) |
-| 29–35 | Tridiagonal pairs, `R, F, L`, `R⁻¹`, endpoint one, `dim ≤ 5` | **all labelled results proved**; Corollary 30.1 (iv) on `2 ≤ j ≤ D` (false for `j = 1`) |
+| 29–35 | Tridiagonal pairs, `R, F, L`, `R⁻¹`, endpoint one, `dim ≤ 5` | **all labelled results proved**; Corollary 30.1 (iv) on `2 ≤ j ≤ D`, as in the notes since 8638e9c (the 7-cycle Note for `j = 1` is argued in a docstring) |
 | 36 | Dual endpoint | Definition 36.1 and its claim, the dual lemmas, Conjectures 36.1–36.3 stated; the counts by `(r, r*)` not formalized |
-| 37–40 | Generalized adjacency, `Ψ`, `A±`, `zᵢ` | **all labelled results proved**; Lemmas 37.2 and 39.3 are false as stated when `a₁ = 0` (`lemma37_2_old_false`, `lemma39_3_old_false`) and proved with the corrected definition; the Fact of Lecture 39 and the nonsingularity left open in Lemma 40.2 are proved |
+| 37–40 | Generalized adjacency, `Ψ`, `A±`, `zᵢ` | **all labelled results proved**, including Lemma `five-span` added at 8638e9c; Definition 37.1 allows `B = O` as in the notes since 8638e9c, so Lemmas 37.2 and 39.3 hold as stated (requiring `B ≠ O` would fail when `a₁ = 0`: `lemma37_2_with_nonzero_false`, `lemma39_3_with_nonzero_false`) |
 
 A per-statement inventory is in [COVERAGE.md](COVERAGE.md); what remains is listed in
 [ROADMAP.md](ROADMAP.md).

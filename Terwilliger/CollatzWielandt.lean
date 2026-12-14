@@ -349,7 +349,7 @@ theorem maximizer_pos {C : Matrix X X ℝ} (hsym : Cᵀ = C)
     simp only [hP, Finset.mem_filter] at hj
     simp only [hZ, Finset.mem_filter] at hi
     exact hrow i hi.2 j (lt_of_le_of_ne (hv0 j) (Ne.symm hj.2))
-  exact hirr ⟨P, Z, hPne, hZne, hdisj, hunion, hzero1, hzero2⟩
+  exact hirr.2 ⟨P, Z, hPne, hZne, hdisj, hunion, hzero1, hzero2⟩
 
 theorem abs_dotProduct_le (h : X → ℝ) (w : X → ℝ) (hw : ∀ i, 0 ≤ w i) :
     |h ⬝ᵥ w| ≤ (fun i => |h i|) ⬝ᵥ w := by
@@ -504,7 +504,7 @@ theorem eq_zero_of_mulVec_le {C : Matrix X X ℝ} (hsym : Cᵀ = C)
       by_contra h; push Not at h; exact hw (funext h)
     exact ⟨i, by rw [hP]; simp [hi]⟩
   have hZne : Z.Nonempty := ⟨i₀, by rw [hZdef]; simp [hi₀]⟩
-  refine hirr ⟨Z, P, hZne, hPne, ?_, ?_, ?_, ?_⟩
+  refine hirr.2 ⟨Z, P, hZne, hPne, ?_, ?_, ?_, ?_⟩
   · rw [Finset.disjoint_left]
     intro i hi hi'
     simp only [hZdef, Finset.mem_filter] at hi
@@ -624,8 +624,8 @@ theorem eigenvector_unique [Nonempty X] {C : Matrix X X ℝ} (hsym : Cᵀ = C)
 
 /-- **Theorem 2.1 (Perron–Frobenius), parts (i) and (ii).**
 
-For a symmetric irreducible nonnegative real matrix `C` with `C ≠ 0` (which
-follows from irreducibility when `1 < n`) there is a real eigenvalue `θ₀`, the
+For a symmetric irreducible nonnegative real matrix `C` (irreducibility includes
+`n ≥ 2` and forces `C ≠ 0`, `IsIrreducibleMatrix.ne_zero`) there is a real eigenvalue `θ₀`, the
 Perron root, which is positive, whose eigenspace is spanned by a strictly
 positive eigenvector `v`, and which dominates every eigenvalue of `C`.
 
@@ -634,13 +634,14 @@ on the nonnegative unit sphere.  The parts of Theorem 2.1 that need Perron root
 `θ₀ := quad C v` are its existence (`exists_maximizer`, `maximizer_pos`,
 `maximizer_eigen`), positivity (`quad_pos_of_ne_zero`), domination of every
 eigenvalue (`eigenvalue_le_quad`) and simplicity (`eigenvector_unique`). -/
-theorem perron_frobenius [Nonempty X] (C : Matrix X X ℝ)
-    (hsym : Cᵀ = C) (hirr : IsIrreducibleMatrix C) (hnn : ∀ i j, 0 ≤ C i j)
-    (hC0 : C ≠ 0) :
+theorem perron_frobenius (C : Matrix X X ℝ)
+    (hsym : Cᵀ = C) (hirr : IsIrreducibleMatrix C) (hnn : ∀ i j, 0 ≤ C i j) :
     ∃ θ : ℝ, ∃ v : X → ℝ,
       0 < θ ∧ (∀ i, 0 < v i) ∧ C *ᵥ v = θ • v ∧
       (∀ μ : ℝ, (∃ u : X → ℝ, u ≠ 0 ∧ C *ᵥ u = μ • u) → μ ≤ θ) ∧
       (∀ u : X → ℝ, C *ᵥ u = θ • u → ∃ c : ℝ, u = c • v) := by
+  have : Nonempty X := hirr.nonempty
+  have hC0 : C ≠ 0 := hirr.ne_zero
   obtain ⟨v, hvK, hvmax⟩ := exists_maximizer (Fintype.card_pos_iff.mpr (inferInstance : Nonempty X)) C
   have hvpos : ∀ i, 0 < v i := maximizer_pos hsym hnn hvK hvmax hirr
   refine ⟨quad C v, v, quad_pos_of_ne_zero hnn hC0 hvpos, hvpos,
@@ -686,8 +687,10 @@ theorem mem_of_reachable {G : SimpleGraph X} {S : Set X} {x : X} (hx : x ∈ S)
 irreducible.**  A reducibility witness would partition the vertex set into two
 nonempty parts with no edges across; each part is then closed under adjacency,
 so connectivity is violated. -/
-theorem isIrreducible_adj {G : SimpleGraph X} (hG : G.Connected) :
+theorem isIrreducible_adj {G : SimpleGraph X} (hG : G.Connected)
+    (hcard : 2 ≤ Fintype.card X) :
     IsIrreducibleMatrix (adj (𝕜 := ℝ) G) := by
+  refine ⟨hcard, ?_⟩
   rintro ⟨Xp, Xm, hXp, hXm, hdisj, hunion, hz1, hz2⟩
   obtain ⟨x, hx⟩ := hXp
   obtain ⟨y, hy⟩ := hXm
@@ -743,7 +746,7 @@ theorem largest_eigenvalue_le_max_valency {G : SimpleGraph X} (hG : G.Connected)
     intro i j
     by_cases h : G.Adj i j <;> simp [Terwilliger.adj_apply, h]
   obtain ⟨θ, v, hθ0, hvpos, heav, hdom, -⟩ :=
-    perron_frobenius (adj (𝕜 := ℝ) G) hsym (isIrreducible_adj hG) hnn (adj_ne_zero hG hcard)
+    perron_frobenius (adj (𝕜 := ℝ) G) hsym (isIrreducible_adj hG hcard) hnn
   refine ⟨θ, v, ?_, heav, hdom, ?_⟩
   · intro hv
     obtain ⟨i⟩ : Nonempty X := Fintype.card_pos_iff.mp (by omega)
@@ -1011,16 +1014,18 @@ private theorem eigenvector_unique_of_pos [Nonempty X] {C : Matrix X X ℝ} (hsy
 /-- **Theorem 2.1 (iii) and (iv).**
 
 The minimal eigenvalue `θr` satisfies `θr ≥ -θ₀`, with equality exactly when `C`
-is bipartite.  (The hypothesis `hC0 : C ≠ 0` is needed: the 1×1 zero
-matrix makes the statement without it false — `θr = -θ₀` holds there but a singleton
-cannot be bipartite.  This is a correction to the notes: Theorem 2.1 (iv) of the notes,
-also in its polished form `θ_r = -θ_0`, has no such hypothesis.) -/
-theorem perron_frobenius_min [Nonempty X] (C : Matrix X X ℝ)
-    (hsym : Cᵀ = C) (hirr : IsIrreducibleMatrix C) (hnn : ∀ i j, 0 ≤ C i j)
-    (hC0 : C ≠ 0) :
+is bipartite.  This is the notes' statement since notes commit 8638e9c: irreducibility now
+includes `n ≥ 2` (Definition 2.1), and an irreducible matrix with `n ≥ 2` is nonzero
+(`IsIrreducibleMatrix.ne_zero`), as the notes' new proof of (iv) says.  (Before that change a
+`1 × 1` matrix counted as irreducible and the `1 × 1` zero matrix refuted (iv); see
+`not_isIrreducibleMatrix_fin_one` in `Terwilliger/Notes/Ch01to04.lean`.) -/
+theorem perron_frobenius_min (C : Matrix X X ℝ)
+    (hsym : Cᵀ = C) (hirr : IsIrreducibleMatrix C) (hnn : ∀ i j, 0 ≤ C i j) :
     ∃ θ₀ θr : ℝ, θ₀ = sSup {μ : ℝ | ∃ u : X → ℝ, u ≠ 0 ∧ C *ᵥ u = μ • u} ∧
       θr = sInf {μ : ℝ | ∃ u : X → ℝ, u ≠ 0 ∧ C *ᵥ u = μ • u} ∧
       -θ₀ ≤ θr ∧ (θr = -θ₀ ↔ IsBipartiteMatrix C) := by
+  have : Nonempty X := hirr.nonempty
+  have hC0 : C ≠ 0 := hirr.ne_zero
   obtain ⟨v, hvK, hvmax⟩ := exists_maximizer (Fintype.card_pos_iff.mpr inferInstance) C
   have hvpos : ∀ i, 0 < v i := maximizer_pos hsym hnn hvK hvmax hirr
   have hθpos : 0 < quad C v := quad_pos_of_ne_zero hnn hC0 hvpos
@@ -1095,7 +1100,8 @@ theorem perron_frobenius_min [Nonempty X] (C : Matrix X X ℝ)
       rcases mul_eq_zero.mp h9 with h | h
       · exact hc'ne h
       · exact absurd h (ne_of_gt hθpos)
-    · exact isBipartiteMatrix_of_sq_reducible hsym hirr hnn (not_not.mp hBirr)
+    · exact isBipartiteMatrix_of_sq_reducible hsym hirr hnn
+        (not_not.mp fun h => hBirr ⟨hirr.1, h⟩)
   · -- a bipartition flips the sign of the Perron eigenvector
     intro hbip
     obtain ⟨w, hwne, hweig⟩ := exists_sign_neg_eigenvector hbip hvne hveig

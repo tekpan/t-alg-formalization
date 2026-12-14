@@ -13,9 +13,10 @@ import Terwilliger.FirstSubconstituent
 For a `Q`-polynomial distance-regular graph (`QPolyData`) that is thin with respect to the
 base vertex `x`, the algebra `E*₁TE*₁` has dimension at most `5`.
 
-The notes leave the key step (the quartic `Φ` is not identically zero and has the
-eigenvalues of `Ã` on `E*₁V ∩ 𝟙^⊥` among its roots) as a gap.  The proof here follows
-Gavrilyuk–Koolen (arXiv:1403.4027, §4) for `i = 2`:
+The key step (the quartic `Φ₂` is not identically zero and has the eigenvalues of `Ã` on
+`E*₁V ∩ 𝟙^⊥` among its roots) was a gap in the notes until notes commit 8638e9c, whose new
+Claim 5 closes it by the same argument.  The proof here follows Gavrilyuk–Koolen
+(arXiv:1403.4027, §4) for `i = 2`:
 
 * `E*₁AE*₂AE*₁ = (k-c₂)E*₁ + (a₁-c₂)Ã + (c₂-1)J̃ - Ã²` and
   `E*₁AE*₂A₃E*₁ = b₂(J̃ - Ã - E*₁)` (part A, counting);

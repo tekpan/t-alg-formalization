@@ -21,12 +21,16 @@ Lemma 40.1 are in `Terwilliger/Notes/Lecture40Local.lean`.
 
 * **Theorem 40.1** (`zi`): `ziCount_independent`.  `zᵢ(x,y,z) = |Γ(x) ∩ Γ(y) ∩ Γ_{i-1}(z)|`
   for `x ∼ y`, `∂(y,z) = i-1`, `∂(x,z) = i` depends only on `i` (`i ≥ 2`).  The proof does
-  not use Lemma 40.2 (ii); see its docstring.
+  not use Lemma 40.2 (ii), like the notes' full proof added at commit 8638e9c; see its
+  docstring.
+* **Lemma `five-span`** (added at notes commit 8638e9c): `lemma40_five_span`, the rank of the
+  `4 × n` matrix `N` and `E*₁TE*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)`.
 * **Lemma 40.2** (`tilde-mi`): the local multiplicities `m̃(λ) = Y.localMult λ` (dimension of
   the new `λ`-eigenspace `Y.newEigenspace λ` of `Ã` on `E*₁V`), with the spectral projections
   `e_λ = Q.localProj λ`.  (i) `localMult_trace_eqs`, `lemma40_2_i`, and `localSystem_eq_zero`
-  for the nonsingularity of the linear system that the notes leave as "Computation is not
-  completed"; (ii) `lemma40_2_ii`; (iii) `finrank_e1TE1_eq`, `lemma40_2_iii`.
+  for the nonsingularity of the linear system (left as "Computation is not completed" before
+  notes commit 8638e9c, now proved in the notes by Lemma `five-span`); (ii) `lemma40_2_ii`;
+  (iii) `finrank_e1TE1_eq`, `lemma40_2_iii`.
 * **Lemma 40.3** (`h`) for `y ∈ Γ(x)` and `H = T(x)ŷ`: (i) `lemma40_3_i`, (ii) `lemma40_3_ii`,
   (iii) `lemma40_3_iii` (`dim E*ᵢᵢH = ℓ - 2`, stated as `dim E*ᵢᵢH + 2 = ℓ`), and the diagonal
   entries `(e_λ)_{yy} = m̃(λ)/k` (`localProj_diag`).
@@ -481,15 +485,16 @@ thin for every base vertex `z`, and `D ≥ 5`.  Fix `2 ≤ i ≤ D`.  For `x, y,
 `∂(y,z) = i - 1`, `∂(x,z) = i`, the number `zᵢ(x,y,z)` of `w` with `∂(x,w) = ∂(y,w) = 1` and
 `∂(z,w) = i - 1` is independent of `x, y, z`.
 
-The notes' proof uses Lemma 40.3 and the local eigenvalues `m̃_j` (Lemma 40.2(ii), which needs
-the local eigenvalues to be independent of the base vertex).  We avoid Lemma 40.2(ii): with `x, y`
-fixed, independence of `z` is Lemma 40.3(i) at base `y` (`ziCount_eq_of_adj`).  The sum
+Before notes commit 8638e9c the notes' proof used the local eigenvalues `m̃_j` (Lemma 40.2 (ii)).
+Since 8638e9c the notes give a full proof that does not use Lemma 40.2 (ii), in four steps that
+this proof follows: (1) with `x, y` fixed, independence of `z` is Lemma 40.3 at base `y`
+(`ziCount_eq_of_adj`); (2)–(3) the sum
 `Σ_z zᵢ(x,y,z)` over `Γᵢ(x) ∩ Γ_{i-1}(y)` is a diagonal entry both of an element of
 `E*₁(y)T(y)E*₁(y)` and of an element of `E*₁(x)T(x)E*₁(x)`, and these diagonals are constant on
-the first subconstituent by the Fact (`exists_diag_const_of_mem_e1TE1`).  So the sum is
-unchanged when either end of the edge moves; connectivity and a triangle make it constant
-(`exists_edge_const`), and the triangle-free case is `zi_independent_of_triangleFree` (all
-counts are `0`).  Dividing by `|Γᵢ(x) ∩ Γ_{i-1}(y)| = (A_iA_{i-1})_{xy}` (a constant, nonzero)
+the first subconstituent by the Fact / Lemma `five-span` (`exists_diag_const_of_mem_e1TE1`), so
+the sum is unchanged when either end of the edge moves; (4) connectivity and a triangle make it
+constant (`exists_edge_const`), and the triangle-free case (`a₁ = 0`) is
+`zi_independent_of_triangleFree` (all counts are `0`).  Dividing by `|Γᵢ(x) ∩ Γ_{i-1}(y)| = (A_iA_{i-1})_{xy}` (a constant, nonzero)
 gives the claim.  The hypothesis `i ≤ D` of the notes is not needed. -/
 theorem ziCount_independent (h5 : 5 ≤ D)
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
@@ -663,7 +668,8 @@ theorem linearIndepOn_of_orthogonal_idempotents {S : Set (Matrix X X ℂ)}
 
 
 /-- The nonsingularity claim in the proof of **Lemma 40.2 (i)** (`tilde-mi`), which the notes
-leave open ("Computation is not completed").  With `g(λ) = b₂(λ+1)/den(λ)`,
+left open ("Computation is not completed") until commit 8638e9c, where it became Lemma
+`five-span` (`QPolyData.lemma40_five_span`, which uses this lemma).  With `g(λ) = b₂(λ+1)/den(λ)`,
 `den(λ) = b₁ + (λ+1)e - (λ+1)²` (`factDen`), the vectors `(1, λ, g(λ), λg(λ))`, `λ ∈ Λ`, are
 linearly independent whenever `|Λ| ≤ 4`, `b₁ ≠ 0`, `b₂ ≠ 0` and `den ≠ 0` on `Λ`: a homogeneous
 solution `m` of the four equations vanishes.  The proof is the interpolation
@@ -1189,8 +1195,11 @@ include Q in
 solution of the trace equations `localMult_trace_eqs`, whose coefficients are intersection
 numbers, `Ψ` and the roots `Λ` of the Terwilliger polynomial: any `m` satisfying the same four
 equations agrees with `m̃` on `Λ` (and `m̃ = 0` off `Λ`, `localMult_eq_zero_of_not_mem`).  The
-notes index the roots as `a₀(W₁), …, a₀(W₄)` and leave the nonsingularity of the coefficient
-matrix unchecked; it is `localSystem_eq_zero`. -/
+`e₀` entry of `A⁻` is `primaryAminus` `= (a₁-1)a₂/c₂ + (k-2a₁)Ψ`, the value the notes fill in
+at commit 8638e9c.  The nonsingularity of the coefficient matrix, which the notes now derive
+from Lemma `five-span` (`lemma40_five_span`) on the columns of the eigenvalues that occur, is
+`localSystem_eq_zero`; here it is applied on all of `Λ` (where `m̃` may vanish), which is
+slightly stronger. -/
 theorem lemma40_2_i (h5 : 5 ≤ D)
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)
@@ -1236,6 +1245,94 @@ theorem lemma40_2_i (h5 : 5 ≤ D)
   simp only [hd] at this
   exact sub_eq_zero.mp this
 
+
+include Q in
+/-- **Lemma `five-span`**, added to the notes at commit 8638e9c.  (In the source it is the second
+lemma of lecture 40, so once the book is rebuilt it is Lemma 40.2 and `tilde-mi`, `h` become
+Lemmas 40.3, 40.4; this library still uses the numbers of the rendered book, where `tilde-mi`
+is 40.2 and `h` is 40.3.)  Let `λ₁, …, λₙ` be
+distinct eigenvalues of `Ã` on `(E*₁V)_{new}` (the finset `S`, each with a nonzero eigenspace
+`Y.newEigenspace λ`), and let `a⁺(λ) = γ₁/c₂ - 1 - Ψ`, `a⁻(λ) = λ(γ₁/c₂ - 1 - 2Ψ) - a₂/c₂` be the
+eigenvalues of `A⁺`, `A⁻` on `E*₁W` for a thin irreducible module `W` of endpoint `1` with
+`a₀(W) = λ` (Lemma 40.1, `localAplus`, `localAminus`).  Then the `4 × n` matrix
+`N = (1; λⱼ; a⁺(Wⱼ); a⁻(Wⱼ))` has rank `n`, and consequently
+`E*₁TE*₁ = Span(J̃, E*₁, Ã, A⁺, A⁻)`.
+
+The rank is proved as in the notes: row operations turn the rows into
+`1, λ, γ₁/c₂, λγ₁/c₂`, and `localSystem_eq_zero` (interpolation through a polynomial of degree
+`≤ 3`) shows that the columns are independent; the eigenvalues lie among the at most four roots
+of the Terwilliger polynomial (`localMult_eq_zero_of_not_mem`), where `x₁(λ) ≠ 0`
+(`factDen_ne_zero_of_mem`).  The rank statement holds for every scalar `Ψ`.  The span is
+`e1TE1_eq_span_aplus_aminus` (the Fact of lecture 39), whose proof is a different interpolation
+argument rather than the notes' coordinate table; like the notes' proof, it does not use
+Lemma 39.4. -/
+theorem lemma40_five_span
+    (hthin : ∀ W : Submodule ℂ (X → ℂ),
+      IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G x).toSubalgebra W → ThinModule G x W)
+    (Ψ : ℂ) {S : Finset ℂ} (hS : ∀ η ∈ S, Y.newEigenspace η ≠ ⊥) :
+    (Matrix.of fun (i : Fin 4) (η : S) =>
+        ![1, (η : ℂ), localAplus G x η Ψ, localAminus G x η Ψ] i).rank = S.card ∧
+      QPolyData.e1TE1 (G := G) (x := x) = Submodule.span ℂ ({Y.tildeJ,
+        subconst (𝕜 := ℂ) G x 1, Y.tildeA, aplusMat G x D Ψ, aminusMat Y Ψ} :
+          Set (Matrix X X ℂ)) := by
+  have hSΛ : S ⊆ Q.localEigenvalues := by
+    intro η hη
+    by_contra h
+    apply hS η hη
+    have := Q.localMult_eq_zero_of_not_mem hthin h
+    rwa [DRGData.localMult, Submodule.finrank_eq_zero] at this
+  refine ⟨?_, Q.e1TE1_eq_span_aplus_aminus hthin Ψ⟩
+  set N : Matrix (Fin 4) S ℂ := Matrix.of fun (i : Fin 4) (η : S) =>
+    ![1, (η : ℂ), localAplus G x η Ψ, localAminus G x η Ψ] i with hN
+  have hb₁ : (bval G x 1 : ℂ) ≠ 0 := by exact_mod_cast Q.bval_one_cval_two_ne_zero.1
+  have hb₂ : (bval G x 2 : ℂ) ≠ 0 := by exact_mod_cast Q.bval_two_ne_zero
+  have hli : LinearIndependent ℂ N.col := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    set m : ℂ → ℂ := fun η => if h : η ∈ S then g ⟨η, h⟩ else 0 with hm
+    have hconv : ∀ f : ℂ → ℂ, ∑ η ∈ S, f η * m η = ∑ i : S, g i * f i := by
+      intro f
+      rw [← Finset.sum_coe_sort S]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [hm, dif_pos i.2, Subtype.coe_eta]
+      ring
+    have hcoord : ∀ k : Fin 4, ∑ i : S, g i * N k i = 0 := by
+      intro k
+      have := congrFun hg k
+      simpa [Finset.sum_apply, Matrix.col_apply] using this
+    have s1 : ∑ η ∈ S, m η = 0 := by
+      have := hconv (fun _ => 1)
+      simp only [one_mul, mul_one] at this
+      rw [this]
+      simpa [hN] using hcoord 0
+    have s2 : ∑ η ∈ S, η * m η = 0 := by
+      rw [hconv (fun η => η)]
+      simpa [hN] using hcoord 1
+    have s3' : ∑ η ∈ S, localAplus G x η Ψ * m η = 0 := by
+      rw [hconv (fun η => localAplus G x η Ψ)]
+      simpa [hN] using hcoord 2
+    have s4' : ∑ η ∈ S, localAminus G x η Ψ * m η = 0 := by
+      rw [hconv (fun η => localAminus G x η Ψ)]
+      simpa [hN] using hcoord 3
+    set den := fun η => factDen (bval G x 1) ((aval G x 1 : ℂ) + 2 - cval G x 2) η
+    have s3 : ∑ η ∈ S, (bval G x 2 : ℂ) * (η + 1) / den η * m η = 0 := by
+      have : ∑ η ∈ S, (bval G x 2 : ℂ) * (η + 1) / den η * m η
+          = ∑ η ∈ S, localAplus G x η Ψ * m η + (1 + Ψ) * ∑ η ∈ S, m η := by
+        rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun η _ => by rw [Q.localAplus_eq]; ring
+      rw [this, s3', s1]; ring
+    have s4 : ∑ η ∈ S, η * ((bval G x 2 : ℂ) * (η + 1) / den η) * m η = 0 := by
+      have : ∑ η ∈ S, η * ((bval G x 2 : ℂ) * (η + 1) / den η) * m η
+          = ∑ η ∈ S, localAminus G x η Ψ * m η + (1 + 2 * Ψ) * ∑ η ∈ S, η * m η
+            + (aval G x 2 : ℂ) / cval G x 2 * ∑ η ∈ S, m η := by
+        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun η _ => by rw [Q.localAminus_eq]; ring
+      rw [this, s4', s2, s1]; ring
+    intro i
+    have h0 := localSystem_eq_zero ((Finset.card_le_card hSΛ).trans Q.localEigenvalues_card_le)
+      hb₁ hb₂ (fun η hη => Q.factDen_ne_zero_of_mem (hSΛ hη)) s1 s2 s3 s4 i i.2
+    simpa [hm, dif_pos i.2] using h0
+  rw [Matrix.rank_eq_finrank_span_cols, finrank_span_eq_card hli, Fintype.card_coe]
 
 include Q in
 /-- **Lemma 40.2 (ii)** (`tilde-mi`).  `m̃(λ)` does not depend on the base vertex: for every

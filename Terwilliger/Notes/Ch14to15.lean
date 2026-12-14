@@ -11,8 +11,8 @@ import Terwilliger.Notes.Ch09to10
 /-!
 # Lectures 12–15: measures, the data of thin modules, and the extreme eigenvalues
 
-* **Theorem 12.1 (iii)** with the weaker side condition "one of the two measures is
-  nonzero" (`two_thin_modules_iii_of_or`).
+* **Theorem 12.1 (iii)** as stated since notes commit 8638e9c, with the side condition "one of
+  the two measures is nonzero" (`two_thin_modules_iii_of_or`).
 * **Definition 14.1**: the measure of `Γ` at `x`, `m_x(θ) = ‖E_θx̂‖²` (`graphMeasure`), which
   is the measure of the trivial module (`thinMeasure_trivialModule`), and its constancy in
   the regular and biregular cases (`graphMeasure_eq_of_regular`,
@@ -44,10 +44,12 @@ variable {G : SimpleGraph X}
 
 /-! ## Theorem 12.1 (iii) with a weaker side condition -/
 
-/-- **Theorem 12.1 (iii)** (`two-thin-modules`), with the side condition weakened from
-"`m(θ) ≠ 0` and `m'(θ) ≠ 0`" (library `two_thin_modules_iii`) to "`m(θ) ≠ 0` or
-`m'(θ) ≠ 0`": if exactly one of the measures vanishes at `θ`, (ii) forces
-`p(θ)p'(θ) = 0`.  (When both vanish, (ii) says nothing about `p(θ)p'(θ)`.) -/
+/-- **Theorem 12.1 (iii)** (`two-thin-modules`), as stated in the notes since commit 8638e9c:
+for every eigenvalue `θ` with `m(θ) ≠ 0` or `m'(θ) ≠ 0`, `p(θ)p'(θ) ∈ [0, 1]`.  This weakens the
+side condition of the library's `two_thin_modules_iii` ("`m(θ) ≠ 0` and `m'(θ) ≠ 0`"): if
+exactly one of the measures vanishes at `θ`, (ii) forces `p(θ)p'(θ) = 0`, as in the notes' new
+proof.  (When both vanish the claim fails: `two_thin_modules_iii_condition_needed`, the Note
+after the theorem.) -/
 theorem two_thin_modules_iii_of_or {x y : X}
     {W W' : Submodule ℂ (X → ℂ)} {w w' : X → ℂ} {p p' : Polynomial ℂ}
     (hwne : w ≠ 0) (hw'ne : w' ≠ 0) (hw : w ∈ W) (hw' : w' ∈ W')

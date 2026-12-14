@@ -299,7 +299,8 @@ theorem e11_to_e22_injective (h5 : 5 ≤ D) {y : X} (hy : G.Adj x y)
 
 include Q in
 /-- **Lemma 38.1 (ii).**  For every `z` with `∂(x,z) = ∂(y,z) = 1` there is `w` with
-`∂(w,x) = ∂(w,y) = 2` and `w ∼ z`.  (The notes give no proof; it is part (i) applied to `ẑ`.) -/
+`∂(w,x) = ∂(w,y) = 2` and `w ∼ z`.  The proof is part (i) applied to `ẑ`, which is also the
+notes' proof, added at notes commit 8638e9c. -/
 theorem exists_far_neighbour (h5 : 5 ≤ D) {y z : X} (hy : G.Adj x y)
     (hthin : ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G y).toSubalgebra W → ThinModule G y W)

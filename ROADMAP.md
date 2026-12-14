@@ -1,12 +1,14 @@
 # Roadmap
 
-The lecture note has 40 chapters and 133 labelled environments.  Every chapter is
+The lecture note has 40 chapters and 134 labelled environments (Lemma `five-span` of
+lecture 40 was added at commit 8638e9c of the notes' source).  Every chapter is
 represented in this library: all definitions are formalized and every labelled
 result has a Lean statement.  **There is no `sorry`**, and the library declares no
 axioms: every declaration depends only on `propext`, `Classical.choice` and
-`Quot.sound`.  Where a statement of the notes is false, the library has a
-machine-checked counterexample (except for Corollary 30.1 (iv) at `j = 1`, see below)
-and proves a corrected statement; where a statement
+`Quot.sound`.  The notes' statements that the library had refuted were corrected in the
+notes at commit 8638e9c (Theorem 2.1 (iv), Theorem 12.1 (iii), Corollary 30.1 (iv),
+Definition 37.1 with Lemmas 37.2 and 39.3), and the library proves them as the notes now
+state them; where a statement
 is only partly formalized, the reason is given below.  Numbers are those of the
 rendered notes, followed by the label in the source; see [COVERAGE.md](COVERAGE.md)
 for the status of every chapter.
@@ -47,13 +49,16 @@ form, as recorded in [COVERAGE.md](COVERAGE.md).
   depends on this.
 * **Lemma 12.1** over `ℂ` and without `|X| ≥ 2`, and the Note after it (a 7-vertex
   example).
-* **Corollary 30.1 (iv) for `j = 1`** is false; the 7-cycle counterexample is in a
-  docstring only, because it needs the irrational dual eigenvalues of `C₇`.
+* **The Note on Corollary 30.1 (iv) at `j = 1`** (the 7-cycle, added to the notes at
+  8638e9c, whose (iv) now excludes `j = 1`) is in a docstring only: refuting the `j = 1`
+  case of the library statement also needs its hypotheses for `C₇`, the cubic relation with
+  the irrational dual eigenvalues `2cos(2πi/7)`.
 * **Example 23.1**: axiom R3 for general `D` (done for `D = 3`).
 * **Lemma 34.3 (iv)**: the description of `ℓ` as a degree of a minimal polynomial.
 * **Definition 32.1**: orthogonality of the decomposition `V = ∑ Vᵢ`.
-* **Theorem 40.1**: an explicit formula for `zᵢ` in the intersection numbers and `Ψ`
-  (independence of `x, y, z` is proved).
+* **An explicit formula for `zᵢ`** in the intersection numbers and `Ψ` (independence of
+  `x, y, z`, which is Theorem 40.1, is proved; since 8638e9c the notes do not give the
+  formula either).
 * **The Note after Theorem 35.1** (`Φᵢ` up to scalars; roots for classical
   parameters).
 * **Conjectures** 28.1 and 36.1–36.3 are stated as `Prop`s, by design.
@@ -81,6 +86,11 @@ form, as recorded in [COVERAGE.md](COVERAGE.md).
   are exactly the running assumptions of the second half of the book.
   `SchemeData.ofScheme` builds the structure from an association scheme, and
   `SchemeData.toQPolyData` passes from a `Q`-polynomial scheme to `QPolyData`.
-* Where a statement of the notes is false, the counterexample is a theorem whose
-  name ends in `_false` (for example `pf_iv_false`, `two_thin_modules_iii_false`,
-  `lemma37_2_old_false`, `lemma39_3_old_false`), next to the corrected statement.
+* Where a statement of the notes (or an earlier Lean transcription) is false, the
+  counterexample is a theorem whose name ends in `_false`, next to the corrected
+  statement.  After the notes' corrections at 8638e9c the remaining ones refute
+  earlier Lean drafts (`..._draft_false`) or show why a condition of the notes is needed
+  (`lemma37_2_with_nonzero_false`, `lemma39_3_with_nonzero_false`,
+  `two_thin_modules_iii_condition_needed`).  The former `pf_iv_false`,
+  `two_thin_modules_iii_false`, `lemma37_2_old_false` and `lemma39_3_old_false` refuted
+  versions of the notes from before 8638e9c and were removed or renamed.

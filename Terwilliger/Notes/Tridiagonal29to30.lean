@@ -19,7 +19,7 @@ import Terwilliger.ThinCondition
   (hence are unique), and the relation itself transported to the scheme idiom;
 * **Lemma 30.1** (`epm-gpm`): the formulas for `e⁻ᵢ`, `g⁻ᵢ` and their nonvanishing (the
   formulas for `e⁺ᵢ`, `g⁺ᵢ` are `DRGData.a3_eq`, `DRGData.c3_eq`), and the quotient forms;
-* **Corollary 30.1** (`fr2lr2r2l`) (ii), (iv) (with the range of (iv) corrected);
+* **Corollary 30.1** (`fr2lr2r2l`) (ii), (iv) (with (iv) on `2 ≤ j ≤ D`, the notes' range since notes commit 8638e9c);
 * **Theorem 30.1** (`rfl-relations`) (ii) with its hypothesis discharged by the cubic
   relation, and the case `i = D`.
 -/
@@ -702,15 +702,18 @@ theorem raising_mul_subconst_last :
   have h : i ≠ D := by rw [Finset.mem_range] at hi; omega
   rw [Matrix.mul_assoc, subconst_mul_subconst, ite_eq_right h, Matrix.mul_zero]
 
-/-- **Corollary 30.1 (iv)**, corrected range `2 ≤ j ≤ D`:
+/-- **Corollary 30.1 (iv)** on the range `2 ≤ j ≤ D`:
 `R²L E*_j ∈ Span(RLR E*_j, LR² E*_j, F²R E*_j, FRF E*_j, RF² E*_j, RF E*_j, FR E*_j, R E*_j)`.
 
-The notes state `1 ≤ j ≤ D`.  For `j = 1` the coefficient of `R²L E*_1` in the transposed
+This is the notes' range since notes commit 8638e9c (before, they stated `1 ≤ j ≤ D`), and the
+reason for excluding `j = 1` is the Note added there.  For `j = 1` the coefficient of `R²L E*_1` in the transposed
 Theorem 30.1 (iii) is the numerator of `e⁻₂`, which Lemma 30.1 does not cover and which can
 vanish: for the `7`-cycle (`D = 3`, `Q`-polynomial with `θ*ᵢ = 2cos(2πi/7)`) one has
 `θ*_{-1} = θ*_1`, hence `e⁻₂ = 0`, and indeed `R²L E*_1` (sending `ê₁, ê₆` to `ê₂ + ê₅`) is not in
 the span, which there reduces to `Span(R E*_1)` (`ê₁ ↦ ê₂`, `ê₆ ↦ ê₅`).  That counterexample is
-not formalized here (it needs the irrational dual eigenvalues of `C₇`). -/
+not formalized here: the combinatorial computation is elementary, but to refute the `j = 1`
+case of this statement one must also supply its hypotheses for `C₇` (a `DRGData` and the cubic
+relation with the irrational dual eigenvalues `2cos(2πi/7)`). -/
 theorem raising_sq_mul_lowering_mem_span (β γ δ : ℂ) (hcub : adj (𝕜 := ℂ) G ^ 3 * Y.Astar - Y.Astar * adj (𝕜 := ℂ) G ^ 3
       - (β + 1) • (adj (𝕜 := ℂ) G ^ 2 * Y.Astar * adj (𝕜 := ℂ) G
           - adj (𝕜 := ℂ) G * Y.Astar * adj (𝕜 := ℂ) G ^ 2)
@@ -974,8 +977,8 @@ theorem epm_gpm : ∃ β : ℂ,
 
 include Q in
 /-- **Corollary 30.1 (ii), (iv)** for a `Q`-polynomial distance-regular graph.  (ii) on the
-notes' range `1 ≤ j ≤ D - 2`; (iv) on the corrected range `2 ≤ j ≤ D` (see
-`DRGData.raising_sq_mul_lowering_mem_span` for why `j = 1` is excluded). -/
+notes' range `1 ≤ j ≤ D - 2`; (iv) on the notes' range `2 ≤ j ≤ D` (since notes commit 8638e9c;
+see `DRGData.raising_sq_mul_lowering_mem_span` for why `j = 1` is excluded). -/
 theorem cor30_1_ii_iv :
     (∀ j : ℕ, 1 ≤ j → j + 2 ≤ D →
       raising (𝕜 := ℂ) G x D ^ 2 * flat (𝕜 := ℂ) G x D * subconst (𝕜 := ℂ) G x j ∈ Submodule.span ℂ

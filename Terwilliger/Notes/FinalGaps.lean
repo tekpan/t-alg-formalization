@@ -18,10 +18,11 @@ This file closes, as far as possible, the last open items of the notes.
 
 ## Theorem 12.1 (iii) (`two-thin-modules`): both measures zero
 
-The notes' (iii) is **false** in the remaining case `m(θ) = m'(θ) = 0`:
-`two_thin_modules_iii_false` (the cube `Q₃`, `θ = 3`, where `p = p' = λ` is forced and
-`p(3)p'(3) = 9`).  The corrected statements are the library's `two_thin_modules_iii` and
-`two_thin_modules_iii_of_or`.  The general two-dimensional modules used for it are in
+Before notes commit 8638e9c, (iii) was stated for all eigenvalues, and it is false in the case
+`m(θ) = m'(θ) = 0`: `two_thin_modules_iii_condition_needed` (the cube `Q₃`, `θ = 3`, where
+`p = p' = λ` is forced and `p(3)p'(3) = 9`).  This is the Note that the notes added after
+Theorem 12.1 at 8638e9c, whose (iii) now assumes `m(θ) ≠ 0` or `m'(θ) ≠ 0`; that statement is
+`two_thin_modules_iii_of_or` (and `two_thin_modules_iii` when both are nonzero).  The general two-dimensional modules used for it are in
 `TwoDim`.
 
 ## The dual lemmas of lecture 36 (HS memo)
@@ -477,8 +478,10 @@ theorem aeval_eq_of_proj {p : Polynomial ℂ} {v v' : V → ℂ} (hv' : v' ∈ W
 end CubeCex
 
 open CubeCex in
-/-- **Theorem 12.1 (iii)** (`two-thin-modules`) **is false as stated** (for all eigenvalues).
-On the cube `Q₃ = H(3,2)` take `x = 000`, `y = 100` (so `∂(x,y) = 1`), `w = ê(010) - ê(001)`,
+/-- **The Note after Theorem 12.1** (`two-thin-modules`), added at notes commit 8638e9c: the
+condition "`m(θ) ≠ 0` or `m'(θ) ≠ 0`" in (iii) is needed.  (Before 8638e9c the notes stated (iii)
+for all eigenvalues, and this theorem refuted that version; it does not refute the current
+notes.)  On the cube `Q₃ = H(3,2)` take `x = 000`, `y = 100` (so `∂(x,y) = 1`), `w = ê(010) - ê(001)`,
 `w' = ê(110) - ê(101)` and `W = W' = span{w, w'}`.  Then `W` is a thin irreducible
 `T(x)`-module with endpoint `r = 1`, diameter `d = 1`, `a₀ = a₁ = 0`, `x₁ = 1`, and the same
 subspace is a thin irreducible `T(y)`-module with `r' = 1`, `d' = 1`; `w ∈ E₁*(x)W`,
@@ -487,10 +490,10 @@ polynomials `p, p'` as in Theorem 12.1 (i) exist (`two_thin_modules_i`), and **e
 (with the degree bounds of (i)) fails (iii) at the eigenvalue `θ = 3 = k`:
 both measures `m(3)`, `m'(3)` vanish there and `p(3)p'(3) = 9 ∉ [0, 1]` (in fact `p = p' = λ`).
 
-The notes' proof of (iii) divides by `m(θ)m'(θ)`.  The corrected statements are
-`two_thin_modules_iii` (both measures nonzero) and `two_thin_modules_iii_of_or` (at least one
-measure nonzero); this example shows that the remaining case cannot be added. -/
-theorem two_thin_modules_iii_false :
+The notes' (iii) as stated since 8638e9c is `two_thin_modules_iii_of_or` (at least one measure
+nonzero; `two_thin_modules_iii` for both nonzero); this example shows that the remaining case
+cannot be added. -/
+theorem two_thin_modules_iii_condition_needed :
     ∃ (x y : V) (W W' : Submodule ℂ (V → ℂ)) (r r' d d' : ℕ) (a a' xs xs' : ℕ → ℂ)
       (w w' : V → ℂ),
       IsStable (subconstituentAlgebra (𝕜 := ℂ) (hammingGraph 3) x).toSubalgebra W ∧

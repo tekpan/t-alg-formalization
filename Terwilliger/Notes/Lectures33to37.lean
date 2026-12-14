@@ -834,12 +834,13 @@ namespace DRGData
 
 variable {G : SimpleGraph X} {x : X} {D : ℕ}
 
-/-- **Example 37.1** (`generalized-adjacency`), first part: a nonzero `αA + βI` is a
-generalized adjacency matrix (in the sense of `IsGeneralizedAdjacency`, Definition 37.1). -/
-theorem isGeneralizedAdjacency_smul_adj_add (α β : ℂ)
-    (hne : α • adj (𝕜 := ℂ) G + β • (1 : Matrix X X ℂ) ≠ 0) :
+/-- **Example 37.1** (`generalized-adjacency`), first part: every `αA + βI` is a
+generalized adjacency matrix (in the sense of `IsGeneralizedAdjacency`, Definition 37.1).
+Since notes commit 8638e9c the example says "any matrix of the form `αA + βI`" (formerly "any
+nonzero"), matching Definition 37.1, which now allows `B = O`. -/
+theorem isGeneralizedAdjacency_smul_adj_add (α β : ℂ) :
     IsGeneralizedAdjacency G (α • adj (𝕜 := ℂ) G + β • (1 : Matrix X X ℂ)) := by
-  refine ⟨hne, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · intro u v h
     by_contra hc
     push_neg at hc
@@ -860,7 +861,7 @@ theorem exists_smul_adj_add_of_isGeneralizedAdjacency (Y : DRGData G x D)
     (hbi : IntersectionNumbersIndependent G) {B : Matrix X X ℂ}
     (hB : IsGeneralizedAdjacency G B) :
     ∃ α β : ℂ, B = α • adj (𝕜 := ℂ) G + β • (1 : Matrix X X ℂ) := by
-  obtain ⟨-, hsupp, hmem⟩ := hB
+  obtain ⟨hsupp, hmem⟩ := hB
   have hD := Y.hD
   have hle : Algebra.adjoin ℂ ({adj (𝕜 := ℂ) G, allOnes (𝕜 := ℂ)} : Set (Matrix X X ℂ))
       ≤ boseMesner (𝕜 := ℂ) G := by
@@ -907,16 +908,17 @@ theorem exists_smul_adj_add_of_isGeneralizedAdjacency (Y : DRGData G x D)
       simp [h1, h0]
 
 /-- **Example 37.1** (`generalized-adjacency`): for a distance-regular graph, the
-generalized adjacency matrices are exactly the nonzero matrices `αA + βI`. -/
+generalized adjacency matrices are exactly the matrices `αA + βI` (notes commit 8638e9c:
+`B = O` is allowed). -/
 theorem isGeneralizedAdjacency_iff (Y : DRGData G x D)
     (hbi : IntersectionNumbersIndependent G) {B : Matrix X X ℂ} :
     IsGeneralizedAdjacency G B ↔
-      B ≠ 0 ∧ ∃ α β : ℂ, B = α • adj (𝕜 := ℂ) G + β • (1 : Matrix X X ℂ) := by
+      ∃ α β : ℂ, B = α • adj (𝕜 := ℂ) G + β • (1 : Matrix X X ℂ) := by
   constructor
   · intro hB
-    exact ⟨hB.1, Y.exists_smul_adj_add_of_isGeneralizedAdjacency hbi hB⟩
-  · rintro ⟨hne, α, β, rfl⟩
-    exact isGeneralizedAdjacency_smul_adj_add α β hne
+    exact Y.exists_smul_adj_add_of_isGeneralizedAdjacency hbi hB
+  · rintro ⟨α, β, rfl⟩
+    exact isGeneralizedAdjacency_smul_adj_add α β
 
 end DRGData
 

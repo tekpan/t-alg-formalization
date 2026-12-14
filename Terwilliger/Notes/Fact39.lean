@@ -412,8 +412,10 @@ Differences with the notes.  The notes assume `Γ` thin with respect to every ve
 of Lemma 39.3); here only thinness with respect to `x` is used (`D ≥ 3` is part of
 `DRGData`), and the statement holds for the matrices `A⁺ = aplusMat G x D Ψ`,
 `A⁻ = aminusMat Y Ψ` with an arbitrary scalar `Ψ` (for the `Ψ` of Lemma 39.3 these are the
-notes' `A⁺`, `A⁻`, see `QPolyData.aplusMat_apply`).  The notes give no proof (the audit's
-§5.2 argument is the one formalized): for every eigenvector `w` of `Ã` in
+notes' `A⁺`, `A⁻`, see `QPolyData.aplusMat_apply`).  Before notes commit 8638e9c the notes gave
+no proof; they now refer to Lemma `five-span` of lecture 40, proved from Lemma 40.1 by a
+coordinate table and interpolation (`QPolyData.lemma40_five_span` states it and reuses this
+theorem for the span).  The argument formalized here is similar: for every eigenvector `w` of `Ã` in
 `(E*₁ - k⁻¹J̃)V`, with eigenvalue `η`, the module `T(x)w` is thin irreducible of endpoint `1`
 and Theorem 16.1 gives `den(η)(A⁺ + (Ψ+1)E*₁)w = b₂(η+1)w` with `den(η) ≠ 0`
 (`aplusMat_neg_one_mulVec_of_eigen`); since `Ã` has at most four eigenvalues there
@@ -727,9 +729,10 @@ vertex and `D ≥ 5`, then `T(y)x̂ = T(x)ŷ` for adjacent `x`, `y`.
 
 Faithful to the notes (`D ≥ 5` is the hypothesis `h5`; `QPolyData` is the `Q`-polynomial
 structure with base vertex `x`, and `Q.rebase y` moves it to `y`).  The proof follows the
-notes: `T(x)ŷ ⊆ M x̂ + M E*₁T(x)E*₁ŷ` and, by the Fact (`e1TE1_eq_span_aplus_aminus`),
-`E*₁T(x)E*₁ŷ` is spanned by `Ax̂`, `E*₀(y)Ax̂`, `E*₁(y)Ax̂`, `A⁺(y)x̂`, `A⁻(y)x̂`
-(`cyclicModule_single_le`); the other inclusion is the same statement at base `y`. -/
+notes, including the step that the notes spell out since commit 8638e9c: `T(x)ŷ ⊆ M x̂ + M E*₁T(x)E*₁ŷ`
+and, by the Fact (`e1TE1_eq_span_aplus_aminus`), `E*₁T(x)E*₁ŷ` is spanned by `Ax̂`,
+`E*₀(y)Ax̂`, `E*₁(y)Ax̂`, `A⁺(y)x̂`, `A⁻(y)x̂`, all in `T(y)x̂` (`cyclicModule_single_le`); the
+other inclusion is the same statement at base `y`. -/
 theorem cyclicModule_single_eq (h5 : 5 ≤ D)
     (hthin : ∀ z : X, ∀ W : Submodule ℂ (X → ℂ),
       IsIrreducible (subconstituentAlgebra (𝕜 := ℂ) G z).toSubalgebra W → ThinModule G z W)

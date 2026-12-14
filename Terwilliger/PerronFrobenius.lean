@@ -50,23 +50,98 @@ namespace Terwilliger
 
 /-! ## Reducible and bipartite matrices (Definitions 2.1, 2.2) -/
 
-/-- **Definition 2.1.** A matrix is reducible if its index set admits a partition
-into two nonempty parts with all cross entries zero. -/
+/-- **Definition 2.1** (`reducible`).  A matrix is reducible if its index set admits a
+partition into two nonempty parts with all cross entries zero.
+
+The notes (since commit 8638e9c of the notes' source) define reducibility only for
+`n ≥ 2`; the two nonempty parts force `n ≥ 2` here (`IsReducibleMatrix.two_le_card`), so a
+`1 × 1` matrix is never reducible, as in the notes. -/
 def IsReducibleMatrix {X : Type*} [Fintype X] [DecidableEq X] (C : Matrix X X ℝ) : Prop :=
   ∃ Xp Xm : Finset X, Xp.Nonempty ∧ Xm.Nonempty ∧ Disjoint Xp Xm ∧
     Xp ∪ Xm = Finset.univ ∧ (∀ i ∈ Xp, ∀ j ∈ Xm, C i j = 0) ∧
       (∀ i ∈ Xm, ∀ j ∈ Xp, C i j = 0)
 
-/-- **Definition 2.2.** A matrix is bipartite if its index set admits a partition
-into two nonempty parts with both diagonal blocks zero. -/
+/-- **Definition 2.2** (`bipartite-mat`).  A matrix is bipartite if its index set admits a
+partition into two nonempty parts with both diagonal blocks zero.
+
+As for `IsReducibleMatrix`, the two nonempty parts force `n ≥ 2`
+(`IsBipartiteMatrix.two_le_card`), matching the notes' "Let `n ≥ 2`" (notes commit
+8638e9c). -/
 def IsBipartiteMatrix {X : Type*} [Fintype X] [DecidableEq X] (C : Matrix X X ℝ) : Prop :=
   ∃ Xp Xm : Finset X, Xp.Nonempty ∧ Xm.Nonempty ∧ Disjoint Xp Xm ∧
     Xp ∪ Xm = Finset.univ ∧ (∀ i ∈ Xp, ∀ j ∈ Xp, C i j = 0) ∧
       (∀ i ∈ Xm, ∀ j ∈ Xm, C i j = 0)
 
-/-- A matrix is irreducible when it is not reducible. -/
+/-- **Definition 2.1** (`reducible`), second half.  A matrix is irreducible when `n ≥ 2` and
+it is not reducible.
+
+The notes were changed at commit 8638e9c of their source: "We do not call a `1 × 1` matrix
+reducible or irreducible."  Before that change a `1 × 1` matrix counted as irreducible, and
+Theorem 2.1 (iv) failed for the `1 × 1` zero matrix; with the condition `2 ≤ n` it holds
+(`perron_frobenius_min`, `perron_frobenius_notes`). -/
 def IsIrreducibleMatrix {X : Type*} [Fintype X] [DecidableEq X] (C : Matrix X X ℝ) : Prop :=
-  ¬ IsReducibleMatrix C
+  2 ≤ Fintype.card X ∧ ¬ IsReducibleMatrix C
+
+/-- Two disjoint nonempty finsets force at least two elements. -/
+theorem two_le_card_of_disjoint_nonempty {X : Type*} [Fintype X] {P Q : Finset X}
+    (hP : P.Nonempty) (hQ : Q.Nonempty) (hd : Disjoint P Q) : 2 ≤ Fintype.card X := by
+  obtain ⟨p, hp⟩ := hP
+  obtain ⟨q, hq⟩ := hQ
+  have hpq : p ≠ q := fun h => Finset.disjoint_left.1 hd hp (h ▸ hq)
+  exact Fintype.one_lt_card_iff.2 ⟨p, q, hpq⟩
+
+/-- A reducible matrix has `n ≥ 2` (Definition 2.1 is only made for `n ≥ 2`). -/
+theorem IsReducibleMatrix.two_le_card {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsReducibleMatrix C) : 2 ≤ Fintype.card X := by
+  obtain ⟨P, Q, hP, hQ, hd, -⟩ := h
+  exact two_le_card_of_disjoint_nonempty hP hQ hd
+
+/-- A bipartite matrix has `n ≥ 2` (Definition 2.2 is only made for `n ≥ 2`). -/
+theorem IsBipartiteMatrix.two_le_card {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsBipartiteMatrix C) : 2 ≤ Fintype.card X := by
+  obtain ⟨P, Q, hP, hQ, hd, -⟩ := h
+  exact two_le_card_of_disjoint_nonempty hP hQ hd
+
+/-- An irreducible matrix has `n ≥ 2`. -/
+theorem IsIrreducibleMatrix.two_le_card {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsIrreducibleMatrix C) : 2 ≤ Fintype.card X := h.1
+
+/-- An irreducible matrix is not reducible. -/
+theorem IsIrreducibleMatrix.not_reducible {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsIrreducibleMatrix C) : ¬ IsReducibleMatrix C := h.2
+
+/-- For `n ≥ 2`, a matrix is irreducible iff it is not reducible. -/
+theorem isIrreducibleMatrix_iff_of_two_le {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (hn : 2 ≤ Fintype.card X) :
+    IsIrreducibleMatrix C ↔ ¬ IsReducibleMatrix C :=
+  ⟨fun h => h.2, fun h => ⟨hn, h⟩⟩
+
+/-- For `n ≥ 2` the zero matrix is reducible: split off one index. -/
+theorem isReducibleMatrix_zero {X : Type*} [Fintype X] [DecidableEq X]
+    (hn : 2 ≤ Fintype.card X) : IsReducibleMatrix (0 : Matrix X X ℝ) := by
+  obtain ⟨a, b, hab⟩ := Fintype.one_lt_card_iff.1 (by omega : 1 < Fintype.card X)
+  refine ⟨{a}, Finset.univ.erase a, Finset.singleton_nonempty a,
+    ⟨b, Finset.mem_erase.2 ⟨Ne.symm hab, Finset.mem_univ b⟩⟩,
+    Finset.disjoint_singleton_left.2 (fun h => (Finset.mem_erase.1 h).1 rfl), ?_,
+    fun _ _ _ _ => rfl, fun _ _ _ _ => rfl⟩
+  ext c
+  by_cases hc : c = a <;> simp [hc]
+
+/-- The zero matrix is never irreducible. -/
+theorem not_isIrreducibleMatrix_zero {X : Type*} [Fintype X] [DecidableEq X] :
+    ¬ IsIrreducibleMatrix (0 : Matrix X X ℝ) := fun h => h.2 (isReducibleMatrix_zero h.1)
+
+/-- An irreducible matrix is nonzero: the step "`n ≥ 2` and `C` irreducible give `C ≠ O`"
+added to the proof of **Theorem 2.1** (`pf`) (iv) at notes commit 8638e9c. -/
+theorem IsIrreducibleMatrix.ne_zero {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsIrreducibleMatrix C) : C ≠ 0 := by
+  rintro rfl
+  exact not_isIrreducibleMatrix_zero h
+
+/-- An irreducible matrix has a nonempty index set. -/
+theorem IsIrreducibleMatrix.nonempty {X : Type*} [Fintype X] [DecidableEq X]
+    {C : Matrix X X ℝ} (h : IsIrreducibleMatrix C) : Nonempty X :=
+  Fintype.card_pos_iff.1 (by have := h.1; omega)
 
 /-- If `C` is bipartite then `C²` is reducible (note 2 of Chapter 2). -/
 theorem isReducibleMatrix_sq_of_isBipartiteMatrix {X : Type*} [Fintype X] [DecidableEq X]
@@ -461,7 +536,7 @@ private theorem aux_no_inner {C : Matrix X X ℝ} (hnn : ∀ i j, 0 ≤ C i j) (
     set S : Set X := {y | Relation.ReflTransGen (fun i j => C i j ≠ 0) v₀ y} with hSdef
     have hv₀S : v₀ ∈ S := Relation.ReflTransGen.refl
     have hzS : z ∉ S := hz
-    refine hirr ⟨Finset.univ.filter (· ∈ S), Finset.univ.filter (· ∉ S), ?_, ?_, ?_, ?_, ?_, ?_⟩
+    refine hirr.2 ⟨Finset.univ.filter (· ∈ S), Finset.univ.filter (· ∉ S), ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact ⟨v₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv₀S⟩⟩
     · exact ⟨z, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzS⟩⟩
     · rw [Finset.disjoint_left]

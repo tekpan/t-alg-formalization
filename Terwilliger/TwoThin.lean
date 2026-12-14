@@ -54,9 +54,10 @@ Then, writing `S = star (E_θ w) ⬝ᵥ (E_θ w')`:
   available), so the Lean statement is slightly more general.  (The original
   printing had `w' ∈ E*_{r'}(x)W'`; the polished notes have `E*_{r'}(y)W'`.)
 * **Side condition in (iii).**  `two_thin_modules_iii` assumes that both spectral
-  measures `m(θ)`, `m'(θ)` are nonzero at `θ`.  The notes state (iii) for all
-  eigenvalues, but their proof divides by `m(θᵢ) m'(θᵢ)`; at an eigenvalue where one
-  measure vanishes the polynomial values are not controlled by the argument.
+  measures `m(θ)`, `m'(θ)` are nonzero at `θ`.  Since notes commit 8638e9c the notes
+  assume "`m(θ) ≠ 0` or `m'(θ) ≠ 0`"; that statement is `two_thin_modules_iii_of_or`
+  (`Notes/Ch14to15.lean`).  Before, they stated (iii) for all eigenvalues, which fails
+  (`two_thin_modules_iii_condition_needed`, `Notes/FinalGaps.lean`).
 
 ## What this file consumes from the other files
 

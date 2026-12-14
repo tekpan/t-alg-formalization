@@ -561,7 +561,7 @@ theorem exists_perron_data {G : SimpleGraph X} (hG : G.Connected)
     intro i j
     by_cases h : G.Adj i j <;> simp [adj_apply, h]
   obtain ⟨θ, δ, hθ, hδpos, heig, -, huniq⟩ :=
-    perron_frobenius (adj (𝕜 := ℝ) G) hsym (isIrreducible_adj hG) hnn (adj_ne_zero hG hcard)
+    perron_frobenius (adj (𝕜 := ℝ) G) hsym (isIrreducible_adj hG hcard) hnn
   exact ⟨θ, δ, hθ, hδpos, heig, huniq⟩
 
 /-- The bilinear pairing is invariant under the symmetric adjacency matrix. -/
